@@ -28,51 +28,62 @@ class CatalogSyncRepository {
   }
 
   Future<void> syncAll({int pageSize = 50}) async {
-    // Averiguamos por dónde nos quedamos basándonos en la BD local.
-    // Necesitarás crear este método en PokemonLocalDataSource (ej: un COUNT(*) a tu tabla).
-    int currentOffset = await local.getSavedPokemonsCount();
-    bool hasMore = true;
+    int currentOffset = await local.getNextCatalogOffset(
+      pageSize: pageSize,
+    );
 
-    while (hasMore) {
-      try {
-        final fetchedCount = await syncPage(limit: pageSize, offset: currentOffset);
+    try {
+      // Ya existe una última página incompleta.
+      if (currentOffset == -1) {
+        await _markCompleted();
+        return;
+      }
 
+      while (true) {
+        final fetchedCount = await syncPage(
+          limit: pageSize,
+          offset: currentOffset,
+        );
+
+        // Una página incompleta significa que llegamos al final.
         if (fetchedCount < pageSize) {
-          hasMore = false;
-          // Marcamos éxito rotundo en la metadata
-          await syncMetadataDao.save(
-            SyncMetadataCompanion.insert(
-              resourceKey: 'catalog_sync',
-              status: 'completed',
-              lastSuccessAt: drift.Value(DateTime.now()),
-              lastError: const drift.Value(null),
-              failureCount: const drift.Value(0),
-            ),
-          );
-        } else {
-          currentOffset += pageSize;
-          // Vamos actualizando la fecha de intento mientras avanza
-          await syncMetadataDao.save(
-            SyncMetadataCompanion.insert(
-              resourceKey: 'catalog_sync',
-              status: 'syncing',
-              lastAttemptAt: drift.Value(DateTime.now()),
-            ),
-          );
+          await _markCompleted();
+          break;
         }
-      } catch (e) {
-        hasMore = false;
-        // Guardamos el error para cuando implementes el "Retry Policy" en la Fase 2
+
+        currentOffset += pageSize;
+
         await syncMetadataDao.save(
           SyncMetadataCompanion.insert(
             resourceKey: 'catalog_sync',
-            status: 'failed',
-            lastError: drift.Value(e.toString()),
+            status: 'syncing',
             lastAttemptAt: drift.Value(DateTime.now()),
           ),
         );
-        rethrow;
       }
+    } catch (e) {
+      await syncMetadataDao.save(
+        SyncMetadataCompanion.insert(
+          resourceKey: 'catalog_sync',
+          status: 'failed',
+          lastError: drift.Value(e.toString()),
+          lastAttemptAt: drift.Value(DateTime.now()),
+        ),
+      );
+
+      rethrow;
     }
+  }
+
+  Future<void> _markCompleted() async {
+    await syncMetadataDao.save(
+      SyncMetadataCompanion.insert(
+        resourceKey: 'catalog_sync',
+        status: 'completed',
+        lastSuccessAt: drift.Value(DateTime.now()),
+        lastError: const drift.Value(null),
+        failureCount: const drift.Value(0),
+      ),
+    );
   }
 }

@@ -44,7 +44,7 @@ final filteredPokemonCatalogProvider = Provider<AsyncValue<List<Pokemon>>>((
               filters.selectedType == null ||
               pokemon.types.any(
                 (type) =>
-                    type.toLowerCase() == filters.selectedType!.toLowerCase(),
+                type.name.toLowerCase() == filters.selectedType!.toLowerCase(),
               );
 
           return matchesSearch && matchesType;

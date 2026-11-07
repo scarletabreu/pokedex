@@ -8,6 +8,8 @@ mixin _$PokemonDaoMixin on DatabaseAccessor<AppDatabase> {
   $PokemonsTable get pokemons => attachedDatabase.pokemons;
   $TypesTable get types => attachedDatabase.types;
   $PokemonTypesTable get pokemonTypes => attachedDatabase.pokemonTypes;
+  $PokemonImagesTable get pokemonImages => attachedDatabase.pokemonImages;
+  $CatalogPagesTable get catalogPages => attachedDatabase.catalogPages;
   PokemonDaoManager get managers => PokemonDaoManager(this);
 }
 
@@ -25,4 +27,8 @@ class PokemonDaoManager {
       $$TypesTableTableManager(_db.attachedDatabase, _db.types);
   $$PokemonTypesTableTableManager get pokemonTypes =>
       $$PokemonTypesTableTableManager(_db.attachedDatabase, _db.pokemonTypes);
+  $$PokemonImagesTableTableManager get pokemonImages =>
+      $$PokemonImagesTableTableManager(_db.attachedDatabase, _db.pokemonImages);
+  $$CatalogPagesTableTableManager get catalogPages =>
+      $$CatalogPagesTableTableManager(_db.attachedDatabase, _db.catalogPages);
 }

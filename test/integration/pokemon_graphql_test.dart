@@ -6,6 +6,7 @@ import 'package:pokedex/core/network/graphql_client_factory.dart';
 import 'package:pokedex/features/pokemon/data/datasources/pokemon_local_datasource.dart';
 import 'package:pokedex/features/pokemon/data/datasources/pokemon_remote_datasource.dart';
 import 'package:pokedex/features/pokemon/data/repositories/catalog_sync_repository.dart';
+import 'package:pokedex/core/database/daos/sync_metadata_dao.dart';
 
 void main() {
   test('descarga dos páginas reales y las guarda en SQLite', () async {
@@ -17,6 +18,7 @@ void main() {
       final repository = CatalogSyncRepository(
         remote: GraphQLPokemonRemoteDataSource(client),
         local: DriftPokemonLocalDataSource(database),
+        syncMetadataDao: SyncMetadataDao(database)
       );
 
       final firstCount = await repository.syncPage(limit: 10, offset: 0);

@@ -1,7 +1,7 @@
 import 'package:http/http.dart' as http;
 
 class ApiHealthChecker {
-  static const _healthUrl = 'https://beta.pokeapi.co/graphql/v1beta'; // Ajusta a tu endpoint real
+  static const _healthUrl = 'https://beta.pokeapi.co/graphql/v1beta';
 
   static Future<bool> checkInternetAccess() async {
     try {

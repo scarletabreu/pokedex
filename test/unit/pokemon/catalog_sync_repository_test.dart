@@ -6,6 +6,7 @@ import 'package:pokedex/features/pokemon/data/datasources/pokemon_local_datasour
 import 'package:pokedex/features/pokemon/data/datasources/pokemon_remote_datasource.dart';
 import 'package:pokedex/features/pokemon/data/models/pokemon_dto.dart';
 import 'package:pokedex/features/pokemon/data/repositories/catalog_sync_repository.dart';
+import 'package:pokedex/core/database/daos/sync_metadata_dao.dart';
 
 class FakePokemonRemoteDataSource implements PokemonRemoteDataSource {
   @override
@@ -40,6 +41,7 @@ void main() {
     repository = CatalogSyncRepository(
       remote: FakePokemonRemoteDataSource(),
       local: DriftPokemonLocalDataSource(database),
+      syncMetadataDao: SyncMetadataDao(database)
     );
   });
 
