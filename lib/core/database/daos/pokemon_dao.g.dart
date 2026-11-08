@@ -10,6 +10,14 @@ mixin _$PokemonDaoMixin on DatabaseAccessor<AppDatabase> {
   $PokemonTypesTable get pokemonTypes => attachedDatabase.pokemonTypes;
   $PokemonImagesTable get pokemonImages => attachedDatabase.pokemonImages;
   $CatalogPagesTable get catalogPages => attachedDatabase.catalogPages;
+  $PokemonStatsTable get pokemonStats => attachedDatabase.pokemonStats;
+  $AbilitiesTable get abilities => attachedDatabase.abilities;
+  $PokemonAbilitiesTable get pokemonAbilities =>
+      attachedDatabase.pokemonAbilities;
+  $MovesTable get moves => attachedDatabase.moves;
+  $PokemonMovesTable get pokemonMoves => attachedDatabase.pokemonMoves;
+  $PokemonFormsTable get pokemonForms => attachedDatabase.pokemonForms;
+  $EvolutionLinksTable get evolutionLinks => attachedDatabase.evolutionLinks;
   PokemonDaoManager get managers => PokemonDaoManager(this);
 }
 
@@ -31,4 +39,24 @@ class PokemonDaoManager {
       $$PokemonImagesTableTableManager(_db.attachedDatabase, _db.pokemonImages);
   $$CatalogPagesTableTableManager get catalogPages =>
       $$CatalogPagesTableTableManager(_db.attachedDatabase, _db.catalogPages);
+  $$PokemonStatsTableTableManager get pokemonStats =>
+      $$PokemonStatsTableTableManager(_db.attachedDatabase, _db.pokemonStats);
+  $$AbilitiesTableTableManager get abilities =>
+      $$AbilitiesTableTableManager(_db.attachedDatabase, _db.abilities);
+  $$PokemonAbilitiesTableTableManager get pokemonAbilities =>
+      $$PokemonAbilitiesTableTableManager(
+        _db.attachedDatabase,
+        _db.pokemonAbilities,
+      );
+  $$MovesTableTableManager get moves =>
+      $$MovesTableTableManager(_db.attachedDatabase, _db.moves);
+  $$PokemonMovesTableTableManager get pokemonMoves =>
+      $$PokemonMovesTableTableManager(_db.attachedDatabase, _db.pokemonMoves);
+  $$PokemonFormsTableTableManager get pokemonForms =>
+      $$PokemonFormsTableTableManager(_db.attachedDatabase, _db.pokemonForms);
+  $$EvolutionLinksTableTableManager get evolutionLinks =>
+      $$EvolutionLinksTableTableManager(
+        _db.attachedDatabase,
+        _db.evolutionLinks,
+      );
 }

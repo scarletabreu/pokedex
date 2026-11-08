@@ -32,13 +32,13 @@ final filteredPokemonCatalogProvider = Provider<AsyncValue<List<Pokemon>>>((
 
   return catalog.whenData((pokemons) {
     final query = filters.searchQuery.trim().toLowerCase();
+    final searchedId = int.tryParse(query);
 
     return pokemons
         .where((pokemon) {
-          final matchesSearch =
-              query.isEmpty ||
+          final matchesSearch = query.isEmpty ||
               pokemon.name.toLowerCase().contains(query) ||
-              pokemon.id.toString() == query;
+              (searchedId != null && pokemon.id == searchedId);
 
           final matchesType =
               filters.selectedType == null ||
@@ -78,4 +78,12 @@ final sortedPokemonCatalogProvider = Provider<AsyncValue<List<Pokemon>>>((ref) {
 
     return List.unmodifiable(sorted);
   });
+});
+
+/// Detalle de un Pokémon observado desde la base de datos local.
+final pokemonDetailProvider =
+StreamProvider.autoDispose.family<Pokemon?, int>((ref, id) {
+  final repository = ref.watch(pokemonRepositoryProvider);
+
+  return repository.watchById(id);
 });

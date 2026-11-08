@@ -5,5 +5,9 @@ abstract interface class PokemonRepository {
 
   Future<void> refreshCatalog();
 
+  Future<void> refreshPokemonDetail(int id);
+
   Stream<List<Pokemon>> watchLocalCatalog();
+
+  Future<void> resyncCatalog();
 }

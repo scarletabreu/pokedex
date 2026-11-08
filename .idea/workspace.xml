@@ -5,34 +5,47 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="ddf3f43a-4d17-4767-9fdf-2b32f47e7ba8" name="Changes" comment="">
+      <change afterPath="$PROJECT_DIR$/lib/core/database/tables/pokemon_forms.dart" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/lib/features/pokemon/data/models/pokemon_evolution_dto.dart" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/lib/features/pokemon/data/models/pokemon_form_dto.dart" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/lib/features/pokemon/data/models/pokemon_species_dto.dart" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/lib/app/app.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/app/app.dart" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/lib/app/startup/initial_catalog_sync_controller.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/app/startup/initial_catalog_sync_controller.dart" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/lib/app/startup/startup_sync_gate.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/app/startup/startup_sync_gate.dart" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/lib/app/theme/app_theme.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/app/theme/app_theme.dart" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/lib/core/connectivity/connectivity_service.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/core/connectivity/connectivity_service.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/app/router/app_router.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/app/router/app_router.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/core/database/app_database.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/core/database/app_database.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/core/database/app_database.g.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/core/database/app_database.g.dart" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/lib/core/database/daos/pokemon_dao.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/core/database/daos/pokemon_dao.dart" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/lib/core/database/daos/pokemon_dao.g.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/core/database/daos/pokemon_dao.g.dart" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/lib/core/network/api_health_checker.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/core/network/api_health_checker.dart" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/lib/core/widgets/connectivity_banner.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/core/widgets/connectivity_banner.dart" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/lib/core/widgets/pokemon_image.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/core/widgets/pokemon_image.dart" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/lib/features/favorites/presentation/pages/favorites_page.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/features/favorites/presentation/pages/favorites_page.dart" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/lib/features/pokemon/data/datasources/pokemon_local_datasource.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/features/pokemon/data/datasources/pokemon_local_datasource.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/features/pokemon/data/datasources/pokemon_remote_datasource.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/features/pokemon/data/datasources/pokemon_remote_datasource.dart" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/lib/features/pokemon/data/mappers/pokemon_mapper.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/features/pokemon/data/mappers/pokemon_mapper.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/features/pokemon/data/models/pokemon_detail_dto.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/features/pokemon/data/models/pokemon_detail_dto.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/features/pokemon/data/models/pokemon_dto.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/features/pokemon/data/models/pokemon_dto.dart" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/lib/features/pokemon/data/repositories/catalog_sync_repository.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/features/pokemon/data/repositories/catalog_sync_repository.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/features/pokemon/data/repositories/pokemon_repository_impl.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/features/pokemon/data/repositories/pokemon_repository_impl.dart" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/lib/features/pokemon/domain/entities/pokemon.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/features/pokemon/domain/entities/pokemon.dart" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/lib/features/pokemon/domain/entities/pokemon_type.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/features/pokemon/domain/entities/pokemon_type.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/features/pokemon/domain/entities/pokemon_ability.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/features/pokemon/domain/entities/pokemon_ability.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/features/pokemon/domain/entities/pokemon_evolution.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/features/pokemon/domain/entities/pokemon_evolution.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/features/pokemon/domain/entities/pokemon_form.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/features/pokemon/domain/entities/pokemon_form.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/features/pokemon/domain/entities/pokemon_move.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/features/pokemon/domain/entities/pokemon_move.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/features/pokemon/domain/entities/pokemon_stat.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/features/pokemon/domain/entities/pokemon_stat.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/features/pokemon/domain/repositories/pokemon_repository.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/features/pokemon/domain/repositories/pokemon_repository.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/features/pokemon/domain/usecases/refresh_pokemon_catalog.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/features/pokemon/domain/usecases/refresh_pokemon_catalog.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/features/pokemon/domain/usecases/refresh_pokemon_detail.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/features/pokemon/domain/usecases/refresh_pokemon_detail.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/features/pokemon/domain/usecases/watch_pokemon_catalog.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/features/pokemon/domain/usecases/watch_pokemon_catalog.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/features/pokemon/domain/usecases/watch_pokemon_detail.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/features/pokemon/domain/usecases/watch_pokemon_detail.dart" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/lib/features/pokemon/presentation/pages/pokemon_catalog_page.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/features/pokemon/presentation/pages/pokemon_catalog_page.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/features/pokemon/presentation/pages/pokemon_detail_page.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/features/pokemon/presentation/pages/pokemon_detail_page.dart" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/lib/features/pokemon/presentation/providers/pokemon_providers.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/features/pokemon/presentation/providers/pokemon_providers.dart" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/lib/features/pokemon/presentation/widgets/pokemon_card.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/features/pokemon/presentation/widgets/pokemon_card.dart" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/lib/features/settings/presentation/pages/settings_page.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/features/settings/presentation/pages/settings_page.dart" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/lib/features/trivia/presentation/pages/trivia_page.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/features/trivia/presentation/pages/trivia_page.dart" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/lib/main.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/main.dart" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/pubspec.yaml" beforeDir="false" afterPath="$PROJECT_DIR$/pubspec.yaml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/test/integration/pokemon_graphql_test.dart" beforeDir="false" afterPath="$PROJECT_DIR$/test/integration/pokemon_graphql_test.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/features/pokemon/presentation/widgets/pokemon_evolution_tree.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/features/pokemon/presentation/widgets/pokemon_evolution_tree.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/features/pokemon/presentation/widgets/pokemon_filter_sheet.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/features/pokemon/presentation/widgets/pokemon_filter_sheet.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/features/pokemon/presentation/widgets/pokemon_form_selector.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/features/pokemon/presentation/widgets/pokemon_form_selector.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/features/pokemon/presentation/widgets/pokemon_moves_list.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/features/pokemon/presentation/widgets/pokemon_moves_list.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/features/pokemon/presentation/widgets/pokemon_search_bar.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/features/pokemon/presentation/widgets/pokemon_search_bar.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/features/pokemon/presentation/widgets/pokemon_stats_chart.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/features/pokemon/presentation/widgets/pokemon_stats_chart.dart" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/test/unit/pokemon/catalog_sync_repository_test.dart" beforeDir="false" afterPath="$PROJECT_DIR$/test/unit/pokemon/catalog_sync_repository_test.dart" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/test/unit/pokemon/pokemon_local_stream_test.dart" beforeDir="false" afterPath="$PROJECT_DIR$/test/unit/pokemon/pokemon_local_stream_test.dart" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/test/widget/startup_sync_gate_test.dart" beforeDir="false" afterPath="$PROJECT_DIR$/test/widget/startup_sync_gate_test.dart" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />

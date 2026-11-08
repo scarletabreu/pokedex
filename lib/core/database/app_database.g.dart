@@ -1380,6 +1380,619 @@ class PokemonTypesCompanion extends UpdateCompanion<PokemonType> {
   }
 }
 
+class $PokemonFormsTable extends PokemonForms
+    with TableInfo<$PokemonFormsTable, PokemonForm> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $PokemonFormsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _pokemonIdMeta = const VerificationMeta(
+    'pokemonId',
+  );
+  @override
+  late final GeneratedColumn<int> pokemonId = GeneratedColumn<int>(
+    'pokemon_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES pokemons (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _formNameMeta = const VerificationMeta(
+    'formName',
+  );
+  @override
+  late final GeneratedColumn<String> formName = GeneratedColumn<String>(
+    'form_name',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _imageUrlMeta = const VerificationMeta(
+    'imageUrl',
+  );
+  @override
+  late final GeneratedColumn<String> imageUrl = GeneratedColumn<String>(
+    'image_url',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _isDefaultMeta = const VerificationMeta(
+    'isDefault',
+  );
+  @override
+  late final GeneratedColumn<bool> isDefault = GeneratedColumn<bool>(
+    'is_default',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_default" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _isMegaMeta = const VerificationMeta('isMega');
+  @override
+  late final GeneratedColumn<bool> isMega = GeneratedColumn<bool>(
+    'is_mega',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_mega" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _isBattleOnlyMeta = const VerificationMeta(
+    'isBattleOnly',
+  );
+  @override
+  late final GeneratedColumn<bool> isBattleOnly = GeneratedColumn<bool>(
+    'is_battle_only',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_battle_only" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _formOrderMeta = const VerificationMeta(
+    'formOrder',
+  );
+  @override
+  late final GeneratedColumn<int> formOrder = GeneratedColumn<int>(
+    'form_order',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _versionGroupIdMeta = const VerificationMeta(
+    'versionGroupId',
+  );
+  @override
+  late final GeneratedColumn<int> versionGroupId = GeneratedColumn<int>(
+    'version_group_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    pokemonId,
+    name,
+    formName,
+    imageUrl,
+    isDefault,
+    isMega,
+    isBattleOnly,
+    formOrder,
+    versionGroupId,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'pokemon_forms';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<PokemonForm> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('pokemon_id')) {
+      context.handle(
+        _pokemonIdMeta,
+        pokemonId.isAcceptableOrUnknown(data['pokemon_id']!, _pokemonIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_pokemonIdMeta);
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('form_name')) {
+      context.handle(
+        _formNameMeta,
+        formName.isAcceptableOrUnknown(data['form_name']!, _formNameMeta),
+      );
+    }
+    if (data.containsKey('image_url')) {
+      context.handle(
+        _imageUrlMeta,
+        imageUrl.isAcceptableOrUnknown(data['image_url']!, _imageUrlMeta),
+      );
+    }
+    if (data.containsKey('is_default')) {
+      context.handle(
+        _isDefaultMeta,
+        isDefault.isAcceptableOrUnknown(data['is_default']!, _isDefaultMeta),
+      );
+    }
+    if (data.containsKey('is_mega')) {
+      context.handle(
+        _isMegaMeta,
+        isMega.isAcceptableOrUnknown(data['is_mega']!, _isMegaMeta),
+      );
+    }
+    if (data.containsKey('is_battle_only')) {
+      context.handle(
+        _isBattleOnlyMeta,
+        isBattleOnly.isAcceptableOrUnknown(
+          data['is_battle_only']!,
+          _isBattleOnlyMeta,
+        ),
+      );
+    }
+    if (data.containsKey('form_order')) {
+      context.handle(
+        _formOrderMeta,
+        formOrder.isAcceptableOrUnknown(data['form_order']!, _formOrderMeta),
+      );
+    }
+    if (data.containsKey('version_group_id')) {
+      context.handle(
+        _versionGroupIdMeta,
+        versionGroupId.isAcceptableOrUnknown(
+          data['version_group_id']!,
+          _versionGroupIdMeta,
+        ),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  List<Set<GeneratedColumn>> get uniqueKeys => [
+    {pokemonId, name},
+  ];
+  @override
+  PokemonForm map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return PokemonForm(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      pokemonId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}pokemon_id'],
+      )!,
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
+      formName: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}form_name'],
+      ),
+      imageUrl: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}image_url'],
+      ),
+      isDefault: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_default'],
+      )!,
+      isMega: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_mega'],
+      )!,
+      isBattleOnly: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_battle_only'],
+      )!,
+      formOrder: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}form_order'],
+      )!,
+      versionGroupId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}version_group_id'],
+      ),
+    );
+  }
+
+  @override
+  $PokemonFormsTable createAlias(String alias) {
+    return $PokemonFormsTable(attachedDatabase, alias);
+  }
+}
+
+class PokemonForm extends DataClass implements Insertable<PokemonForm> {
+  final int id;
+  final int pokemonId;
+  final String name;
+  final String? formName;
+  final String? imageUrl;
+  final bool isDefault;
+  final bool isMega;
+  final bool isBattleOnly;
+  final int formOrder;
+  final int? versionGroupId;
+  const PokemonForm({
+    required this.id,
+    required this.pokemonId,
+    required this.name,
+    this.formName,
+    this.imageUrl,
+    required this.isDefault,
+    required this.isMega,
+    required this.isBattleOnly,
+    required this.formOrder,
+    this.versionGroupId,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['pokemon_id'] = Variable<int>(pokemonId);
+    map['name'] = Variable<String>(name);
+    if (!nullToAbsent || formName != null) {
+      map['form_name'] = Variable<String>(formName);
+    }
+    if (!nullToAbsent || imageUrl != null) {
+      map['image_url'] = Variable<String>(imageUrl);
+    }
+    map['is_default'] = Variable<bool>(isDefault);
+    map['is_mega'] = Variable<bool>(isMega);
+    map['is_battle_only'] = Variable<bool>(isBattleOnly);
+    map['form_order'] = Variable<int>(formOrder);
+    if (!nullToAbsent || versionGroupId != null) {
+      map['version_group_id'] = Variable<int>(versionGroupId);
+    }
+    return map;
+  }
+
+  PokemonFormsCompanion toCompanion(bool nullToAbsent) {
+    return PokemonFormsCompanion(
+      id: Value(id),
+      pokemonId: Value(pokemonId),
+      name: Value(name),
+      formName: formName == null && nullToAbsent
+          ? const Value.absent()
+          : Value(formName),
+      imageUrl: imageUrl == null && nullToAbsent
+          ? const Value.absent()
+          : Value(imageUrl),
+      isDefault: Value(isDefault),
+      isMega: Value(isMega),
+      isBattleOnly: Value(isBattleOnly),
+      formOrder: Value(formOrder),
+      versionGroupId: versionGroupId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(versionGroupId),
+    );
+  }
+
+  factory PokemonForm.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return PokemonForm(
+      id: serializer.fromJson<int>(json['id']),
+      pokemonId: serializer.fromJson<int>(json['pokemonId']),
+      name: serializer.fromJson<String>(json['name']),
+      formName: serializer.fromJson<String?>(json['formName']),
+      imageUrl: serializer.fromJson<String?>(json['imageUrl']),
+      isDefault: serializer.fromJson<bool>(json['isDefault']),
+      isMega: serializer.fromJson<bool>(json['isMega']),
+      isBattleOnly: serializer.fromJson<bool>(json['isBattleOnly']),
+      formOrder: serializer.fromJson<int>(json['formOrder']),
+      versionGroupId: serializer.fromJson<int?>(json['versionGroupId']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'pokemonId': serializer.toJson<int>(pokemonId),
+      'name': serializer.toJson<String>(name),
+      'formName': serializer.toJson<String?>(formName),
+      'imageUrl': serializer.toJson<String?>(imageUrl),
+      'isDefault': serializer.toJson<bool>(isDefault),
+      'isMega': serializer.toJson<bool>(isMega),
+      'isBattleOnly': serializer.toJson<bool>(isBattleOnly),
+      'formOrder': serializer.toJson<int>(formOrder),
+      'versionGroupId': serializer.toJson<int?>(versionGroupId),
+    };
+  }
+
+  PokemonForm copyWith({
+    int? id,
+    int? pokemonId,
+    String? name,
+    Value<String?> formName = const Value.absent(),
+    Value<String?> imageUrl = const Value.absent(),
+    bool? isDefault,
+    bool? isMega,
+    bool? isBattleOnly,
+    int? formOrder,
+    Value<int?> versionGroupId = const Value.absent(),
+  }) => PokemonForm(
+    id: id ?? this.id,
+    pokemonId: pokemonId ?? this.pokemonId,
+    name: name ?? this.name,
+    formName: formName.present ? formName.value : this.formName,
+    imageUrl: imageUrl.present ? imageUrl.value : this.imageUrl,
+    isDefault: isDefault ?? this.isDefault,
+    isMega: isMega ?? this.isMega,
+    isBattleOnly: isBattleOnly ?? this.isBattleOnly,
+    formOrder: formOrder ?? this.formOrder,
+    versionGroupId: versionGroupId.present
+        ? versionGroupId.value
+        : this.versionGroupId,
+  );
+  PokemonForm copyWithCompanion(PokemonFormsCompanion data) {
+    return PokemonForm(
+      id: data.id.present ? data.id.value : this.id,
+      pokemonId: data.pokemonId.present ? data.pokemonId.value : this.pokemonId,
+      name: data.name.present ? data.name.value : this.name,
+      formName: data.formName.present ? data.formName.value : this.formName,
+      imageUrl: data.imageUrl.present ? data.imageUrl.value : this.imageUrl,
+      isDefault: data.isDefault.present ? data.isDefault.value : this.isDefault,
+      isMega: data.isMega.present ? data.isMega.value : this.isMega,
+      isBattleOnly: data.isBattleOnly.present
+          ? data.isBattleOnly.value
+          : this.isBattleOnly,
+      formOrder: data.formOrder.present ? data.formOrder.value : this.formOrder,
+      versionGroupId: data.versionGroupId.present
+          ? data.versionGroupId.value
+          : this.versionGroupId,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PokemonForm(')
+          ..write('id: $id, ')
+          ..write('pokemonId: $pokemonId, ')
+          ..write('name: $name, ')
+          ..write('formName: $formName, ')
+          ..write('imageUrl: $imageUrl, ')
+          ..write('isDefault: $isDefault, ')
+          ..write('isMega: $isMega, ')
+          ..write('isBattleOnly: $isBattleOnly, ')
+          ..write('formOrder: $formOrder, ')
+          ..write('versionGroupId: $versionGroupId')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    pokemonId,
+    name,
+    formName,
+    imageUrl,
+    isDefault,
+    isMega,
+    isBattleOnly,
+    formOrder,
+    versionGroupId,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is PokemonForm &&
+          other.id == this.id &&
+          other.pokemonId == this.pokemonId &&
+          other.name == this.name &&
+          other.formName == this.formName &&
+          other.imageUrl == this.imageUrl &&
+          other.isDefault == this.isDefault &&
+          other.isMega == this.isMega &&
+          other.isBattleOnly == this.isBattleOnly &&
+          other.formOrder == this.formOrder &&
+          other.versionGroupId == this.versionGroupId);
+}
+
+class PokemonFormsCompanion extends UpdateCompanion<PokemonForm> {
+  final Value<int> id;
+  final Value<int> pokemonId;
+  final Value<String> name;
+  final Value<String?> formName;
+  final Value<String?> imageUrl;
+  final Value<bool> isDefault;
+  final Value<bool> isMega;
+  final Value<bool> isBattleOnly;
+  final Value<int> formOrder;
+  final Value<int?> versionGroupId;
+  const PokemonFormsCompanion({
+    this.id = const Value.absent(),
+    this.pokemonId = const Value.absent(),
+    this.name = const Value.absent(),
+    this.formName = const Value.absent(),
+    this.imageUrl = const Value.absent(),
+    this.isDefault = const Value.absent(),
+    this.isMega = const Value.absent(),
+    this.isBattleOnly = const Value.absent(),
+    this.formOrder = const Value.absent(),
+    this.versionGroupId = const Value.absent(),
+  });
+  PokemonFormsCompanion.insert({
+    this.id = const Value.absent(),
+    required int pokemonId,
+    required String name,
+    this.formName = const Value.absent(),
+    this.imageUrl = const Value.absent(),
+    this.isDefault = const Value.absent(),
+    this.isMega = const Value.absent(),
+    this.isBattleOnly = const Value.absent(),
+    this.formOrder = const Value.absent(),
+    this.versionGroupId = const Value.absent(),
+  }) : pokemonId = Value(pokemonId),
+       name = Value(name);
+  static Insertable<PokemonForm> custom({
+    Expression<int>? id,
+    Expression<int>? pokemonId,
+    Expression<String>? name,
+    Expression<String>? formName,
+    Expression<String>? imageUrl,
+    Expression<bool>? isDefault,
+    Expression<bool>? isMega,
+    Expression<bool>? isBattleOnly,
+    Expression<int>? formOrder,
+    Expression<int>? versionGroupId,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (pokemonId != null) 'pokemon_id': pokemonId,
+      if (name != null) 'name': name,
+      if (formName != null) 'form_name': formName,
+      if (imageUrl != null) 'image_url': imageUrl,
+      if (isDefault != null) 'is_default': isDefault,
+      if (isMega != null) 'is_mega': isMega,
+      if (isBattleOnly != null) 'is_battle_only': isBattleOnly,
+      if (formOrder != null) 'form_order': formOrder,
+      if (versionGroupId != null) 'version_group_id': versionGroupId,
+    });
+  }
+
+  PokemonFormsCompanion copyWith({
+    Value<int>? id,
+    Value<int>? pokemonId,
+    Value<String>? name,
+    Value<String?>? formName,
+    Value<String?>? imageUrl,
+    Value<bool>? isDefault,
+    Value<bool>? isMega,
+    Value<bool>? isBattleOnly,
+    Value<int>? formOrder,
+    Value<int?>? versionGroupId,
+  }) {
+    return PokemonFormsCompanion(
+      id: id ?? this.id,
+      pokemonId: pokemonId ?? this.pokemonId,
+      name: name ?? this.name,
+      formName: formName ?? this.formName,
+      imageUrl: imageUrl ?? this.imageUrl,
+      isDefault: isDefault ?? this.isDefault,
+      isMega: isMega ?? this.isMega,
+      isBattleOnly: isBattleOnly ?? this.isBattleOnly,
+      formOrder: formOrder ?? this.formOrder,
+      versionGroupId: versionGroupId ?? this.versionGroupId,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (pokemonId.present) {
+      map['pokemon_id'] = Variable<int>(pokemonId.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (formName.present) {
+      map['form_name'] = Variable<String>(formName.value);
+    }
+    if (imageUrl.present) {
+      map['image_url'] = Variable<String>(imageUrl.value);
+    }
+    if (isDefault.present) {
+      map['is_default'] = Variable<bool>(isDefault.value);
+    }
+    if (isMega.present) {
+      map['is_mega'] = Variable<bool>(isMega.value);
+    }
+    if (isBattleOnly.present) {
+      map['is_battle_only'] = Variable<bool>(isBattleOnly.value);
+    }
+    if (formOrder.present) {
+      map['form_order'] = Variable<int>(formOrder.value);
+    }
+    if (versionGroupId.present) {
+      map['version_group_id'] = Variable<int>(versionGroupId.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PokemonFormsCompanion(')
+          ..write('id: $id, ')
+          ..write('pokemonId: $pokemonId, ')
+          ..write('name: $name, ')
+          ..write('formName: $formName, ')
+          ..write('imageUrl: $imageUrl, ')
+          ..write('isDefault: $isDefault, ')
+          ..write('isMega: $isMega, ')
+          ..write('isBattleOnly: $isBattleOnly, ')
+          ..write('formOrder: $formOrder, ')
+          ..write('versionGroupId: $versionGroupId')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class $PokemonStatsTable extends PokemonStats
     with TableInfo<$PokemonStatsTable, PokemonStat> {
   @override
@@ -7198,6 +7811,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $PokemonsTable pokemons = $PokemonsTable(this);
   late final $TypesTable types = $TypesTable(this);
   late final $PokemonTypesTable pokemonTypes = $PokemonTypesTable(this);
+  late final $PokemonFormsTable pokemonForms = $PokemonFormsTable(this);
   late final $PokemonStatsTable pokemonStats = $PokemonStatsTable(this);
   late final $AbilitiesTable abilities = $AbilitiesTable(this);
   late final $PokemonAbilitiesTable pokemonAbilities = $PokemonAbilitiesTable(
@@ -7254,6 +7868,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     pokemons,
     types,
     pokemonTypes,
+    pokemonForms,
     pokemonStats,
     abilities,
     pokemonAbilities,
@@ -7277,6 +7892,16 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     idxPokemonTotal,
     idxPokemonMovesLookup,
   ];
+  @override
+  StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'pokemons',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('pokemon_forms', kind: UpdateKind.delete)],
+    ),
+  ]);
 }
 
 typedef $$PokemonSpeciesTableCreateCompanionBuilder =
@@ -7763,6 +8388,24 @@ final class $$PokemonsTableReferences
     );
   }
 
+  static MultiTypedResultKey<$PokemonFormsTable, List<PokemonForm>>
+  _pokemonFormsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.pokemonForms,
+    aliasName: 'pokemons__id__pokemon_forms__pokemon_id',
+  );
+
+  $$PokemonFormsTableProcessedTableManager get pokemonFormsRefs {
+    final manager = $$PokemonFormsTableTableManager(
+      $_db,
+      $_db.pokemonForms,
+    ).filter((f) => f.pokemonId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_pokemonFormsRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
   static MultiTypedResultKey<$PokemonStatsTable, List<PokemonStat>>
   _pokemonStatsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
     db.pokemonStats,
@@ -7964,6 +8607,31 @@ class $$PokemonsTableFilterComposer
           }) => $$PokemonTypesTableFilterComposer(
             $db: $db,
             $table: $db.pokemonTypes,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> pokemonFormsRefs(
+    Expression<bool> Function($$PokemonFormsTableFilterComposer f) f,
+  ) {
+    final $$PokemonFormsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.pokemonForms,
+      getReferencedColumn: (t) => t.pokemonId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PokemonFormsTableFilterComposer(
+            $db: $db,
+            $table: $db.pokemonForms,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -8273,6 +8941,31 @@ class $$PokemonsTableAnnotationComposer
     return f(composer);
   }
 
+  Expression<T> pokemonFormsRefs<T extends Object>(
+    Expression<T> Function($$PokemonFormsTableAnnotationComposer a) f,
+  ) {
+    final $$PokemonFormsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.pokemonForms,
+      getReferencedColumn: (t) => t.pokemonId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PokemonFormsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.pokemonForms,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
   Expression<T> pokemonStatsRefs<T extends Object>(
     Expression<T> Function($$PokemonStatsTableAnnotationComposer a) f,
   ) {
@@ -8441,6 +9134,7 @@ class $$PokemonsTableTableManager
           PrefetchHooks Function({
             bool speciesId,
             bool pokemonTypesRefs,
+            bool pokemonFormsRefs,
             bool pokemonStatsRefs,
             bool pokemonAbilitiesRefs,
             bool pokemonMovesRefs,
@@ -8512,6 +9206,7 @@ class $$PokemonsTableTableManager
               ({
                 speciesId = false,
                 pokemonTypesRefs = false,
+                pokemonFormsRefs = false,
                 pokemonStatsRefs = false,
                 pokemonAbilitiesRefs = false,
                 pokemonMovesRefs = false,
@@ -8523,6 +9218,7 @@ class $$PokemonsTableTableManager
                   db: db,
                   explicitlyWatchedTables: [
                     if (pokemonTypesRefs) db.pokemonTypes,
+                    if (pokemonFormsRefs) db.pokemonForms,
                     if (pokemonStatsRefs) db.pokemonStats,
                     if (pokemonAbilitiesRefs) db.pokemonAbilities,
                     if (pokemonMovesRefs) db.pokemonMoves,
@@ -8578,6 +9274,26 @@ class $$PokemonsTableTableManager
                                 table,
                                 p0,
                               ).pokemonTypesRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'pokemon_id',
+                          typedResults: items,
+                        ),
+                      if (pokemonFormsRefs)
+                        await $_getPrefetchedDataByColumns<
+                          PokemonRow,
+                          $PokemonsTable,
+                          PokemonForm,
+                          $PokemonFormsTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$PokemonsTableReferences
+                              ._pokemonFormsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$PokemonsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).pokemonFormsRefs,
                           currentColumn: 'id',
                           referencedColumn: 'pokemon_id',
                           typedResults: items,
@@ -8725,6 +9441,7 @@ typedef $$PokemonsTableProcessedTableManager =
       PrefetchHooks Function({
         bool speciesId,
         bool pokemonTypesRefs,
+        bool pokemonFormsRefs,
         bool pokemonStatsRefs,
         bool pokemonAbilitiesRefs,
         bool pokemonMovesRefs,
@@ -9320,6 +10037,414 @@ typedef $$PokemonTypesTableProcessedTableManager =
       (PokemonType, $$PokemonTypesTableReferences),
       PokemonType,
       PrefetchHooks Function({bool pokemonId, bool typeId})
+    >;
+typedef $$PokemonFormsTableCreateCompanionBuilder =
+    PokemonFormsCompanion Function({
+      Value<int> id,
+      required int pokemonId,
+      required String name,
+      Value<String?> formName,
+      Value<String?> imageUrl,
+      Value<bool> isDefault,
+      Value<bool> isMega,
+      Value<bool> isBattleOnly,
+      Value<int> formOrder,
+      Value<int?> versionGroupId,
+    });
+typedef $$PokemonFormsTableUpdateCompanionBuilder =
+    PokemonFormsCompanion Function({
+      Value<int> id,
+      Value<int> pokemonId,
+      Value<String> name,
+      Value<String?> formName,
+      Value<String?> imageUrl,
+      Value<bool> isDefault,
+      Value<bool> isMega,
+      Value<bool> isBattleOnly,
+      Value<int> formOrder,
+      Value<int?> versionGroupId,
+    });
+
+final class $$PokemonFormsTableReferences
+    extends BaseReferences<_$AppDatabase, $PokemonFormsTable, PokemonForm> {
+  $$PokemonFormsTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $PokemonsTable _pokemonIdTable(_$AppDatabase db) =>
+      db.pokemons.createAlias('pokemon_forms__pokemon_id__pokemons__id');
+
+  $$PokemonsTableProcessedTableManager get pokemonId {
+    final $_column = $_itemColumn<int>('pokemon_id')!;
+
+    final manager = $$PokemonsTableTableManager(
+      $_db,
+      $_db.pokemons,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_pokemonIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$PokemonFormsTableFilterComposer
+    extends Composer<_$AppDatabase, $PokemonFormsTable> {
+  $$PokemonFormsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get formName => $composableBuilder(
+    column: $table.formName,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get imageUrl => $composableBuilder(
+    column: $table.imageUrl,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get isDefault => $composableBuilder(
+    column: $table.isDefault,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get isMega => $composableBuilder(
+    column: $table.isMega,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get isBattleOnly => $composableBuilder(
+    column: $table.isBattleOnly,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get formOrder => $composableBuilder(
+    column: $table.formOrder,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get versionGroupId => $composableBuilder(
+    column: $table.versionGroupId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$PokemonsTableFilterComposer get pokemonId {
+    final $$PokemonsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.pokemonId,
+      referencedTable: $db.pokemons,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PokemonsTableFilterComposer(
+            $db: $db,
+            $table: $db.pokemons,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$PokemonFormsTableOrderingComposer
+    extends Composer<_$AppDatabase, $PokemonFormsTable> {
+  $$PokemonFormsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get formName => $composableBuilder(
+    column: $table.formName,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get imageUrl => $composableBuilder(
+    column: $table.imageUrl,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get isDefault => $composableBuilder(
+    column: $table.isDefault,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get isMega => $composableBuilder(
+    column: $table.isMega,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get isBattleOnly => $composableBuilder(
+    column: $table.isBattleOnly,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get formOrder => $composableBuilder(
+    column: $table.formOrder,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get versionGroupId => $composableBuilder(
+    column: $table.versionGroupId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$PokemonsTableOrderingComposer get pokemonId {
+    final $$PokemonsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.pokemonId,
+      referencedTable: $db.pokemons,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PokemonsTableOrderingComposer(
+            $db: $db,
+            $table: $db.pokemons,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$PokemonFormsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $PokemonFormsTable> {
+  $$PokemonFormsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<String> get formName =>
+      $composableBuilder(column: $table.formName, builder: (column) => column);
+
+  GeneratedColumn<String> get imageUrl =>
+      $composableBuilder(column: $table.imageUrl, builder: (column) => column);
+
+  GeneratedColumn<bool> get isDefault =>
+      $composableBuilder(column: $table.isDefault, builder: (column) => column);
+
+  GeneratedColumn<bool> get isMega =>
+      $composableBuilder(column: $table.isMega, builder: (column) => column);
+
+  GeneratedColumn<bool> get isBattleOnly => $composableBuilder(
+    column: $table.isBattleOnly,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get formOrder =>
+      $composableBuilder(column: $table.formOrder, builder: (column) => column);
+
+  GeneratedColumn<int> get versionGroupId => $composableBuilder(
+    column: $table.versionGroupId,
+    builder: (column) => column,
+  );
+
+  $$PokemonsTableAnnotationComposer get pokemonId {
+    final $$PokemonsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.pokemonId,
+      referencedTable: $db.pokemons,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PokemonsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.pokemons,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$PokemonFormsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $PokemonFormsTable,
+          PokemonForm,
+          $$PokemonFormsTableFilterComposer,
+          $$PokemonFormsTableOrderingComposer,
+          $$PokemonFormsTableAnnotationComposer,
+          $$PokemonFormsTableCreateCompanionBuilder,
+          $$PokemonFormsTableUpdateCompanionBuilder,
+          (PokemonForm, $$PokemonFormsTableReferences),
+          PokemonForm,
+          PrefetchHooks Function({bool pokemonId})
+        > {
+  $$PokemonFormsTableTableManager(_$AppDatabase db, $PokemonFormsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$PokemonFormsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$PokemonFormsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$PokemonFormsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int> pokemonId = const Value.absent(),
+                Value<String> name = const Value.absent(),
+                Value<String?> formName = const Value.absent(),
+                Value<String?> imageUrl = const Value.absent(),
+                Value<bool> isDefault = const Value.absent(),
+                Value<bool> isMega = const Value.absent(),
+                Value<bool> isBattleOnly = const Value.absent(),
+                Value<int> formOrder = const Value.absent(),
+                Value<int?> versionGroupId = const Value.absent(),
+              }) => PokemonFormsCompanion(
+                id: id,
+                pokemonId: pokemonId,
+                name: name,
+                formName: formName,
+                imageUrl: imageUrl,
+                isDefault: isDefault,
+                isMega: isMega,
+                isBattleOnly: isBattleOnly,
+                formOrder: formOrder,
+                versionGroupId: versionGroupId,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required int pokemonId,
+                required String name,
+                Value<String?> formName = const Value.absent(),
+                Value<String?> imageUrl = const Value.absent(),
+                Value<bool> isDefault = const Value.absent(),
+                Value<bool> isMega = const Value.absent(),
+                Value<bool> isBattleOnly = const Value.absent(),
+                Value<int> formOrder = const Value.absent(),
+                Value<int?> versionGroupId = const Value.absent(),
+              }) => PokemonFormsCompanion.insert(
+                id: id,
+                pokemonId: pokemonId,
+                name: name,
+                formName: formName,
+                imageUrl: imageUrl,
+                isDefault: isDefault,
+                isMega: isMega,
+                isBattleOnly: isBattleOnly,
+                formOrder: formOrder,
+                versionGroupId: versionGroupId,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$PokemonFormsTable, PokemonForm>(table),
+                  $$PokemonFormsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({pokemonId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (pokemonId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.pokemonId,
+                        referencedTable: $$PokemonFormsTableReferences
+                            ._pokemonIdTable(db),
+                        referencedColumn: $$PokemonFormsTableReferences
+                            ._pokemonIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$PokemonFormsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $PokemonFormsTable,
+      PokemonForm,
+      $$PokemonFormsTableFilterComposer,
+      $$PokemonFormsTableOrderingComposer,
+      $$PokemonFormsTableAnnotationComposer,
+      $$PokemonFormsTableCreateCompanionBuilder,
+      $$PokemonFormsTableUpdateCompanionBuilder,
+      (PokemonForm, $$PokemonFormsTableReferences),
+      PokemonForm,
+      PrefetchHooks Function({bool pokemonId})
     >;
 typedef $$PokemonStatsTableCreateCompanionBuilder =
     PokemonStatsCompanion Function({
@@ -14699,6 +15824,8 @@ class $AppDatabaseManager {
       $$TypesTableTableManager(_db, _db.types);
   $$PokemonTypesTableTableManager get pokemonTypes =>
       $$PokemonTypesTableTableManager(_db, _db.pokemonTypes);
+  $$PokemonFormsTableTableManager get pokemonForms =>
+      $$PokemonFormsTableTableManager(_db, _db.pokemonForms);
   $$PokemonStatsTableTableManager get pokemonStats =>
       $$PokemonStatsTableTableManager(_db, _db.pokemonStats);
   $$AbilitiesTableTableManager get abilities =>

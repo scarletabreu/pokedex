@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:pokedex/core/database/app_database.dart';
 import 'package:pokedex/core/database/daos/sync_metadata_dao.dart';
 import 'package:pokedex/features/pokemon/data/datasources/pokemon_local_datasource.dart';
+import 'package:pokedex/features/pokemon/data/models/pokemon_detail_dto.dart';
 import 'package:pokedex/features/pokemon/data/models/pokemon_dto.dart';
 import 'package:pokedex/features/pokemon/data/repositories/pokemon_repository_impl.dart';
 
@@ -17,6 +18,12 @@ class FakePokemonRemoteDataSource implements PokemonRemoteDataSource {
     required int offset,
   }) async {
     return [];
+  }
+
+  @override
+  Future<PokemonDetailDto?> fetchDetail({required int id}) {
+    // TODO: implement fetchDetail
+    throw UnimplementedError();
   }
 }
 
@@ -67,7 +74,7 @@ void main() {
           speciesName: 'pikachu',
           name: 'pikachu',
           imageUrl: null,
-          types: [PokemonTypeDto(id: 13, name: 'electric', slot: 1)],
+          types: [PokemonTypeDto(id: 13, name: 'electric', slot: 1)], isDefault: true,
         ),
       ],
     );

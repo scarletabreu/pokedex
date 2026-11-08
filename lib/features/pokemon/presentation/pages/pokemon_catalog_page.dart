@@ -4,12 +4,14 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../app/startup/initial_catalog_sync_controller.dart';
 import '../../../../app/startup/initial_sync_status.dart';
+import '../../../../core/widgets/connectivity_banner.dart';
 import '../providers/pokemon_providers.dart';
 
 import '../widgets/pokemon_card.dart';
 
 import '../../../../core/di/core_providers.dart';
 import '../../../../core/connectivity/connection_status.dart';
+import '../widgets/pokemon_search_bar.dart';
 
 class PokemonCatalogPage extends ConsumerWidget {
   const PokemonCatalogPage({super.key});
@@ -41,6 +43,8 @@ class PokemonCatalogPage extends ConsumerWidget {
       ),
       body: Column(
         children: [
+          const ConnectivityBanner(),
+
           if (syncStatus == InitialSyncStatus.syncing)
             const LinearProgressIndicator(),
 
@@ -48,7 +52,7 @@ class PokemonCatalogPage extends ConsumerWidget {
             MaterialBanner(
               content: const Text(
                 'No se pudo actualizar el catálogo. '
-                'Puedes seguir usando los datos locales.',
+                    'Puedes seguir usando los datos locales.',
               ),
               actions: [
                 TextButton(
@@ -60,9 +64,11 @@ class PokemonCatalogPage extends ConsumerWidget {
               ],
             ),
 
+          const PokemonSearchBar(),
+
           const Expanded(
             child: PokemonCatalogGrid(),
-          )
+          ),
         ],
       ),
     );
@@ -108,7 +114,11 @@ class PokemonCatalogGrid extends ConsumerWidget {
 
               return connectionAsync.when(
                 loading: () => const _CatalogLoadingState(),
-                error: (error, stackTrace) => const _CatalogEmptyState(),
+                error: (error, stackTrace) => _CatalogErrorState(
+                  onRetry: () {
+                    ref.invalidate(pokemonCatalogProvider);
+                  },
+                ),
                 data: (status) => _CatalogEmptyState(
                   connectionStatus: status,
                 ),
@@ -133,7 +143,12 @@ class PokemonCatalogGrid extends ConsumerWidget {
             return PokemonCard(
               pokemon: pokemon,
               onTap: () {
-                // La navegación al detalle se conectará después.
+                context.pushNamed(
+                  'pokemon-detail',
+                  pathParameters: {
+                    'id': pokemon.id.toString(),
+                  },
+                );
               },
             );
           },

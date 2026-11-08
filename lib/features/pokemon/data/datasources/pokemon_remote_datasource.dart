@@ -1,12 +1,14 @@
 import 'package:graphql/client.dart';
 
 import '../models/pokemon_dto.dart';
+import '../models/pokemon_detail_dto.dart';
 
 abstract interface class PokemonRemoteDataSource {
   Future<List<PokemonDto>> fetchCatalog({
     required int limit,
     required int offset,
   });
+  Future<PokemonDetailDto?> fetchDetail({required int id});
 }
 
 class GraphQLPokemonRemoteDataSource implements PokemonRemoteDataSource {
@@ -24,6 +26,11 @@ class GraphQLPokemonRemoteDataSource implements PokemonRemoteDataSource {
         id
         pokemon_species_id
         name
+        is_default
+        
+        pokemonspecy {
+          name
+        }
 
         pokemontypes(order_by: { slot: asc }) {
           slot
@@ -39,6 +46,168 @@ class GraphQLPokemonRemoteDataSource implements PokemonRemoteDataSource {
       }
     }
   ''';
+
+  static const _detailQuery = r'''
+  query GetPokemonDetail($id: Int!) {
+    pokemon(where: { id: { _eq: $id } }) {
+      id
+      name
+      height
+      weight
+      pokemonforms {
+        id
+        pokemon_id
+        name
+        form_name
+        is_default
+        is_mega
+        is_battle_only
+        form_order
+        version_group_id
+      }
+
+      pokemonstats {
+        base_stat
+        stat {
+          name
+        }
+      }
+
+      pokemonabilities {
+        slot
+        is_hidden
+        ability {
+          id
+          name
+        }
+      }
+      pokemonmoves {
+        version_group_id
+        level
+        movelearnmethod {
+          name
+        }
+        move {
+          id
+          name
+          power
+          accuracy
+          pp
+          type {
+            id
+            name
+          }
+        }
+      }
+      pokemonspecy {
+        id
+        generation_id
+        evolution_chain_id
+        is_legendary
+        is_mythical
+        evolutionchain {
+          id
+          pokemonspecies {
+            id
+            name
+            generation_id
+            evolution_chain_id
+            is_legendary
+            is_mythical
+            evolves_from_species_id
+            pokemonevolutions {
+              id
+              evolved_species_id
+              min_level
+              min_happiness
+              min_affection
+              min_beauty
+              min_damage_taken
+              min_move_count
+              min_steps
+              known_move_id
+              known_move_type_id
+              party_species_id
+              party_type_id
+              percentage_chance
+              relative_physical_stats
+              location_id
+              region_id
+              held_item_id
+              gender_id
+              required_pokemon_form_id
+              evolved_pokemon_form_id
+              used_move_id
+              nature_bitmask
+              near_special_rock
+              needs_multiplayer
+              needs_overworld_rain
+              turn_upside_down
+              version_group_id
+              condition_expression
+              time_of_day
+              evolutiontrigger {
+                id
+                name
+              }
+              item {
+                name
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+''';
+
+  @override
+  Future<PokemonDetailDto?> fetchDetail({required int id}) async {
+    if (id <= 0) {
+      throw ArgumentError.value(id, 'id');
+    }
+
+    final result = await client.query(
+      QueryOptions(
+        document: gql(_detailQuery),
+        variables: {'id': id},
+        fetchPolicy: FetchPolicy.noCache,
+        errorPolicy: ErrorPolicy.none,
+      ),
+    );
+
+    if (result.hasException) {
+      throw StateError('GraphQL detail request failed: ${result.exception}');
+    }
+
+    final response = result.data;
+
+    if (response == null || response['pokemon'] is! List) {
+      throw const FormatException('Missing Pokemon detail response.');
+    }
+
+    final records = response['pokemon'] as List;
+
+    if (records.isEmpty) {
+      return null;
+    }
+
+    if (records.length != 1 || records.first is! Map) {
+      throw const FormatException('Unexpected Pokemon detail response.');
+    }
+
+    final detail = PokemonDetailDto.fromJson(
+      Map<String, dynamic>.from(records.first as Map),
+    );
+
+    if (detail.id != id) {
+      throw const FormatException(
+        'The returned Pokémon ID does not match the requested ID.',
+      );
+    }
+
+    return detail;
+  }
 
   @override
   Future<List<PokemonDto>> fetchCatalog({

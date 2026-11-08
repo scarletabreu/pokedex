@@ -1,4 +1,5 @@
 import 'package:drift/drift.dart' as drift;
+
 import '../datasources/pokemon_local_datasource.dart';
 import '../datasources/pokemon_remote_datasource.dart';
 import '../../../../core/database/daos/sync_metadata_dao.dart';
@@ -27,10 +28,23 @@ class CatalogSyncRepository {
     return pokemons.length;
   }
 
-  Future<void> syncAll({int pageSize = 50}) async {
-    int currentOffset = await local.getNextCatalogOffset(
-      pageSize: pageSize,
-    );
+  Future<void> syncPokemonDetail({required int id}) async {
+    final detail = await remote.fetchDetail(id: id);
+
+    if (detail == null) {
+      throw StateError('No se encontró el Pokémon con ID $id.');
+    }
+
+    await local.savePokemonDetail(detail);
+  }
+
+  Future<void> syncAll({
+    int pageSize = 50,
+    bool restart = false,
+  }) async {
+    int currentOffset = restart
+        ? 0
+        : await local.getNextCatalogOffset(pageSize: pageSize);
 
     try {
       // Ya existe una última página incompleta.
