@@ -1,21 +1,28 @@
+import 'dart:async'; // Necesario para unawaited
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/di/graphql_providers.dart';
 import 'initial_sync_status.dart';
 
-typedef CatalogSyncTask = Future<int> Function();
+// Cambiado de Future<int> a Future<void>
+typedef CatalogSyncTask = Future<void> Function();
 
-/// Permite sustituir la sincronización real por una implementación falsa durante las pruebas.
 final initialCatalogSyncTaskProvider = Provider<CatalogSyncTask>((ref) {
   final repository = ref.watch(catalogSyncRepositoryProvider);
 
-  return () => repository.syncPage(limit: 20, offset: 0);
+  return () async {
+    // 1. Sincronizamos la primera página rápido para poblar la UI al instante
+    await repository.syncPage(limit: 50, offset: 0);
+
+    // 2. Disparamos el resto en segundo plano sin detener el flujo de la app
+    unawaited(repository.syncAll(pageSize: 50));
+  };
 });
 
 final initialCatalogSyncProvider =
-    NotifierProvider<InitialCatalogSyncController, InitialSyncStatus>(
-      InitialCatalogSyncController.new,
-    );
+NotifierProvider<InitialCatalogSyncController, InitialSyncStatus>(
+  InitialCatalogSyncController.new,
+);
 
 class InitialCatalogSyncController extends Notifier<InitialSyncStatus> {
   bool _running = false;
@@ -42,6 +49,7 @@ class InitialCatalogSyncController extends Notifier<InitialSyncStatus> {
 
       await sync();
 
+      // State pasa a completed apenas termina el primer syncPage(50, 0), destrabando la pantalla de carga.
       state = InitialSyncStatus.completed;
     } catch (error) {
       _lastError = error.toString();
@@ -51,7 +59,6 @@ class InitialCatalogSyncController extends Notifier<InitialSyncStatus> {
     }
   }
 
-  /// Permite reintentar después de un fallo.
   Future<void> retry() async {
     if (state != InitialSyncStatus.failed) {
       return;

@@ -26,5 +26,6 @@ final catalogSyncRepositoryProvider = Provider<CatalogSyncRepository>((ref) {
   return CatalogSyncRepository(
     remote: ref.watch(pokemonRemoteDataSourceProvider),
     local: ref.watch(pokemonLocalDataSourceProvider),
+    syncMetadataDao: ref.watch(syncMetadataDaoProvider),
   );
 });

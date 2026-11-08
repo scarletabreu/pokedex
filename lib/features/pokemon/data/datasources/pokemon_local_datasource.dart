@@ -11,6 +11,7 @@ abstract interface class PokemonLocalDataSource {
     required int limit,
     required int offset,
   });
+  Future<int> getSavedPokemonsCount();
 }
 
 class DriftPokemonLocalDataSource implements PokemonLocalDataSource {
@@ -21,6 +22,11 @@ class DriftPokemonLocalDataSource implements PokemonLocalDataSource {
   @override
   Stream<List<PokemonCatalogRecord>> watchCatalog() {
     return db.pokemonDao.watchCatalog();
+  }
+
+  @override
+  Future<int> getSavedPokemonsCount() async {
+    return await db.pokemonDao.getSavedPokemonsCount();
   }
 
   @override

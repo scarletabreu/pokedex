@@ -112,6 +112,16 @@ class PokemonDao extends DatabaseAccessor<AppDatabase> with _$PokemonDaoMixin {
         .get();
   }
 
+
+  Future<int> getSavedPokemonsCount() async {
+
+    final countExp = pokemons.id.count();
+    final query = selectOnly(pokemons)..addColumns([countExp]);
+    final count = await query.map((row) => row.read(countExp)).getSingle();
+
+    return count ?? 0;
+  }
+
   Stream<List<PokemonRow>> watchSearchByName(String search) {
     final escaped = search
         .trim()
