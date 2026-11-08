@@ -1,25 +1,14 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../../core/di/graphql_providers.dart';
-import '../../data/repositories/pokemon_repository_impl.dart';
 import '../../domain/entities/pokemon.dart';
-import '../../domain/repositories/pokemon_repository.dart';
 import 'pokemon_filters_notifier.dart';
-
-/// Repositorio principal del catálogo.
-final pokemonRepositoryProvider = Provider<PokemonRepository>((ref) {
-  final local = ref.watch(pokemonLocalDataSourceProvider);
-
-  final catalogSync = ref.watch(catalogSyncRepositoryProvider);
-
-  return PokemonRepositoryImpl(local: local, catalogSync: catalogSync);
-});
+import '../../di/pokemon_dependencies.dart';
 
 /// Catálogo observado desde la base de datos local.
 final pokemonCatalogProvider = StreamProvider.autoDispose<List<Pokemon>>((ref) {
-  final repository = ref.watch(pokemonRepositoryProvider);
+  final watchCatalog = ref.watch(watchPokemonCatalogUseCaseProvider);
 
-  return repository.watchLocalCatalog();
+  return watchCatalog();
 });
 
 /// Catálogo filtrado utilizando los datos locales.
@@ -27,7 +16,6 @@ final filteredPokemonCatalogProvider = Provider<AsyncValue<List<Pokemon>>>((
   ref,
 ) {
   final catalog = ref.watch(pokemonCatalogProvider);
-
   final filters = ref.watch(pokemonFiltersProvider);
 
   return catalog.whenData((pokemons) {
@@ -36,7 +24,8 @@ final filteredPokemonCatalogProvider = Provider<AsyncValue<List<Pokemon>>>((
 
     return pokemons
         .where((pokemon) {
-          final matchesSearch = query.isEmpty ||
+          final matchesSearch =
+              query.isEmpty ||
               pokemon.name.toLowerCase().contains(query) ||
               (searchedId != null && pokemon.id == searchedId);
 
@@ -44,7 +33,8 @@ final filteredPokemonCatalogProvider = Provider<AsyncValue<List<Pokemon>>>((
               filters.selectedType == null ||
               pokemon.types.any(
                 (type) =>
-                type.name.toLowerCase() == filters.selectedType!.toLowerCase(),
+                    type.name.toLowerCase() ==
+                    filters.selectedType!.toLowerCase(),
               );
 
           return matchesSearch && matchesType;
@@ -56,7 +46,6 @@ final filteredPokemonCatalogProvider = Provider<AsyncValue<List<Pokemon>>>((
 /// Catálogo local ordenado según los filtros activos.
 final sortedPokemonCatalogProvider = Provider<AsyncValue<List<Pokemon>>>((ref) {
   final filtered = ref.watch(filteredPokemonCatalogProvider);
-
   final filters = ref.watch(pokemonFiltersProvider);
 
   return filtered.whenData((pokemons) {
@@ -81,9 +70,11 @@ final sortedPokemonCatalogProvider = Provider<AsyncValue<List<Pokemon>>>((ref) {
 });
 
 /// Detalle de un Pokémon observado desde la base de datos local.
-final pokemonDetailProvider =
-StreamProvider.autoDispose.family<Pokemon?, int>((ref, id) {
-  final repository = ref.watch(pokemonRepositoryProvider);
+final pokemonDetailProvider = StreamProvider.autoDispose.family<Pokemon?, int>((
+  ref,
+  id,
+) {
+  final watchDetail = ref.watch(watchPokemonDetailUseCaseProvider);
 
-  return repository.watchById(id);
+  return watchDetail(id);
 });

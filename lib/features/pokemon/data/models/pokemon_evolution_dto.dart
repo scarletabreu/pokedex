@@ -20,9 +20,9 @@ class PokemonEvolutionDto {
   });
 
   factory PokemonEvolutionDto.fromJson(
-      Map<String, dynamic> json,
-      int fromSpeciesId,
-      ) {
+    Map<String, dynamic> json,
+    int fromSpeciesId,
+  ) {
     final toSpeciesId = json['evolved_species_id'];
     final rawTrigger = json['evolutiontrigger'];
 
@@ -30,18 +30,14 @@ class PokemonEvolutionDto {
         toSpeciesId <= 0 ||
         fromSpeciesId <= 0 ||
         rawTrigger is! Map) {
-      throw const FormatException(
-        'Relación de evolución inválida.',
-      );
+      throw const FormatException('Relación de evolución inválida.');
     }
 
     final triggerData = Map<String, dynamic>.from(rawTrigger);
     final trigger = triggerData['name'];
 
     if (trigger is! String || trigger.trim().isEmpty) {
-      throw const FormatException(
-        'Desencadenante de evolución inválido.',
-      );
+      throw const FormatException('Desencadenante de evolución inválido.');
     }
 
     final rawItem = json['item'];

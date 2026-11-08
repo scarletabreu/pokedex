@@ -49,16 +49,14 @@ class PokemonEvolutionTree extends StatelessWidget {
 
   List<String> _conditions(PokemonEvolution evolution) {
     return [
-      if (evolution.minLevel != null)
-        'Nivel ${evolution.minLevel}',
+      if (evolution.minLevel != null) 'Nivel ${evolution.minLevel}',
       if (evolution.itemName != null)
         'Objeto: ${_capitalize(evolution.itemName!)}',
       if (evolution.minHappiness != null)
         'Felicidad: ${evolution.minHappiness}',
       if (evolution.timeOfDay != null)
         'Momento: ${_capitalize(evolution.timeOfDay!)}',
-      if (evolution.trigger != null &&
-          evolution.trigger!.isNotEmpty)
+      if (evolution.trigger != null && evolution.trigger!.isNotEmpty)
         _formatTrigger(evolution.trigger!),
     ];
   }
@@ -72,11 +70,12 @@ class PokemonEvolutionTree extends StatelessWidget {
     for (final evolution in evolutions) {
       nodes.putIfAbsent(
         evolution.fromSpeciesId,
-            () => _EvolutionNode(
+        () => _EvolutionNode(
           id: evolution.fromSpeciesId,
           name: evolution.fromSpeciesName,
-          imageUrl: evolution.fromSpeciesName.toLowerCase() ==
-              currentPokemonName.toLowerCase()
+          imageUrl:
+              evolution.fromSpeciesName.toLowerCase() ==
+                  currentPokemonName.toLowerCase()
               ? currentPokemonImageUrl
               : evolution.fromSpeciesUrl,
         ),
@@ -84,7 +83,7 @@ class PokemonEvolutionTree extends StatelessWidget {
 
       nodes.putIfAbsent(
         evolution.toSpeciesId,
-            () => _EvolutionNode(
+        () => _EvolutionNode(
           id: evolution.toSpeciesId,
           name: evolution.pokemonName,
           imageUrl: evolution.imageUrl,
@@ -93,7 +92,7 @@ class PokemonEvolutionTree extends StatelessWidget {
 
       final destinations = children.putIfAbsent(
         evolution.fromSpeciesId,
-            () => [],
+        () => [],
       );
 
       if (!destinations.contains(evolution.toSpeciesId)) {
@@ -121,11 +120,7 @@ class PokemonEvolutionTree extends StatelessWidget {
       for (final node in currentLevel) {
         if (!visited.add(node.id)) continue;
 
-        newLevel.add(
-          node.copyWith(
-            incomingEvolution: incoming[node.id],
-          ),
-        );
+        newLevel.add(node.copyWith(incomingEvolution: incoming[node.id]));
       }
 
       if (newLevel.isNotEmpty) {
@@ -142,9 +137,7 @@ class PokemonEvolutionTree extends StatelessWidget {
         }
       }
 
-      currentLevel = nextLevelIds
-          .map((id) => nodes[id]!)
-          .toList();
+      currentLevel = nextLevelIds.map((id) => nodes[id]!).toList();
     }
 
     return levels;
@@ -152,11 +145,7 @@ class PokemonEvolutionTree extends StatelessWidget {
 
   Widget _buildPokemonImage(String? imageUrl) {
     if (imageUrl == null || imageUrl.isEmpty) {
-      return const Icon(
-        Icons.catching_pokemon,
-        size: 48,
-        color: Colors.grey,
-      );
+      return const Icon(Icons.catching_pokemon, size: 48, color: Colors.grey);
     }
 
     return Image.network(
@@ -165,21 +154,14 @@ class PokemonEvolutionTree extends StatelessWidget {
       height: 76,
       fit: BoxFit.contain,
       errorBuilder: (context, error, stackTrace) {
-        return const Icon(
-          Icons.catching_pokemon,
-          size: 48,
-          color: Colors.grey,
-        );
+        return const Icon(Icons.catching_pokemon, size: 48, color: Colors.grey);
       },
     );
   }
 
-  Widget _buildEvolutionCard(
-      BuildContext context,
-      _EvolutionNode node,
-      ) {
-    final isCurrent = node.name.toLowerCase() ==
-        currentPokemonName.toLowerCase();
+  Widget _buildEvolutionCard(BuildContext context, _EvolutionNode node) {
+    final isCurrent =
+        node.name.toLowerCase() == currentPokemonName.toLowerCase();
 
     final color = isCurrent
         ? Theme.of(context).colorScheme.primary
@@ -201,10 +183,7 @@ class PokemonEvolutionTree extends StatelessWidget {
                   ? Theme.of(context).colorScheme.primaryContainer
                   : Theme.of(context).colorScheme.surfaceContainerLow,
               borderRadius: BorderRadius.circular(16),
-              border: Border.all(
-                color: color,
-                width: isCurrent ? 2 : 1,
-              ),
+              border: Border.all(color: color, width: isCurrent ? 2 : 1),
             ),
             child: Column(
               children: [
@@ -237,7 +216,7 @@ class PokemonEvolutionTree extends StatelessWidget {
           if (conditions.isNotEmpty) ...[
             const SizedBox(height: 8),
             ...conditions.map(
-                  (condition) => Padding(
+              (condition) => Padding(
                 padding: const EdgeInsets.only(bottom: 3),
                 child: Text(
                   condition,
@@ -302,9 +281,7 @@ class _EvolutionNode {
     this.incomingEvolution,
   });
 
-  _EvolutionNode copyWith({
-    PokemonEvolution? incomingEvolution,
-  }) {
+  _EvolutionNode copyWith({PokemonEvolution? incomingEvolution}) {
     return _EvolutionNode(
       id: id,
       name: name,

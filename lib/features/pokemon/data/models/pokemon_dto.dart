@@ -1,4 +1,3 @@
-
 class PokemonTypeDto {
   final int id;
   final String name;

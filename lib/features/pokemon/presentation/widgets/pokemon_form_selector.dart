@@ -1,4 +1,3 @@
-
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -21,19 +20,16 @@ class PokemonFormSelector extends ConsumerWidget {
     final catalogAsync = ref.watch(pokemonCatalogProvider);
 
     return catalogAsync.when(
-      loading: () => const Center(
-        child: CircularProgressIndicator(),
-      ),
-      error: (error, stackTrace) => const Text(
-        'No se pudieron cargar las variantes.',
-      ),
+      loading: () => const Center(child: CircularProgressIndicator()),
+      error: (error, stackTrace) =>
+          const Text('No se pudieron cargar las variantes.'),
       data: (catalog) {
         final variants = catalog
             .where(
               (candidate) =>
-          pokemon.speciesId != null &&
-              candidate.speciesId == pokemon.speciesId,
-        )
+                  pokemon.speciesId != null &&
+                  candidate.speciesId == pokemon.speciesId,
+            )
             .toList();
 
         if (!variants.any((item) => item.id == pokemon.id)) {
@@ -42,10 +38,9 @@ class PokemonFormSelector extends ConsumerWidget {
 
         variants.sort((a, b) => a.id.compareTo(b.id));
 
-        final alternativeForms = pokemon.forms
-            .where((form) => !form.isDefault)
-            .toList()
-          ..sort((a, b) => a.formOrder.compareTo(b.formOrder));
+        final alternativeForms =
+            pokemon.forms.where((form) => !form.isDefault).toList()
+              ..sort((a, b) => a.formOrder.compareTo(b.formOrder));
 
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -53,10 +48,7 @@ class PokemonFormSelector extends ConsumerWidget {
             if (variants.length > 1) ...[
               const Text(
                 'Variantes de esta especie',
-                style: TextStyle(
-                  fontSize: 15,
-                  fontWeight: FontWeight.bold,
-                ),
+                style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
               ),
               const SizedBox(height: 14),
               SizedBox(
@@ -64,8 +56,7 @@ class PokemonFormSelector extends ConsumerWidget {
                 child: ListView.separated(
                   scrollDirection: Axis.horizontal,
                   itemCount: variants.length,
-                  separatorBuilder: (_, __) =>
-                  const SizedBox(width: 12),
+                  separatorBuilder: (_, _) => const SizedBox(width: 12),
                   itemBuilder: (context, index) {
                     final variant = variants[index];
                     final selected = variant.id == pokemon.id;
@@ -87,10 +78,7 @@ class PokemonFormSelector extends ConsumerWidget {
             if (alternativeForms.isNotEmpty) ...[
               const Text(
                 'Formas alternativas',
-                style: TextStyle(
-                  fontSize: 15,
-                  fontWeight: FontWeight.bold,
-                ),
+                style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
               ),
               const SizedBox(height: 12),
               Wrap(
@@ -98,14 +86,13 @@ class PokemonFormSelector extends ConsumerWidget {
                 runSpacing: 10,
                 children: alternativeForms.map((form) {
                   return Chip(
-                    avatar: const Icon(
-                      Icons.auto_awesome,
-                      size: 16,
-                    ),
+                    avatar: const Icon(Icons.auto_awesome, size: 16),
                     label: Text(
-                      _formatFormName(form.formName?.isNotEmpty == true
-                          ? form.formName!
-                          : form.name),
+                      _formatFormName(
+                        form.formName?.isNotEmpty == true
+                            ? form.formName!
+                            : form.name,
+                      ),
                     ),
                   );
                 }).toList(),
@@ -126,10 +113,7 @@ class PokemonFormSelector extends ConsumerWidget {
         .replaceAll('-', ' ')
         .split(' ')
         .where((word) => word.isNotEmpty)
-        .map(
-          (word) =>
-      '${word[0].toUpperCase()}${word.substring(1)}',
-    )
+        .map((word) => '${word[0].toUpperCase()}${word.substring(1)}')
         .join(' ');
   }
 }
@@ -155,14 +139,10 @@ class _VariantCard extends StatelessWidget {
       duration: const Duration(milliseconds: 220),
       width: 145,
       decoration: BoxDecoration(
-        color: primaryColor.withValues(
-          alpha: selected ? 0.18 : 0.08,
-        ),
+        color: primaryColor.withValues(alpha: selected ? 0.18 : 0.08),
         borderRadius: BorderRadius.circular(18),
         border: Border.all(
-          color: selected
-              ? primaryColor
-              : primaryColor.withValues(alpha: 0.25),
+          color: selected ? primaryColor : primaryColor.withValues(alpha: 0.25),
           width: selected ? 2 : 1,
         ),
       ),

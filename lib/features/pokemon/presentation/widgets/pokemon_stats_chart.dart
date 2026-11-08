@@ -1,4 +1,3 @@
-
 import 'package:material_ui/material_ui.dart';
 
 import '../../domain/entities/pokemon_stat.dart';
@@ -6,10 +5,7 @@ import '../../domain/entities/pokemon_stat.dart';
 class PokemonStatsChart extends StatelessWidget {
   final List<PokemonStat> stats;
 
-  const PokemonStatsChart({
-    super.key,
-    required this.stats,
-  });
+  const PokemonStatsChart({super.key, required this.stats});
 
   static const int _maxStatValue = 255;
 
@@ -66,10 +62,7 @@ class PokemonStatsChart extends StatelessWidget {
             width: 105,
             child: Text(
               _statName(stat.name),
-              style: const TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.w500,
-              ),
+              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w500),
             ),
           ),
           Expanded(
@@ -78,7 +71,7 @@ class PokemonStatsChart extends StatelessWidget {
               child: LinearProgressIndicator(
                 value: progress,
                 minHeight: 10,
-                backgroundColor: color.withValues(alpha:0.12),
+                backgroundColor: color.withValues(alpha: 0.12),
                 valueColor: AlwaysStoppedAnimation<Color>(color),
               ),
             ),
@@ -89,10 +82,7 @@ class PokemonStatsChart extends StatelessWidget {
             child: Text(
               stat.baseValue.toString(),
               textAlign: TextAlign.end,
-              style: const TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.bold,
-              ),
+              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
             ),
           ),
         ],
@@ -106,10 +96,7 @@ class PokemonStatsChart extends StatelessWidget {
       return const Text('No hay estadísticas disponibles.');
     }
 
-    final total = stats.fold<int>(
-      0,
-          (sum, stat) => sum + stat.baseValue,
-    );
+    final total = stats.fold<int>(0, (sum, stat) => sum + stat.baseValue);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -121,16 +108,11 @@ class PokemonStatsChart extends StatelessWidget {
           children: [
             const Text(
               'Total de estadísticas',
-              style: TextStyle(
-                fontWeight: FontWeight.bold,
-              ),
+              style: TextStyle(fontWeight: FontWeight.bold),
             ),
             Text(
               total.toString(),
-              style: const TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.bold,
-              ),
+              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
             ),
           ],
         ),
@@ -138,4 +120,3 @@ class PokemonStatsChart extends StatelessWidget {
     );
   }
 }
-

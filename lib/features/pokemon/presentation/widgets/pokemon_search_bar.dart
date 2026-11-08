@@ -1,4 +1,3 @@
-
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -9,12 +8,10 @@ class PokemonSearchBar extends ConsumerStatefulWidget {
   const PokemonSearchBar({super.key});
 
   @override
-  ConsumerState<PokemonSearchBar> createState() =>
-      _PokemonSearchBarState();
+  ConsumerState<PokemonSearchBar> createState() => _PokemonSearchBarState();
 }
 
-class _PokemonSearchBarState
-    extends ConsumerState<PokemonSearchBar> {
+class _PokemonSearchBarState extends ConsumerState<PokemonSearchBar> {
   late final TextEditingController _controller;
 
   @override
@@ -36,26 +33,19 @@ class _PokemonSearchBarState
   Widget build(BuildContext context) {
     final filters = ref.watch(pokemonFiltersProvider);
 
-    ref.listen<PokemonFiltersState>(
-      pokemonFiltersProvider,
-          (previous, next) {
-        if (_controller.text != next.searchQuery) {
-          _controller.value = TextEditingValue(
-            text: next.searchQuery,
-            selection: TextSelection.collapsed(
-              offset: next.searchQuery.length,
-            ),
-          );
-        }
-      },
-    );
+    ref.listen<PokemonFiltersState>(pokemonFiltersProvider, (previous, next) {
+      if (_controller.text != next.searchQuery) {
+        _controller.value = TextEditingValue(
+          text: next.searchQuery,
+          selection: TextSelection.collapsed(offset: next.searchQuery.length),
+        );
+      }
+    });
 
     final hasTypeFilter = filters.selectedType != null;
-    final hasSortFilter =
-        filters.sortOrder != PokemonSortOrder.numberAscending;
+    final hasSortFilter = filters.sortOrder != PokemonSortOrder.numberAscending;
 
-    final activeFilterCount =
-        (hasTypeFilter ? 1 : 0) + (hasSortFilter ? 1 : 0);
+    final activeFilterCount = (hasTypeFilter ? 1 : 0) + (hasSortFilter ? 1 : 0);
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
@@ -65,9 +55,7 @@ class _PokemonSearchBarState
             child: TextField(
               controller: _controller,
               onChanged: (value) {
-                ref
-                    .read(pokemonFiltersProvider.notifier)
-                    .setSearchQuery(value);
+                ref.read(pokemonFiltersProvider.notifier).setSearchQuery(value);
               },
               textInputAction: TextInputAction.search,
               decoration: InputDecoration(
@@ -75,20 +63,18 @@ class _PokemonSearchBarState
                 prefixIcon: const Icon(Icons.search),
                 suffixIcon: filters.searchQuery.isNotEmpty
                     ? IconButton(
-                  tooltip: 'Limpiar búsqueda',
-                  onPressed: () {
-                    _controller.clear();
-                    ref
-                        .read(pokemonFiltersProvider.notifier)
-                        .clearSearch();
-                  },
-                  icon: const Icon(Icons.close),
-                )
+                        tooltip: 'Limpiar búsqueda',
+                        onPressed: () {
+                          _controller.clear();
+                          ref
+                              .read(pokemonFiltersProvider.notifier)
+                              .clearSearch();
+                        },
+                        icon: const Icon(Icons.close),
+                      )
                     : null,
                 filled: true,
-                fillColor: Theme.of(context)
-                    .colorScheme
-                    .surfaceContainerHighest
+                fillColor: Theme.of(context).colorScheme.surfaceContainerHighest
                     .withValues(alpha: 0.45),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(16),
@@ -97,9 +83,7 @@ class _PokemonSearchBarState
                 enabledBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(16),
                   borderSide: BorderSide(
-                    color: Theme.of(context)
-                        .colorScheme
-                        .outlineVariant,
+                    color: Theme.of(context).colorScheme.outlineVariant,
                   ),
                 ),
                 focusedBorder: OutlineInputBorder(
@@ -109,9 +93,7 @@ class _PokemonSearchBarState
                     width: 1.5,
                   ),
                 ),
-                contentPadding: const EdgeInsets.symmetric(
-                  vertical: 14,
-                ),
+                contentPadding: const EdgeInsets.symmetric(vertical: 14),
               ),
             ),
           ),
@@ -165,4 +147,3 @@ class _PokemonSearchBarState
     );
   }
 }
-

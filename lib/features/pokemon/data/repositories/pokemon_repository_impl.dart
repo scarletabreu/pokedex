@@ -21,10 +21,7 @@ class PokemonRepositoryImpl implements PokemonRepository {
 
   @override
   Future<void> resyncCatalog() {
-    return catalogSync.syncAll(
-      pageSize: 50,
-      restart: true,
-    );
+    return catalogSync.syncAll(pageSize: 50, restart: true);
   }
 
   @override
@@ -39,11 +36,6 @@ class PokemonRepositoryImpl implements PokemonRepository {
   @override
   Future<void> refreshPokemonDetail(int id) {
     return catalogSync.syncPokemonDetail(id: id);
-  }
-
-  /// Actualiza una página del catálogo desde PokeAPI.
-  Future<int> refreshCatalogPage({required int limit, required int offset}) {
-    return catalogSync.syncPage(limit: limit, offset: offset);
   }
 
   @override

@@ -1,8 +1,8 @@
-
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/widgets/pokemon_image.dart';
+import '../../di/pokemon_dependencies.dart';
 import '../../domain/entities/pokemon.dart';
 import '../providers/pokemon_providers.dart';
 import '../widgets/pokemon_evolution_tree.dart';
@@ -13,14 +13,10 @@ import '../widgets/pokemon_form_selector.dart';
 class PokemonDetailPage extends ConsumerStatefulWidget {
   final int pokemonId;
 
-  const PokemonDetailPage({
-    super.key,
-    required this.pokemonId,
-  });
+  const PokemonDetailPage({super.key, required this.pokemonId});
 
   @override
-  ConsumerState<PokemonDetailPage> createState() =>
-      _PokemonDetailPageState();
+  ConsumerState<PokemonDetailPage> createState() => _PokemonDetailPageState();
 }
 
 class _PokemonDetailPageState extends ConsumerState<PokemonDetailPage> {
@@ -42,9 +38,7 @@ class _PokemonDetailPageState extends ConsumerState<PokemonDetailPage> {
     }
 
     try {
-      await ref
-          .read(pokemonRepositoryProvider)
-          .refreshPokemonDetail(widget.pokemonId);
+      await ref.read(refreshPokemonDetailUseCaseProvider)(widget.pokemonId);
     } catch (error) {
       if (mounted) {
         setState(() {
@@ -62,18 +56,12 @@ class _PokemonDetailPageState extends ConsumerState<PokemonDetailPage> {
 
   @override
   Widget build(BuildContext context) {
-    final pokemonAsync = ref.watch(
-      pokemonDetailProvider(widget.pokemonId),
-    );
+    final pokemonAsync = ref.watch(pokemonDetailProvider(widget.pokemonId));
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Pokémon Detail'),
-      ),
+      appBar: AppBar(title: const Text('Pokémon Detail')),
       body: pokemonAsync.when(
-        loading: () => const Center(
-          child: CircularProgressIndicator(),
-        ),
+        loading: () => const Center(child: CircularProgressIndicator()),
         error: (error, stackTrace) => _DetailErrorState(
           message: error.toString(),
           onRetry: _refreshDetail,
@@ -87,9 +75,7 @@ class _PokemonDetailPageState extends ConsumerState<PokemonDetailPage> {
               );
             }
 
-            return const Center(
-              child: CircularProgressIndicator(),
-            );
+            return const Center(child: CircularProgressIndicator());
           }
 
           return _buildDetail(context, pokemon);
@@ -119,9 +105,8 @@ class _PokemonDetailPageState extends ConsumerState<PokemonDetailPage> {
           Center(
             child: Text(
               _capitalize(pokemon.name),
-              style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                fontWeight: FontWeight.bold,
-              ),
+              style: Theme.of(context).textTheme.headlineMedium
+                  ?.copyWith(fontWeight: FontWeight.bold),
             ),
           ),
           const SizedBox(height: 16),
@@ -141,9 +126,7 @@ class _PokemonDetailPageState extends ConsumerState<PokemonDetailPage> {
               spacing: 8,
               runSpacing: 8,
               children: pokemon.types.map((type) {
-                return Chip(
-                  label: Text(_capitalize(type.name)),
-                );
+                return Chip(label: Text(_capitalize(type.name)));
               }).toList(),
             ),
 
@@ -196,9 +179,7 @@ class _PokemonDetailPageState extends ConsumerState<PokemonDetailPage> {
           _DetailSection(
             title: 'Estadísticas',
             icon: Icons.bar_chart,
-            child: PokemonStatsChart(
-              stats: pokemon.stats,
-            ),
+            child: PokemonStatsChart(stats: pokemon.stats),
           ),
 
           _DetailSection(
@@ -207,27 +188,25 @@ class _PokemonDetailPageState extends ConsumerState<PokemonDetailPage> {
             child: pokemon.abilities.isEmpty
                 ? const Text('No hay habilidades disponibles.')
                 : Column(
-              children: pokemon.abilities.map((ability) {
-                return ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: Text(_capitalize(ability.name)),
-                  subtitle: ability.description == null
-                      ? null
-                      : Text(ability.description!),
-                  trailing: ability.isHidden
-                      ? const Chip(label: Text('Oculta'))
-                      : null,
-                );
-              }).toList(),
-            ),
+                    children: pokemon.abilities.map((ability) {
+                      return ListTile(
+                        contentPadding: EdgeInsets.zero,
+                        title: Text(_capitalize(ability.name)),
+                        subtitle: ability.description == null
+                            ? null
+                            : Text(ability.description!),
+                        trailing: ability.isHidden
+                            ? const Chip(label: Text('Oculta'))
+                            : null,
+                      );
+                    }).toList(),
+                  ),
           ),
 
           _DetailSection(
             title: 'Movimientos',
             icon: Icons.flash_on,
-            child: PokemonMovesList(
-              moves: pokemon.moves,
-            ),
+            child: PokemonMovesList(moves: pokemon.moves),
           ),
 
           _DetailSection(
@@ -248,9 +227,7 @@ class _PokemonDetailPageState extends ConsumerState<PokemonDetailPage> {
               onPokemonSelected: (pokemonId) {
                 Navigator.of(context).push(
                   MaterialPageRoute<void>(
-                    builder: (_) => PokemonDetailPage(
-                      pokemonId: pokemonId,
-                    ),
+                    builder: (_) => PokemonDetailPage(pokemonId: pokemonId),
                   ),
                 );
               },
@@ -295,9 +272,8 @@ class _DetailSection extends StatelessWidget {
                 const SizedBox(width: 8),
                 Text(
                   title,
-                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.bold,
-                  ),
+                  style: Theme.of(context).textTheme.titleMedium
+                      ?.copyWith(fontWeight: FontWeight.bold),
                 ),
               ],
             ),
@@ -314,25 +290,18 @@ class _InfoValue extends StatelessWidget {
   final String label;
   final String value;
 
-  const _InfoValue({
-    required this.label,
-    required this.value,
-  });
+  const _InfoValue({required this.label, required this.value});
 
   @override
   Widget build(BuildContext context) {
     return Column(
       children: [
-        Text(
-          label,
-          style: Theme.of(context).textTheme.bodySmall,
-        ),
+        Text(label, style: Theme.of(context).textTheme.bodySmall),
         const SizedBox(height: 4),
         Text(
           value,
-          style: Theme.of(context).textTheme.titleLarge?.copyWith(
-            fontWeight: FontWeight.bold,
-          ),
+          style: Theme.of(context).textTheme.titleLarge
+              ?.copyWith(fontWeight: FontWeight.bold),
         ),
       ],
     );
@@ -343,10 +312,7 @@ class _DetailErrorState extends StatelessWidget {
   final String message;
   final VoidCallback onRetry;
 
-  const _DetailErrorState({
-    required this.message,
-    required this.onRetry,
-  });
+  const _DetailErrorState({required this.message, required this.onRetry});
 
   @override
   Widget build(BuildContext context) {
@@ -356,23 +322,14 @@ class _DetailErrorState extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(
-              Icons.error_outline,
-              size: 56,
-            ),
+            const Icon(Icons.error_outline, size: 56),
             const SizedBox(height: 16),
             const Text(
               'No se pudo cargar el Pokémon',
-              style: TextStyle(
-                fontWeight: FontWeight.bold,
-                fontSize: 18,
-              ),
+              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
             ),
             const SizedBox(height: 8),
-            Text(
-              message,
-              textAlign: TextAlign.center,
-            ),
+            Text(message, textAlign: TextAlign.center),
             const SizedBox(height: 20),
             FilledButton.icon(
               onPressed: onRetry,
@@ -385,4 +342,3 @@ class _DetailErrorState extends StatelessWidget {
     );
   }
 }
-

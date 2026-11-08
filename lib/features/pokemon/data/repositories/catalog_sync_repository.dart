@@ -38,10 +38,7 @@ class CatalogSyncRepository {
     await local.savePokemonDetail(detail);
   }
 
-  Future<void> syncAll({
-    int pageSize = 50,
-    bool restart = false,
-  }) async {
+  Future<void> syncAll({int pageSize = 50, bool restart = false}) async {
     int currentOffset = restart
         ? 0
         : await local.getNextCatalogOffset(pageSize: pageSize);

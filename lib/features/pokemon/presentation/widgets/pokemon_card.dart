@@ -1,4 +1,3 @@
-
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/widgets/pokemon_image.dart';
@@ -8,11 +7,7 @@ class PokemonCard extends StatelessWidget {
   final Pokemon pokemon;
   final VoidCallback? onTap;
 
-  const PokemonCard({
-    super.key,
-    required this.pokemon,
-    this.onTap,
-  });
+  const PokemonCard({super.key, required this.pokemon, this.onTap});
 
   static const Map<String, Color> _typeColors = {
     'normal': Color(0xFFA8A77A),
@@ -59,9 +54,7 @@ class PokemonCard extends StatelessWidget {
       color: Theme.of(context).colorScheme.surface,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(18),
-        side: BorderSide(
-          color: primaryColor.withValues(alpha: 0.25),
-        ),
+        side: BorderSide(color: primaryColor.withValues(alpha: 0.25)),
       ),
       child: InkWell(
         onTap: onTap,
@@ -111,9 +104,8 @@ class PokemonCard extends StatelessWidget {
                 _capitalize(pokemon.name),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.bold,
-                ),
+                style: Theme.of(context).textTheme.titleMedium
+                    ?.copyWith(fontWeight: FontWeight.bold),
               ),
               const SizedBox(height: 7),
               Wrap(
@@ -121,19 +113,19 @@ class PokemonCard extends StatelessWidget {
                 runSpacing: 5,
                 children: pokemon.types.isEmpty
                     ? [
-                  _buildTypeChip(
-                    context,
-                    'Sin tipos registrados',
-                    Colors.blueGrey,
-                  ),
-                ]
+                        _buildTypeChip(
+                          context,
+                          'Sin tipos registrados',
+                          Colors.blueGrey,
+                        ),
+                      ]
                     : pokemon.types.map((type) {
-                  return _buildTypeChip(
-                    context,
-                    _capitalize(type.name),
-                    _colorForType(type.name),
-                  );
-                }).toList(),
+                        return _buildTypeChip(
+                          context,
+                          _capitalize(type.name),
+                          _colorForType(type.name),
+                        );
+                      }).toList(),
               ),
             ],
           ),
@@ -142,28 +134,18 @@ class PokemonCard extends StatelessWidget {
     );
   }
 
-  Widget _buildTypeChip(
-      BuildContext context,
-      String label,
-      Color color,
-      ) {
+  Widget _buildTypeChip(BuildContext context, String label, Color color) {
     return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: 9,
-        vertical: 4,
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.15),
         borderRadius: BorderRadius.circular(20),
       ),
       child: Text(
         label,
-        style: Theme.of(context).textTheme.labelSmall?.copyWith(
-          color: color,
-          fontWeight: FontWeight.w700,
-        ),
+        style: Theme.of(context).textTheme.labelSmall
+            ?.copyWith(color: color, fontWeight: FontWeight.w700),
       ),
     );
   }
 }
-

@@ -1,4 +1,3 @@
-
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -23,12 +22,13 @@ class PokemonFilterSheet extends ConsumerWidget {
 
     final catalog = catalogAsync.asData?.value ?? [];
 
-    final types = catalog
-        .expand((pokemon) => pokemon.types)
-        .map((type) => type.name.toLowerCase())
-        .toSet()
-        .toList()
-      ..sort();
+    final types =
+        catalog
+            .expand((pokemon) => pokemon.types)
+            .map((type) => type.name.toLowerCase())
+            .toSet()
+            .toList()
+          ..sort();
 
     if (filters.selectedType != null &&
         !types.contains(filters.selectedType!.toLowerCase())) {
@@ -50,9 +50,8 @@ class PokemonFilterSheet extends ConsumerWidget {
               children: [
                 Text(
                   'Filtros y ordenamiento',
-                  style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                    fontWeight: FontWeight.bold,
-                  ),
+                  style: Theme.of(context).textTheme.titleLarge
+                      ?.copyWith(fontWeight: FontWeight.bold),
                 ),
                 TextButton(
                   onPressed: notifier.resetFilters,
@@ -64,9 +63,8 @@ class PokemonFilterSheet extends ConsumerWidget {
 
             Text(
               'Filtrar por tipo',
-              style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.bold,
-              ),
+              style: Theme.of(context).textTheme.titleMedium
+                  ?.copyWith(fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 12),
 
@@ -80,16 +78,13 @@ class PokemonFilterSheet extends ConsumerWidget {
                   onSelected: (_) => notifier.clearType(),
                 ),
                 ...types.map((type) {
-                  final selected =
-                      filters.selectedType?.toLowerCase() == type;
+                  final selected = filters.selectedType?.toLowerCase() == type;
 
                   return ChoiceChip(
                     label: Text(_capitalize(type)),
                     selected: selected,
                     onSelected: (_) {
-                      notifier.setSelectedType(
-                        selected ? null : type,
-                      );
+                      notifier.setSelectedType(selected ? null : type);
                     },
                   );
                 }),
@@ -105,9 +100,8 @@ class PokemonFilterSheet extends ConsumerWidget {
 
             Text(
               'Ordenar por',
-              style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.bold,
-              ),
+              style: Theme.of(context).textTheme.titleMedium
+                  ?.copyWith(fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 8),
 
@@ -148,4 +142,3 @@ class PokemonFilterSheet extends ConsumerWidget {
     return '${value[0].toUpperCase()}${value.substring(1)}';
   }
 }
-

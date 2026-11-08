@@ -1,4 +1,3 @@
-
 import 'package:material_ui/material_ui.dart';
 
 import '../../domain/entities/pokemon_move.dart';
@@ -6,10 +5,7 @@ import '../../domain/entities/pokemon_move.dart';
 class PokemonMovesList extends StatelessWidget {
   final List<PokemonMove> moves;
 
-  const PokemonMovesList({
-    super.key,
-    required this.moves,
-  });
+  const PokemonMovesList({super.key, required this.moves});
 
   Color _typeColor(String? type) {
     switch (type?.toLowerCase()) {
@@ -64,20 +60,11 @@ class PokemonMovesList extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          label,
-          style: const TextStyle(
-            fontSize: 11,
-            color: Colors.grey,
-          ),
-        ),
+        Text(label, style: const TextStyle(fontSize: 11, color: Colors.grey)),
         const SizedBox(height: 3),
         Text(
           value,
-          style: const TextStyle(
-            fontSize: 14,
-            fontWeight: FontWeight.bold,
-          ),
+          style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
         ),
       ],
     );
@@ -99,10 +86,7 @@ class PokemonMovesList extends StatelessWidget {
           child: IntrinsicHeight(
             child: Row(
               children: [
-                Container(
-                  width: 6,
-                  color: color,
-                ),
+                Container(width: 6, color: color),
                 Expanded(
                   child: Padding(
                     padding: const EdgeInsets.all(12),
@@ -127,7 +111,7 @@ class PokemonMovesList extends StatelessWidget {
                                   vertical: 4,
                                 ),
                                 decoration: BoxDecoration(
-                                  color: color.withValues(alpha:0.15),
+                                  color: color.withValues(alpha: 0.15),
                                   borderRadius: BorderRadius.circular(20),
                                 ),
                                 child: Text(
@@ -145,20 +129,12 @@ class PokemonMovesList extends StatelessWidget {
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            _stat(
-                              'Potencia',
-                              move.power?.toString() ?? '—',
-                            ),
+                            _stat('Potencia', move.power?.toString() ?? '—'),
                             _stat(
                               'Precisión',
-                              move.accuracy != null
-                                  ? '${move.accuracy}%'
-                                  : '—',
+                              move.accuracy != null ? '${move.accuracy}%' : '—',
                             ),
-                            _stat(
-                              'PP',
-                              move.pp?.toString() ?? '—',
-                            ),
+                            _stat('PP', move.pp?.toString() ?? '—'),
                           ],
                         ),
                         if (move.learnMethod != null) ...[
@@ -186,4 +162,3 @@ class PokemonMovesList extends StatelessWidget {
     );
   }
 }
-

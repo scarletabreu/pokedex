@@ -1,4 +1,3 @@
-
 import 'pokemon_type.dart';
 import 'pokemon_stat.dart';
 import 'pokemon_ability.dart';

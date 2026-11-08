@@ -52,7 +52,7 @@ class PokemonCatalogPage extends ConsumerWidget {
             MaterialBanner(
               content: const Text(
                 'No se pudo actualizar el catálogo. '
-                    'Puedes seguir usando los datos locales.',
+                'Puedes seguir usando los datos locales.',
               ),
               actions: [
                 TextButton(
@@ -66,15 +66,12 @@ class PokemonCatalogPage extends ConsumerWidget {
 
           const PokemonSearchBar(),
 
-          const Expanded(
-            child: PokemonCatalogGrid(),
-          ),
+          const Expanded(child: PokemonCatalogGrid()),
         ],
       ),
     );
   }
 }
-
 
 class PokemonCatalogGrid extends ConsumerWidget {
   const PokemonCatalogGrid({super.key});
@@ -90,9 +87,7 @@ class PokemonCatalogGrid extends ConsumerWidget {
 
       error: (error, stackTrace) => _CatalogErrorState(
         onRetry: () async {
-          await ref
-              .read(initialCatalogSyncProvider.notifier)
-              .retry();
+          await ref.read(initialCatalogSyncProvider.notifier).retry();
 
           ref.invalidate(pokemonCatalogProvider);
         },
@@ -119,9 +114,7 @@ class PokemonCatalogGrid extends ConsumerWidget {
                     ref.invalidate(pokemonCatalogProvider);
                   },
                 ),
-                data: (status) => _CatalogEmptyState(
-                  connectionStatus: status,
-                ),
+                data: (status) => _CatalogEmptyState(connectionStatus: status),
               );
             },
           );
@@ -129,8 +122,7 @@ class PokemonCatalogGrid extends ConsumerWidget {
 
         return GridView.builder(
           padding: const EdgeInsets.all(16),
-          gridDelegate:
-          const SliverGridDelegateWithFixedCrossAxisCount(
+          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
             crossAxisCount: 2,
             crossAxisSpacing: 12,
             mainAxisSpacing: 12,
@@ -145,9 +137,7 @@ class PokemonCatalogGrid extends ConsumerWidget {
               onTap: () {
                 context.pushNamed(
                   'pokemon-detail',
-                  pathParameters: {
-                    'id': pokemon.id.toString(),
-                  },
+                  pathParameters: {'id': pokemon.id.toString()},
                 );
               },
             );
@@ -157,7 +147,6 @@ class PokemonCatalogGrid extends ConsumerWidget {
     );
   }
 }
-
 
 class _CatalogLoadingState extends StatelessWidget {
   const _CatalogLoadingState();
@@ -226,9 +215,7 @@ class _CatalogLoadingState extends StatelessWidget {
 class _CatalogEmptyState extends StatelessWidget {
   final ConnectionStatus? connectionStatus;
 
-  const _CatalogEmptyState({
-    this.connectionStatus,
-  });
+  const _CatalogEmptyState({this.connectionStatus});
 
   @override
   Widget build(BuildContext context) {
@@ -242,7 +229,7 @@ class _CatalogEmptyState extends StatelessWidget {
       case ConnectionStatus.offline:
         title = 'Sin conexión';
         message =
-        'Conéctate a Internet por primera vez para descargar '
+            'Conéctate a Internet por primera vez para descargar '
             'el catálogo de Pokémon.';
         icon = Icons.wifi_off;
 
@@ -254,7 +241,7 @@ class _CatalogEmptyState extends StatelessWidget {
       case ConnectionStatus.serviceUnavailable:
         title = 'Servicio no disponible';
         message =
-        'No podemos acceder al servicio en este momento. '
+            'No podemos acceder al servicio en este momento. '
             'Inténtalo nuevamente más tarde.';
         icon = Icons.cloud_off;
 
@@ -271,11 +258,7 @@ class _CatalogEmptyState extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(
-              icon,
-              size: 64,
-              color: colors.onSurfaceVariant,
-            ),
+            Icon(icon, size: 64, color: colors.onSurfaceVariant),
             const SizedBox(height: 16),
             Text(
               title,
@@ -286,9 +269,8 @@ class _CatalogEmptyState extends StatelessWidget {
             Text(
               message,
               textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                color: colors.onSurfaceVariant,
-              ),
+              style: Theme.of(context).textTheme.bodyMedium
+                  ?.copyWith(color: colors.onSurfaceVariant),
             ),
           ],
         ),
@@ -300,9 +282,7 @@ class _CatalogEmptyState extends StatelessWidget {
 class _CatalogErrorState extends StatelessWidget {
   final VoidCallback onRetry;
 
-  const _CatalogErrorState({
-    required this.onRetry,
-  });
+  const _CatalogErrorState({required this.onRetry});
 
   @override
   Widget build(BuildContext context) {
@@ -312,11 +292,7 @@ class _CatalogErrorState extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(
-              Icons.error_outline,
-              size: 56,
-              color: Colors.redAccent,
-            ),
+            const Icon(Icons.error_outline, size: 56, color: Colors.redAccent),
             const SizedBox(height: 16),
             Text(
               'No se pudo cargar el catálogo',
@@ -342,7 +318,6 @@ class _CatalogErrorState extends StatelessWidget {
   }
 }
 
-
 class _CatalogNoResultsState extends StatelessWidget {
   const _CatalogNoResultsState();
 
@@ -356,11 +331,7 @@ class _CatalogNoResultsState extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(
-              Icons.search_off,
-              size: 64,
-              color: colors.onSurfaceVariant,
-            ),
+            Icon(Icons.search_off, size: 64, color: colors.onSurfaceVariant),
             const SizedBox(height: 16),
             Text(
               'No se encontraron Pokémon',
@@ -371,9 +342,8 @@ class _CatalogNoResultsState extends StatelessWidget {
             Text(
               'Prueba con otro nombre, número o tipo de Pokémon.',
               textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                color: colors.onSurfaceVariant,
-              ),
+              style: Theme.of(context).textTheme.bodyMedium
+                  ?.copyWith(color: colors.onSurfaceVariant),
             ),
           ],
         ),
