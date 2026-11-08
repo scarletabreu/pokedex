@@ -30,7 +30,7 @@ class PokemonFormDto {
     final isMega = json['is_mega'];
     final isBattleOnly = json['is_battle_only'];
     final formOrder = json['form_order'];
-    final versionGroupId = json['introduced_in_version_group_id'];
+    final versionGroupId = json['version_group_id'];
 
     if (id is! int ||
         id <= 0 ||

@@ -5,28 +5,12 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="ddf3f43a-4d17-4767-9fdf-2b32f47e7ba8" name="Changes" comment="">
-      <change afterPath="$PROJECT_DIR$/lib/features/pokemon/di/pokemon_dependencies.dart" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/lib/features/pokemon/domain/usecases/resync_pokemon_catalog.dart" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/lib/app/startup/initial_catalog_sync_controller.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/app/startup/initial_catalog_sync_controller.dart" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/lib/features/pokemon/data/models/pokemon_dto.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/features/pokemon/data/models/pokemon_dto.dart" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/lib/features/pokemon/data/models/pokemon_evolution_dto.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/features/pokemon/data/models/pokemon_evolution_dto.dart" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/lib/features/pokemon/data/repositories/catalog_sync_repository.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/features/pokemon/data/repositories/catalog_sync_repository.dart" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/lib/features/pokemon/data/repositories/pokemon_repository_impl.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/features/pokemon/data/repositories/pokemon_repository_impl.dart" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/lib/features/pokemon/domain/entities/pokemon.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/features/pokemon/domain/entities/pokemon.dart" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/lib/features/pokemon/domain/entities/pokemon_evolution.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/features/pokemon/domain/entities/pokemon_evolution.dart" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/lib/features/pokemon/domain/entities/pokemon_stat.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/features/pokemon/domain/entities/pokemon_stat.dart" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/lib/features/pokemon/domain/entities/pokemon_type.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/features/pokemon/domain/entities/pokemon_type.dart" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/lib/features/pokemon/presentation/pages/pokemon_catalog_page.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/features/pokemon/presentation/pages/pokemon_catalog_page.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/core/connectivity/connectivity_service.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/core/connectivity/connectivity_service.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/core/network/api_health_checker.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/core/network/api_health_checker.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/features/pokemon/data/models/pokemon_form_dto.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/features/pokemon/data/models/pokemon_form_dto.dart" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/lib/features/pokemon/presentation/pages/pokemon_detail_page.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/features/pokemon/presentation/pages/pokemon_detail_page.dart" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/lib/features/pokemon/presentation/providers/pokemon_providers.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/features/pokemon/presentation/providers/pokemon_providers.dart" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/lib/features/pokemon/presentation/widgets/pokemon_card.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/features/pokemon/presentation/widgets/pokemon_card.dart" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/lib/features/pokemon/presentation/widgets/pokemon_evolution_tree.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/features/pokemon/presentation/widgets/pokemon_evolution_tree.dart" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/lib/features/pokemon/presentation/widgets/pokemon_filter_sheet.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/features/pokemon/presentation/widgets/pokemon_filter_sheet.dart" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/lib/features/pokemon/presentation/widgets/pokemon_form_selector.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/features/pokemon/presentation/widgets/pokemon_form_selector.dart" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/lib/features/pokemon/presentation/widgets/pokemon_moves_list.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/features/pokemon/presentation/widgets/pokemon_moves_list.dart" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/lib/features/pokemon/presentation/widgets/pokemon_search_bar.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/features/pokemon/presentation/widgets/pokemon_search_bar.dart" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/lib/features/pokemon/presentation/widgets/pokemon_stats_chart.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/features/pokemon/presentation/widgets/pokemon_stats_chart.dart" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -60,21 +44,21 @@
     <option name="hideEmptyMiddlePackages" value="true" />
     <option name="showLibraryContents" value="true" />
   </component>
-  <component name="PropertiesComponent">{
-  &quot;keyToString&quot;: {
-    &quot;Flutter.main.dart.executor&quot;: &quot;Run&quot;,
-    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.cidr.known.project.marker&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.readMode.enableVisualFormatting&quot;: &quot;true&quot;,
-    &quot;cf.first.check.clang-format&quot;: &quot;false&quot;,
-    &quot;cidr.known.project.marker&quot;: &quot;true&quot;,
-    &quot;dart.analysis.tool.window.visible&quot;: &quot;false&quot;,
-    &quot;git-widget-placeholder&quot;: &quot;dev&quot;,
-    &quot;io.flutter.reload.alreadyRun&quot;: &quot;true&quot;,
-    &quot;kotlin-language-version-configured&quot;: &quot;true&quot;,
-    &quot;show.migrate.to.gradle.popup&quot;: &quot;false&quot;
+  <component name="PropertiesComponent"><![CDATA[{
+  "keyToString": {
+    "Flutter.main.dart.executor": "Run",
+    "RunOnceActivity.ShowReadmeOnStart": "true",
+    "RunOnceActivity.cidr.known.project.marker": "true",
+    "RunOnceActivity.readMode.enableVisualFormatting": "true",
+    "cf.first.check.clang-format": "false",
+    "cidr.known.project.marker": "true",
+    "dart.analysis.tool.window.visible": "false",
+    "git-widget-placeholder": "dev",
+    "io.flutter.reload.alreadyRun": "true",
+    "kotlin-language-version-configured": "true",
+    "show.migrate.to.gradle.popup": "false"
   }
-}</component>
+}]]></component>
   <component name="RunManager">
     <configuration name="main.dart" type="FlutterRunConfigurationType" factoryName="Flutter">
       <option name="filePath" value="$PROJECT_DIR$/lib/main.dart" />

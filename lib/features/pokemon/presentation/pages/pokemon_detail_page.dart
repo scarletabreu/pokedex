@@ -9,6 +9,8 @@ import '../widgets/pokemon_evolution_tree.dart';
 import '../widgets/pokemon_moves_list.dart';
 import '../widgets/pokemon_stats_chart.dart';
 import '../widgets/pokemon_form_selector.dart';
+import '../../../../core/connectivity/connection_status.dart';
+import '../../../../core/di/core_providers.dart';
 
 class PokemonDetailPage extends ConsumerStatefulWidget {
   final int pokemonId;
@@ -20,7 +22,7 @@ class PokemonDetailPage extends ConsumerStatefulWidget {
 }
 
 class _PokemonDetailPageState extends ConsumerState<PokemonDetailPage> {
-  bool _refreshing = true;
+  bool _refreshing = false;
   String? _refreshError;
 
   @override
@@ -30,19 +32,54 @@ class _PokemonDetailPageState extends ConsumerState<PokemonDetailPage> {
   }
 
   Future<void> _refreshDetail() async {
-    if (mounted) {
+    // Esperar a que el proveedor conozca el estado de conexión.
+    try {
+      await ref.read(connectionStatusProvider.future);
+    } catch (_) {
+      // Si no se puede determinar la conexión, usamos los datos locales.
+      if (mounted) {
+        setState(() {
+          _refreshing = false;
+          _refreshError = null;
+        });
+      }
+      return;
+    }
+
+    if (!mounted) return;
+
+    final connectionStatus =
+        ref.read(connectionStatusProvider).asData?.value;
+
+    // Sin conexión: no intentar actualizar mediante GraphQL.
+    if (connectionStatus != ConnectionStatus.online) {
       setState(() {
-        _refreshing = true;
+        _refreshing = false;
         _refreshError = null;
       });
+      return;
     }
+
+    setState(() {
+      _refreshing = true;
+      _refreshError = null;
+    });
 
     try {
       await ref.read(refreshPokemonDetailUseCaseProvider)(widget.pokemonId);
     } catch (error) {
       if (mounted) {
+        final currentStatus =
+            ref.read(connectionStatusProvider).asData?.value;
+
         setState(() {
-          _refreshError = error.toString();
+          if (currentStatus == ConnectionStatus.offline) {
+            _refreshError =
+            'Se ha perdido la conexión. Se muestran los datos guardados.';
+          } else {
+            _refreshError =
+            'No se pudo actualizar el detalle. Se muestran los datos guardados.';
+          }
         });
       }
     } finally {
@@ -139,10 +176,10 @@ class _PokemonDetailPageState extends ConsumerState<PokemonDetailPage> {
           if (_refreshError != null)
             Card(
               child: ListTile(
-                leading: const Icon(Icons.warning_amber),
-                title: const Text('No se pudo actualizar el detalle'),
-                subtitle: Text(_refreshError!),
+                leading: const Icon(Icons.wifi_off),
+                title: Text(_refreshError!),
                 trailing: IconButton(
+                  tooltip: 'Reintentar actualización',
                   icon: const Icon(Icons.refresh),
                   onPressed: _refreshDetail,
                 ),

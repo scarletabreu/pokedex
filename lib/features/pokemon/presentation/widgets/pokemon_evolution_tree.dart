@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../domain/entities/pokemon_evolution.dart';
+import '../../../../core/widgets/pokemon_image.dart';
+
 
 class PokemonEvolutionTree extends StatelessWidget {
   final List<PokemonEvolution> evolutions;
@@ -144,18 +146,10 @@ class PokemonEvolutionTree extends StatelessWidget {
   }
 
   Widget _buildPokemonImage(String? imageUrl) {
-    if (imageUrl == null || imageUrl.isEmpty) {
-      return const Icon(Icons.catching_pokemon, size: 48, color: Colors.grey);
-    }
-
-    return Image.network(
-      imageUrl,
+    return PokemonImage(
+      imageUrl: imageUrl,
       width: 76,
       height: 76,
-      fit: BoxFit.contain,
-      errorBuilder: (context, error, stackTrace) {
-        return const Icon(Icons.catching_pokemon, size: 48, color: Colors.grey);
-      },
     );
   }
 

@@ -1,3 +1,4 @@
+
 import 'package:connectivity_plus/connectivity_plus.dart';
 
 import 'connection_status.dart';
@@ -23,8 +24,7 @@ class ConnectivityService {
       return ConnectionStatus.offline;
     }
 
-    final hasInternet =
-    await ApiHealthChecker.checkInternetAccess();
+    final hasInternet = await ApiHealthChecker.checkInternetAccess();
 
     return hasInternet
         ? ConnectionStatus.online
