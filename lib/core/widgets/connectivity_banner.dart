@@ -14,16 +14,34 @@ class ConnectivityBanner extends ConsumerWidget {
 
     return statusAsync.when(
       data: (status) {
+        final colors = Theme.of(context).colorScheme;
+
         switch (status) {
           case ConnectionStatus.online:
+            return _buildBanner(
+              context,
+              icon: Icons.wifi,
+              message: 'En línea',
+              background: colors.primaryContainer,
+              foreground: colors.onPrimaryContainer,
+            );
+
           case ConnectionStatus.syncing:
-            return const SizedBox.shrink();
+            return _buildBanner(
+              context,
+              icon: Icons.sync,
+              message: 'Sincronizando…',
+              background: colors.secondaryContainer,
+              foreground: colors.onSecondaryContainer,
+            );
 
           case ConnectionStatus.offline:
             return _buildBanner(
               context,
               icon: Icons.wifi_off,
               message: 'Sin conexión — mostrando datos guardados',
+              background: colors.errorContainer,
+              foreground: colors.onErrorContainer,
             );
 
           case ConnectionStatus.serviceUnavailable:
@@ -31,6 +49,8 @@ class ConnectivityBanner extends ConsumerWidget {
               context,
               icon: Icons.cloud_off,
               message: 'Servicio no disponible — usando datos locales',
+              background: colors.errorContainer,
+              foreground: colors.onErrorContainer,
             );
         }
       },
@@ -43,32 +63,21 @@ class ConnectivityBanner extends ConsumerWidget {
       BuildContext context, {
         required IconData icon,
         required String message,
+        required Color background,
+        required Color foreground,
       }) {
-    final colors = Theme.of(context).colorScheme;
-
     return Material(
-      color: colors.errorContainer,
+      color: background,
       child: SizedBox(
         width: double.infinity,
         child: Padding(
-          padding: const EdgeInsets.symmetric(
-            vertical: 8,
-            horizontal: 16,
-          ),
+          padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 16),
           child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(icon, color: colors.onErrorContainer, size: 18),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Text(
-                  message,
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    color: colors.onErrorContainer,
-                    fontSize: 12,
-                  ),
-                ),
-              ),
+              Icon(icon, color: foreground, size: 16),
+              const SizedBox(width: 8),
+              Text(message, style: TextStyle(color: foreground, fontSize: 12)),
             ],
           ),
         ),

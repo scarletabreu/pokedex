@@ -6,11 +6,9 @@
   <component name="ChangeListManager">
     <list default="true" id="ddf3f43a-4d17-4767-9fdf-2b32f47e7ba8" name="Changes" comment="">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/lib/core/connectivity/connectivity_service.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/core/connectivity/connectivity_service.dart" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/lib/core/network/api_health_checker.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/core/network/api_health_checker.dart" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/lib/features/pokemon/data/models/pokemon_form_dto.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/features/pokemon/data/models/pokemon_form_dto.dart" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/lib/features/pokemon/presentation/pages/pokemon_detail_page.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/features/pokemon/presentation/pages/pokemon_detail_page.dart" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/lib/features/pokemon/presentation/widgets/pokemon_evolution_tree.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/features/pokemon/presentation/widgets/pokemon_evolution_tree.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/app/app.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/app/app.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/core/widgets/connectivity_banner.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/core/widgets/connectivity_banner.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/features/pokemon/presentation/pages/pokemon_catalog_page.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/features/pokemon/presentation/pages/pokemon_catalog_page.dart" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />

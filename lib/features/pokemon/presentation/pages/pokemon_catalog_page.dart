@@ -43,7 +43,6 @@ class PokemonCatalogPage extends ConsumerWidget {
       ),
       body: Column(
         children: [
-          const ConnectivityBanner(),
 
           if (syncStatus == InitialSyncStatus.syncing)
             const LinearProgressIndicator(),
