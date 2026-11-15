@@ -74,23 +74,23 @@ class _PokemonSearchBarState extends ConsumerState<PokemonSearchBar> {
                       )
                     : null,
                 filled: true,
-                fillColor: Theme.of(context).colorScheme.surfaceContainerHighest
-                    .withValues(alpha: 0.45),
+                fillColor: Theme.of(context).colorScheme.surface,
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(16),
                   borderSide: BorderSide.none,
                 ),
                 enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(16),
-                  borderSide: BorderSide(
-                    color: Theme.of(context).colorScheme.outlineVariant,
+                  borderRadius: BorderRadius.circular(14),
+                  borderSide: const BorderSide(
+                    color: Color(0xFF15161A),
+                    width: 2,
                   ),
                 ),
                 focusedBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(16),
+                  borderRadius: BorderRadius.circular(14),
                   borderSide: BorderSide(
                     color: Theme.of(context).colorScheme.primary,
-                    width: 1.5,
+                    width: 3,
                   ),
                 ),
                 contentPadding: const EdgeInsets.symmetric(vertical: 14),
@@ -101,7 +101,7 @@ class _PokemonSearchBarState extends ConsumerState<PokemonSearchBar> {
           Stack(
             clipBehavior: Clip.none,
             children: [
-              IconButton.filledTonal(
+              IconButton.filled(
                 tooltip: 'Filtros y ordenamiento',
                 onPressed: () {
                   showModalBottomSheet<void>(
@@ -116,7 +116,8 @@ class _PokemonSearchBarState extends ConsumerState<PokemonSearchBar> {
                 style: IconButton.styleFrom(
                   minimumSize: const Size(52, 52),
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(16),
+                    borderRadius: BorderRadius.circular(14),
+                    side: const BorderSide(color: Color(0xFF15161A), width: 2),
                   ),
                 ),
               ),

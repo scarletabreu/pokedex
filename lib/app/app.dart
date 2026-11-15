@@ -1,9 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../core/widgets/connectivity_banner.dart'; // nuevo
+import '../core/widgets/connectivity_banner.dart';
+import 'orientation/landscape_pokedex_screen.dart';
+import 'orientation/orientation_pokeball_shell.dart';
 import 'router/app_router.dart';
-import 'theme/app_theme.dart';
 import 'startup/startup_sync_gate.dart';
+import 'theme/app_theme.dart';
 
 class MainApp extends StatelessWidget {
   const MainApp({super.key});
@@ -19,12 +21,11 @@ class MainApp extends StatelessWidget {
         themeMode: ThemeMode.system,
         routerConfig: appRouter,
         builder: (context, child) {
-          return Column(
+          // Modo vertical: banner global + app. La franja absorbe la barra de
+          // estado, así que se la quitamos al contenido para no duplicarla.
+          final portraitUi = Column(
             children: [
-              // El banner absorbe la barra de estado...
-              const SafeArea(bottom: false, child: ConnectivityBanner()),
-              // ...y se la quitamos al contenido para que el AppBar
-              // no la sume otra vez.
+              const ConnectivityBanner(),
               if (child != null)
                 Expanded(
                   child: MediaQuery.removePadding(
@@ -34,6 +35,11 @@ class MainApp extends StatelessWidget {
                   ),
                 ),
             ],
+          );
+
+          return OrientationPokeballShell(
+            portrait: portraitUi,
+            landscape: const LandscapePokedexScreen(),
           );
         },
       ),

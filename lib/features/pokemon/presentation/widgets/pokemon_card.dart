@@ -1,6 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../app/theme/app_theme.dart';
+import '../../../../core/widgets/pokeball_mark.dart';
 import '../../../../core/widgets/pokemon_image.dart';
+import '../../../../core/widgets/pokemon_type_style.dart';
 import '../../domain/entities/pokemon.dart';
 
 class PokemonCard extends StatelessWidget {
@@ -9,123 +12,107 @@ class PokemonCard extends StatelessWidget {
 
   const PokemonCard({super.key, required this.pokemon, this.onTap});
 
-  static const Map<String, Color> _typeColors = {
-    'normal': Color(0xFFA8A77A),
-    'fire': Color(0xFFEE8130),
-    'water': Color(0xFF6390F0),
-    'electric': Color(0xFFF7D02C),
-    'grass': Color(0xFF7AC74C),
-    'ice': Color(0xFF96D9D6),
-    'fighting': Color(0xFFC22E28),
-    'poison': Color(0xFFA33EA1),
-    'ground': Color(0xFFE2BF65),
-    'flying': Color(0xFFA98FF3),
-    'psychic': Color(0xFFF95587),
-    'bug': Color(0xFFA6B91A),
-    'rock': Color(0xFFB6A136),
-    'ghost': Color(0xFF735797),
-    'dragon': Color(0xFF6F35FC),
-    'dark': Color(0xFF705746),
-    'steel': Color(0xFFB7B7CE),
-    'fairy': Color(0xFFD685AD),
-  };
-
-  Color _colorForType(String type) {
-    return _typeColors[type.toLowerCase()] ?? Colors.blueGrey;
-  }
-
-  String _capitalize(String value) {
-    if (value.isEmpty) return value;
-
-    return value[0].toUpperCase() + value.substring(1);
-  }
-
   @override
   Widget build(BuildContext context) {
-    final primaryColor = pokemon.types.isNotEmpty
-        ? _colorForType(pokemon.types.first.name)
+    final scheme = Theme.of(context).colorScheme;
+    final dark = Theme.of(context).brightness == Brightness.dark;
+
+    final primary = pokemon.types.isNotEmpty
+        ? PokemonTypeStyle.colorOf(pokemon.types.first.name)
         : Colors.blueGrey;
 
-    final backgroundColor = primaryColor.withValues(alpha: 0.13);
+    final number = '#${pokemon.id.toString().padLeft(3, '0')}';
 
-    return Card(
-      clipBehavior: Clip.antiAlias,
-      elevation: 1,
-      color: Theme.of(context).colorScheme.surface,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(18),
-        side: BorderSide(color: primaryColor.withValues(alpha: 0.25)),
-      ),
-      child: InkWell(
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(12),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+    return _Pressable(
+      onTap: onTap,
+      semanticsLabel:
+          '${PokemonTypeStyle.capitalize(pokemon.name)}, número ${pokemon.id}',
+      child: Container(
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: PokedexColors.ink, width: 2.5),
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [
+              primary.withValues(alpha: dark ? 0.45 : 0.55),
+              scheme.surface,
+            ],
+            stops: const [0, 0.65],
+          ),
+          boxShadow: const [
+            BoxShadow(color: Colors.black26, blurRadius: 6, offset: Offset(0, 3)),
+          ],
+        ),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(17),
+          child: Stack(
             children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
-                    '#${pokemon.id.toString().padLeft(3, '0')}',
-                    style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                      fontWeight: FontWeight.bold,
-                      color: primaryColor,
-                    ),
-                  ),
-                  Icon(
-                    Icons.catching_pokemon,
-                    color: primaryColor.withValues(alpha: 0.65),
-                    size: 20,
-                  ),
-                ],
-              ),
-              const SizedBox(height: 8),
-              Expanded(
-                child: Container(
-                  width: double.infinity,
-                  decoration: BoxDecoration(
-                    color: backgroundColor,
-                    borderRadius: BorderRadius.circular(14),
-                  ),
-                  padding: const EdgeInsets.all(8),
-                  child: Hero(
-                    tag: 'pokemon-${pokemon.id}',
-                    child: PokemonImage(
-                      imageUrl: pokemon.imageUrl,
-                      width: double.infinity,
-                      height: double.infinity,
-                    ),
-                  ),
+              Positioned(
+                right: -22,
+                bottom: 34,
+                child: PokeballMark(
+                  size: 120,
+                  top: primary.withValues(alpha: 0.22),
+                  bottom: primary.withValues(alpha: 0.10),
+                  line: primary.withValues(alpha: 0.28),
                 ),
               ),
-              const SizedBox(height: 10),
-              Text(
-                _capitalize(pokemon.name),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: Theme.of(context).textTheme.titleMedium
-                    ?.copyWith(fontWeight: FontWeight.bold),
-              ),
-              const SizedBox(height: 7),
-              Wrap(
-                spacing: 5,
-                runSpacing: 5,
-                children: pokemon.types.isEmpty
-                    ? [
-                        _buildTypeChip(
-                          context,
-                          'Sin tipos registrados',
-                          Colors.blueGrey,
+              Padding(
+                padding: const EdgeInsets.all(12),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      number,
+                      style: TextStyle(
+                        fontFamily: AppFonts.display,
+                        fontSize: 9,
+                        color: dark ? Colors.white70 : Colors.black54,
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    Expanded(
+                      child: Center(
+                        child: Hero(
+                          tag: 'pokemon-${pokemon.id}',
+                          child: PokemonImage(
+                            imageUrl: pokemon.imageUrl,
+                            width: double.infinity,
+                            height: double.infinity,
+                          ),
                         ),
-                      ]
-                    : pokemon.types.map((type) {
-                        return _buildTypeChip(
-                          context,
-                          _capitalize(type.name),
-                          _colorForType(type.name),
-                        );
-                      }).toList(),
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      PokemonTypeStyle.capitalize(pokemon.name),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontFamily: AppFonts.display,
+                        fontSize: 10,
+                      ),
+                    ),
+                    const SizedBox(height: 7),
+                    Wrap(
+                      spacing: 5,
+                      runSpacing: 5,
+                      children: pokemon.types.isEmpty
+                          ? const [
+                              TypeChip(
+                                type: 'unknown',
+                                label: 'Sin tipos',
+                                fontSize: 9,
+                              ),
+                            ]
+                          : [
+                              for (final type in pokemon.types)
+                                TypeChip(type: type.name, fontSize: 9),
+                            ],
+                    ),
+                  ],
+                ),
               ),
             ],
           ),
@@ -133,18 +120,48 @@ class PokemonCard extends StatelessWidget {
       ),
     );
   }
+}
 
-  Widget _buildTypeChip(BuildContext context, String label, Color color) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.15),
-        borderRadius: BorderRadius.circular(20),
-      ),
-      child: Text(
-        label,
-        style: Theme.of(context).textTheme.labelSmall
-            ?.copyWith(color: color, fontWeight: FontWeight.w700),
+/// Efecto de "presionar" (escala) sin depender de ripples.
+class _Pressable extends StatefulWidget {
+  final Widget child;
+  final VoidCallback? onTap;
+  final String semanticsLabel;
+
+  const _Pressable({
+    required this.child,
+    required this.onTap,
+    required this.semanticsLabel,
+  });
+
+  @override
+  State<_Pressable> createState() => _PressableState();
+}
+
+class _PressableState extends State<_Pressable> {
+  bool _down = false;
+
+  void _set(bool value) {
+    if (_down != value) setState(() => _down = value);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      label: widget.semanticsLabel,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTapDown: (_) => _set(true),
+        onTapUp: (_) => _set(false),
+        onTapCancel: () => _set(false),
+        onTap: widget.onTap,
+        child: AnimatedScale(
+          scale: _down ? 0.96 : 1,
+          duration: const Duration(milliseconds: 120),
+          curve: Curves.easeOut,
+          child: widget.child,
+        ),
       ),
     );
   }

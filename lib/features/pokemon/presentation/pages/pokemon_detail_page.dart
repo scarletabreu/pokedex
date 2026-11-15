@@ -1,5 +1,11 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../../app/theme/app_theme.dart';
+import '../../../../core/widgets/pokeball_mark.dart';
+import '../../../../core/widgets/pokedex_app_bar.dart';
+import '../../../../core/widgets/pokemon_type_style.dart';
 
 import '../../../../core/widgets/pokemon_image.dart';
 import '../../di/pokemon_dependencies.dart';
@@ -96,7 +102,7 @@ class _PokemonDetailPageState extends ConsumerState<PokemonDetailPage> {
     final pokemonAsync = ref.watch(pokemonDetailProvider(widget.pokemonId));
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Pokémon Detail')),
+      appBar: const PokedexAppBar(title: 'Detalle'),
       body: pokemonAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (error, stackTrace) => _DetailErrorState(
@@ -122,50 +128,12 @@ class _PokemonDetailPageState extends ConsumerState<PokemonDetailPage> {
   }
 
   Widget _buildDetail(BuildContext context, Pokemon pokemon) {
-    final colors = Theme.of(context).colorScheme;
-
     return RefreshIndicator(
       onRefresh: _refreshDetail,
       child: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          Center(
-            child: Text(
-              '#${pokemon.id.toString().padLeft(3, '0')}',
-              style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                color: colors.primary,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-          ),
-          const SizedBox(height: 8),
-          Center(
-            child: Text(
-              _capitalize(pokemon.name),
-              style: Theme.of(context).textTheme.headlineMedium
-                  ?.copyWith(fontWeight: FontWeight.bold),
-            ),
-          ),
-          const SizedBox(height: 16),
-          SizedBox(
-            height: 220,
-            child: PokemonImage(
-              imageUrl: pokemon.imageUrl,
-              width: double.infinity,
-              height: 220,
-            ),
-          ),
-          const SizedBox(height: 16),
-
-          if (pokemon.types.isNotEmpty)
-            Wrap(
-              alignment: WrapAlignment.center,
-              spacing: 8,
-              runSpacing: 8,
-              children: pokemon.types.map((type) {
-                return Chip(label: Text(_capitalize(type.name)));
-              }).toList(),
-            ),
+          _DetailHero(pokemon: pokemon),
 
           if (_refreshing)
             const Padding(
@@ -296,26 +264,150 @@ class _DetailSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Card(
+    return Container(
       margin: const EdgeInsets.only(bottom: 16),
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
+      decoration: BoxDecoration(
+        color: Theme.of(context).colorScheme.surface,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: PokedexColors.ink, width: 2.5),
+        boxShadow: const [
+          BoxShadow(color: Colors.black12, blurRadius: 6, offset: Offset(0, 3)),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+            decoration: const BoxDecoration(
+              color: PokedexColors.red,
+              borderRadius: BorderRadius.vertical(top: Radius.circular(15)),
+              border: Border(
+                bottom: BorderSide(color: PokedexColors.ink, width: 2.5),
+              ),
+            ),
+            child: Row(
               children: [
-                Icon(icon),
-                const SizedBox(width: 8),
-                Text(
-                  title,
-                  style: Theme.of(context).textTheme.titleMedium
-                      ?.copyWith(fontWeight: FontWeight.bold),
+                Icon(icon, color: Colors.white, size: 18),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    title.toUpperCase(),
+                    style: const TextStyle(
+                      fontFamily: AppFonts.display,
+                      fontSize: 10,
+                      color: Colors.white,
+                    ),
+                  ),
                 ),
               ],
             ),
-            const SizedBox(height: 16),
-            child,
+          ),
+          Padding(padding: const EdgeInsets.all(16), child: child),
+        ],
+      ),
+    ).animate().fadeIn(duration: 350.ms).slideY(begin: 0.06, curve: Curves.easeOutCubic);
+  }
+}
+
+class _DetailHero extends StatelessWidget {
+  final Pokemon pokemon;
+
+  const _DetailHero({required this.pokemon});
+
+  @override
+  Widget build(BuildContext context) {
+    final primary = pokemon.types.isNotEmpty
+        ? PokemonTypeStyle.colorOf(pokemon.types.first.name)
+        : Colors.blueGrey;
+
+    return Container(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(color: PokedexColors.ink, width: 3),
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [primary, primary.withValues(alpha: 0.45)],
+        ),
+        boxShadow: const [
+          BoxShadow(color: Colors.black26, blurRadius: 8, offset: Offset(0, 4)),
+        ],
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(19),
+        child: Stack(
+          alignment: Alignment.center,
+          children: [
+            Positioned(
+              right: -40,
+              top: -30,
+              child: PokeballMark(
+                size: 220,
+                top: Colors.white.withValues(alpha: 0.18),
+                bottom: Colors.white.withValues(alpha: 0.08),
+                line: Colors.white.withValues(alpha: 0.22),
+              )
+                  .animate(onPlay: (c) => c.repeat())
+                  .rotate(duration: 18.seconds),
+            ),
+            Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                children: [
+                  Row(
+                    children: [
+                      Text(
+                        '#${pokemon.id.toString().padLeft(3, '0')}',
+                        style: const TextStyle(
+                          fontFamily: AppFonts.display,
+                          fontSize: 11,
+                          color: Colors.white,
+                          shadows: [Shadow(color: Colors.black54, offset: Offset(2, 2))],
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 4),
+                  SizedBox(
+                    height: 210,
+                    child: Hero(
+                      tag: 'pokemon-${pokemon.id}',
+                      child: PokemonImage(
+                        imageUrl: pokemon.imageUrl,
+                        width: double.infinity,
+                        height: 210,
+                      ),
+                    ),
+                  )
+                      .animate()
+                      .fadeIn(duration: 400.ms)
+                      .scale(begin: const Offset(0.85, 0.85), curve: Curves.easeOutBack),
+                  const SizedBox(height: 10),
+                  Text(
+                    PokemonTypeStyle.capitalize(pokemon.name),
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      fontFamily: AppFonts.display,
+                      fontSize: 16,
+                      height: 1.4,
+                      color: Colors.white,
+                      shadows: [Shadow(color: Colors.black87, offset: Offset(2, 2))],
+                    ),
+                  ).animate().fadeIn(delay: 150.ms).slideY(begin: 0.3),
+                  const SizedBox(height: 12),
+                  Wrap(
+                    alignment: WrapAlignment.center,
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      for (final type in pokemon.types) TypeChip(type: type.name),
+                    ],
+                  ).animate().fadeIn(delay: 300.ms),
+                ],
+              ),
+            ),
           ],
         ),
       ),

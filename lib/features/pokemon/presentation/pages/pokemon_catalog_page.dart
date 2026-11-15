@@ -4,7 +4,12 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../app/startup/initial_catalog_sync_controller.dart';
 import '../../../../app/startup/initial_sync_status.dart';
-import '../../../../core/widgets/connectivity_banner.dart';
+import 'package:flutter_animate/flutter_animate.dart';
+
+import '../../../../app/theme/app_theme.dart';
+import '../../../../core/widgets/pokeball_mark.dart';
+import '../../../../core/widgets/pokedex_app_bar.dart';
+import '../../../../core/widgets/pokedex_scaffold.dart';
 import '../providers/pokemon_providers.dart';
 
 import '../widgets/pokemon_card.dart';
@@ -20,55 +25,79 @@ class PokemonCatalogPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final syncStatus = ref.watch(initialCatalogSyncProvider);
 
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Pokedex'),
-        actions: [
-          IconButton(
-            tooltip: 'Favoritos',
-            icon: const Icon(Icons.favorite_outline),
-            onPressed: () => context.push('/favorites'),
-          ),
-          IconButton(
-            tooltip: 'Trivia',
-            icon: const Icon(Icons.quiz_outlined),
-            onPressed: () => context.push('/trivia'),
-          ),
-          IconButton(
-            tooltip: 'Ajustes',
-            icon: const Icon(Icons.settings_outlined),
-            onPressed: () => context.push('/settings'),
-          ),
-        ],
-      ),
+    return PokedexScaffold(
+      title: 'Pokédex',
+      actions: [
+        PokedexIconButton(
+          icon: Icons.favorite,
+          tooltip: 'Favoritos',
+          onPressed: () => context.push('/favorites'),
+        ),
+        const SizedBox(width: 6),
+        PokedexIconButton(
+          icon: Icons.quiz,
+          tooltip: 'Trivia',
+          onPressed: () => context.push('/trivia'),
+        ),
+        const SizedBox(width: 6),
+        PokedexIconButton(
+          icon: Icons.settings,
+          tooltip: 'Ajustes',
+          onPressed: () => context.push('/settings'),
+        ),
+      ],
       body: Column(
         children: [
-
-          if (syncStatus == InitialSyncStatus.syncing)
-            const LinearProgressIndicator(),
-
-          if (syncStatus == InitialSyncStatus.failed)
-            MaterialBanner(
-              content: const Text(
-                'No se pudo actualizar el catálogo. '
-                'Puedes seguir usando los datos locales.',
+          AnimatedSwitcher(
+            duration: const Duration(milliseconds: 250),
+            child: switch (syncStatus) {
+              InitialSyncStatus.syncing => const LinearProgressIndicator(
+                key: ValueKey('syncing'),
+                minHeight: 4,
               ),
-              actions: [
-                TextButton(
-                  onPressed: () {
-                    ref.read(initialCatalogSyncProvider.notifier).retry();
-                  },
-                  child: const Text('Reintentar'),
-                ),
-              ],
-            ),
-
+              InitialSyncStatus.failed => _SyncFailedBar(
+                key: const ValueKey('failed'),
+                onRetry: () =>
+                    ref.read(initialCatalogSyncProvider.notifier).retry(),
+              ),
+              _ => const SizedBox.shrink(key: ValueKey('idle')),
+            },
+          ),
           const PokemonSearchBar(),
-
           const Expanded(child: PokemonCatalogGrid()),
         ],
       ),
     );
+  }
+}
+
+class _SyncFailedBar extends StatelessWidget {
+  final VoidCallback onRetry;
+
+  const _SyncFailedBar({super.key, required this.onRetry});
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+
+    return Container(
+      color: colors.errorContainer,
+      padding: const EdgeInsets.fromLTRB(14, 6, 6, 6),
+      child: Row(
+        children: [
+          Icon(Icons.cloud_off, size: 18, color: colors.onErrorContainer),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(
+              'No se pudo actualizar el catálogo. '
+              'Puedes seguir usando los datos locales.',
+              style: TextStyle(color: colors.onErrorContainer, fontSize: 12),
+            ),
+          ),
+          TextButton(onPressed: onRetry, child: const Text('Reintentar')),
+        ],
+      ),
+    ).animate().fadeIn(duration: 250.ms).slideY(begin: -0.3);
   }
 }
 
@@ -119,25 +148,34 @@ class PokemonCatalogGrid extends ConsumerWidget {
           );
         }
 
-        return GridView.builder(
-          padding: const EdgeInsets.all(16),
-          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: 2,
-            crossAxisSpacing: 12,
-            mainAxisSpacing: 12,
-            childAspectRatio: 0.72,
-          ),
-          itemCount: pokemonList.length,
-          itemBuilder: (context, index) {
-            final pokemon = pokemonList[index];
+        return LayoutBuilder(
+          builder: (context, constraints) {
+            final columns = (constraints.maxWidth / 180).floor().clamp(2, 6).toInt();
 
-            return PokemonCard(
-              pokemon: pokemon,
-              onTap: () {
-                context.pushNamed(
-                  'pokemon-detail',
-                  pathParameters: {'id': pokemon.id.toString()},
-                );
+            return GridView.builder(
+              padding: const EdgeInsets.all(14),
+              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: columns,
+                crossAxisSpacing: 12,
+                mainAxisSpacing: 12,
+                childAspectRatio: 0.74,
+              ),
+              itemCount: pokemonList.length,
+              itemBuilder: (context, index) {
+                final pokemon = pokemonList[index];
+
+                return PokemonCard(
+                  pokemon: pokemon,
+                  onTap: () {
+                    context.pushNamed(
+                      'pokemon-detail',
+                      pathParameters: {'id': pokemon.id.toString()},
+                    );
+                  },
+                )
+                    .animate(delay: ((index % 6) * 45).ms)
+                    .fadeIn(duration: 320.ms)
+                    .slideY(begin: 0.12, curve: Curves.easeOutCubic);
               },
             );
           },
@@ -152,59 +190,57 @@ class _CatalogLoadingState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GridView.builder(
-      padding: const EdgeInsets.all(16),
-      itemCount: 6,
-      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 2,
-        crossAxisSpacing: 12,
-        mainAxisSpacing: 12,
-        childAspectRatio: 0.72,
+    final base = Theme.of(context).colorScheme.surfaceContainerHighest;
+
+    Widget block(double? w, double h, double r) => Container(
+      width: w,
+      height: h,
+      decoration: BoxDecoration(
+        color: base.withValues(alpha: 0.8),
+        borderRadius: BorderRadius.circular(r),
       ),
-      itemBuilder: (context, index) {
-        return Card(
-          clipBehavior: Clip.antiAlias,
-          child: Padding(
-            padding: const EdgeInsets.all(12),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Container(
-                  width: 48,
-                  height: 14,
-                  decoration: BoxDecoration(
-                    color: Theme.of(context)
-                        .colorScheme
-                        .surfaceContainerHighest,
-                    borderRadius: BorderRadius.circular(6),
-                  ),
-                ),
-                const SizedBox(height: 12),
-                Expanded(
-                  child: Container(
-                    width: double.infinity,
-                    decoration: BoxDecoration(
-                      color: Theme.of(context)
-                          .colorScheme
-                          .surfaceContainerHighest,
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 12),
-                Container(
-                  width: 90,
-                  height: 16,
-                  decoration: BoxDecoration(
-                    color: Theme.of(context)
-                        .colorScheme
-                        .surfaceContainerHighest,
-                    borderRadius: BorderRadius.circular(6),
-                  ),
-                ),
-              ],
-            ),
+    );
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final columns = (constraints.maxWidth / 180).floor().clamp(2, 6).toInt();
+
+        return GridView.builder(
+          padding: const EdgeInsets.all(14),
+          physics: const NeverScrollableScrollPhysics(),
+          itemCount: columns * 3,
+          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: columns,
+            crossAxisSpacing: 12,
+            mainAxisSpacing: 12,
+            childAspectRatio: 0.74,
           ),
+          itemBuilder: (context, index) {
+            return Container(
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(color: base, width: 2),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  block(44, 12, 6),
+                  const SizedBox(height: 10),
+                  Expanded(child: block(double.infinity, 0, 14)),
+                  const SizedBox(height: 10),
+                  block(90, 14, 6),
+                  const SizedBox(height: 8),
+                  block(60, 18, 9),
+                ],
+              ),
+            )
+                .animate(
+                  onPlay: (c) => c.repeat(),
+                  delay: (index * 80).ms,
+                )
+                .shimmer(duration: 1300.ms, color: Colors.white54);
+          },
         );
       },
     );
@@ -257,12 +293,14 @@ class _CatalogEmptyState extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, size: 64, color: colors.onSurfaceVariant),
+            Icon(icon, size: 64, color: colors.onSurfaceVariant)
+                .animate(onPlay: (c) => c.repeat(reverse: true))
+                .moveY(begin: -4, end: 4, duration: 1200.ms, curve: Curves.easeInOut),
             const SizedBox(height: 16),
             Text(
               title,
               textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.titleMedium,
+              style: const TextStyle(fontFamily: AppFonts.display, fontSize: 12, height: 1.6),
             ),
             const SizedBox(height: 8),
             Text(
@@ -291,11 +329,14 @@ class _CatalogErrorState extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.error_outline, size: 56, color: Colors.redAccent),
+            const PokeballMark(size: 64)
+                .animate()
+                .fadeIn(duration: 300.ms)
+                .shake(hz: 3, duration: 700.ms),
             const SizedBox(height: 16),
             Text(
               'No se pudo cargar el catálogo',
-              style: Theme.of(context).textTheme.titleMedium,
+              style: const TextStyle(fontFamily: AppFonts.display, fontSize: 12, height: 1.6),
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 8),
@@ -330,12 +371,15 @@ class _CatalogNoResultsState extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.search_off, size: 64, color: colors.onSurfaceVariant),
+            Icon(Icons.search_off, size: 64, color: colors.onSurfaceVariant)
+                .animate()
+                .fadeIn(duration: 300.ms)
+                .scale(begin: const Offset(0.8, 0.8)),
             const SizedBox(height: 16),
             Text(
               'No se encontraron Pokémon',
               textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.titleMedium,
+              style: const TextStyle(fontFamily: AppFonts.display, fontSize: 12, height: 1.6),
             ),
             const SizedBox(height: 8),
             Text(
