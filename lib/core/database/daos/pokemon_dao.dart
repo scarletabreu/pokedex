@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:drift/drift.dart';
 
 import '../app_database.dart';
@@ -190,255 +192,346 @@ class PokemonDao extends DatabaseAccessor<AppDatabase> with _$PokemonDaoMixin {
     )..where((p) => p.id.equals(id))).watchSingleOrNull();
   }
 
+  /// Tablas cuyo cambio puede alterar el detalle de un Pokémon.
+  List<ResultSetImplementation<dynamic, dynamic>> get _detailTables => [
+    pokemons,
+    pokemonTypes,
+    types,
+    pokemonImages,
+    pokemonForms,
+    pokemonStats,
+    abilities,
+    pokemonAbilities,
+    moves,
+    pokemonMoves,
+    pokemonSpecies,
+    evolutionLinks,
+  ];
+
+  /// Observa el detalle de un Pokémon.
+  ///
+  /// En lugar de un único JOIN gigante (que multiplicaba movimientos x stats x
+  /// habilidades x cadena evolutiva), el detalle se arma con varias consultas
+  /// pequeñas que corren en paralelo. Se vuelve a cargar cuando cambia alguna
+  /// de las tablas involucradas; las recargas simultáneas se fusionan en una.
   Stream<PokemonDetailRecord?> watchDetailById(int id) {
-    final moveTypes = alias(types, 'move_type');
+    late final StreamController<PokemonDetailRecord?> controller;
+    StreamSubscription<Set<TableUpdate>>? subscription;
+    var closed = false;
+    var loading = false;
+    var reloadRequested = false;
 
-    // Alias para recorrer las especies y los Pokémon de la cadena.
-    final chainSpecies = alias(pokemonSpecies, 'chain_species');
-    final targetSpecies = alias(pokemonSpecies, 'target_species');
-    final evolvedPokemon = alias(pokemons, 'evolved_pokemon');
-    final evolvedImage = alias(pokemonImages, 'evolved_image');
-    final sourcePokemon = alias(pokemons, 'source_pokemon');
-    final sourceImage = alias(pokemonImages, 'source_image');
-    final formImage = alias(pokemonImages, 'form_image');
+    Future<void> load() async {
+      if (loading) {
+        reloadRequested = true;
+        return;
+      }
 
-    final query = select(pokemons).join([
-      leftOuterJoin(
-        pokemonTypes,
-        pokemonTypes.pokemonId.equalsExp(pokemons.id),
-      ),
-      leftOuterJoin(types, types.id.equalsExp(pokemonTypes.typeId)),
-      leftOuterJoin(
-        pokemonImages,
-        pokemonImages.pokemonId.equalsExp(pokemons.id) &
-            pokemonImages.kind.equals('official'),
-      ),
-      leftOuterJoin(
-        pokemonForms,
-        pokemonForms.pokemonId.equalsExp(pokemons.id),
-      ),
+      loading = true;
 
-      leftOuterJoin(
-        formImage,
-        formImage.pokemonId.equalsExp(pokemonForms.pokemonId) &
-            formImage.kind.equals('official'),
-      ),
-      leftOuterJoin(
-        pokemonStats,
-        pokemonStats.pokemonId.equalsExp(pokemons.id),
-      ),
-      leftOuterJoin(
-        pokemonAbilities,
-        pokemonAbilities.pokemonId.equalsExp(pokemons.id),
-      ),
-      leftOuterJoin(
-        abilities,
-        abilities.id.equalsExp(pokemonAbilities.abilityId),
-      ),
-      leftOuterJoin(
-        pokemonMoves,
-        pokemonMoves.pokemonId.equalsExp(pokemons.id),
-      ),
-      leftOuterJoin(moves, moves.id.equalsExp(pokemonMoves.moveId)),
-      leftOuterJoin(moveTypes, moveTypes.id.equalsExp(moves.typeId)),
+      try {
+        do {
+          reloadRequested = false;
 
-      // Localizar la especie del Pokémon consultado.
-      leftOuterJoin(
-        pokemonSpecies,
-        pokemonSpecies.id.equalsExp(pokemons.speciesId),
-      ),
+          final record = await _loadDetail(id);
 
-      // Obtener todas las especies de su cadena evolutiva.
-      leftOuterJoin(
-        chainSpecies,
-        chainSpecies.evolutionChainId.equalsExp(
-          pokemonSpecies.evolutionChainId,
-        ),
-      ),
+          if (!closed) controller.add(record);
+        } while (reloadRequested && !closed);
+      } catch (error, stackTrace) {
+        if (!closed) controller.addError(error, stackTrace);
+      } finally {
+        loading = false;
+      }
+    }
 
-      // Obtener el Pokémon predeterminado de la especie de origen.
-      leftOuterJoin(
-        sourcePokemon,
-        sourcePokemon.speciesId.equalsExp(chainSpecies.id) &
-            sourcePokemon.isDefault.equals(true),
-      ),
+    controller = StreamController<PokemonDetailRecord?>(
+      onListen: () {
+        // Nos suscribimos antes de la primera carga para no perder cambios.
+        subscription = tableUpdates(
+          TableUpdateQuery.onAllTables(_detailTables),
+        ).listen((_) => load());
 
-      // Obtener su imagen oficial.
-      leftOuterJoin(
-        sourceImage,
-        sourceImage.pokemonId.equalsExp(sourcePokemon.id) &
-            sourceImage.kind.equals('official'),
-      ),
+        load();
+      },
+      onCancel: () async {
+        closed = true;
+        await subscription?.cancel();
+      },
+    );
 
-      // Obtener las relaciones entre especies.
-      leftOuterJoin(
-        evolutionLinks,
-        evolutionLinks.fromSpeciesId.equalsExp(chainSpecies.id),
-      ),
+    return controller.stream;
+  }
 
-      // Obtener la especie de destino.
-      leftOuterJoin(
-        targetSpecies,
-        targetSpecies.id.equalsExp(evolutionLinks.toSpeciesId),
-      ),
+  Future<PokemonDetailRecord?> _loadDetail(int id) async {
+    final pokemon = await getById(id);
 
-      // Obtener su Pokémon predeterminado.
-      leftOuterJoin(
-        evolvedPokemon,
-        evolvedPokemon.speciesId.equalsExp(targetSpecies.id) &
-            evolvedPokemon.isDefault.equals(true),
-      ),
+    if (pokemon == null) return null;
 
-      // Obtener la imagen oficial del Pokémon evolucionado.
-      leftOuterJoin(
-        evolvedImage,
-        evolvedImage.pokemonId.equalsExp(evolvedPokemon.id) &
-            evolvedImage.kind.equals('official'),
-      ),
-    ]);
+    final (typeNames, imageUrl, stats, abilityRecords, moveRecords, formRows, evolutions) =
+    await (
+    _loadTypeNames(id),
+    _loadOfficialImageUrl(id),
+    _loadStats(id),
+    _loadAbilities(id),
+    _loadMoves(id),
+    (select(pokemonForms)
+      ..where((form) => form.pokemonId.equals(id))
+      ..orderBy([(form) => OrderingTerm.asc(form.formOrder)]))
+        .get(),
+    _loadEvolutions(pokemon.speciesId),
+    ).wait;
 
-    query.where(pokemons.id.equals(id));
-
-    return query.watch().map((rows) {
-      if (rows.isEmpty) return null;
-
-      final pokemon = rows.first.readTable(pokemons);
-
-      String? imageUrl;
-
-      final typeNames = <String>{};
-      final stats = <String, PokemonStatRecord>{};
-      final abilitiesById = <int, PokemonAbilityRecord>{};
-      final movesByKey = <int, PokemonMoveRecord>{};
-      final evolutionsByKey = <String, PokemonEvolutionRecord>{};
-      final formsById = <int, PokemonFormRecord>{};
-
-      for (final row in rows) {
-        final image = row.readTableOrNull(pokemonImages);
-        final type = row.readTableOrNull(types);
-        final stat = row.readTableOrNull(pokemonStats);
-        final pokemonAbility = row.readTableOrNull(pokemonAbilities);
-        final ability = row.readTableOrNull(abilities);
-        final pokemonMove = row.readTableOrNull(pokemonMoves);
-        final move = row.readTableOrNull(moves);
-        final moveType = row.readTableOrNull(moveTypes);
-        final form = row.readTableOrNull(pokemonForms);
-        final formImageRow = row.readTableOrNull(formImage);
-
-        if (form != null) {
-          formsById[form.id] = PokemonFormRecord(
+    return PokemonDetailRecord(
+      pokemon: pokemon,
+      imageUrl: imageUrl,
+      types: typeNames,
+      stats: stats,
+      abilities: abilityRecords,
+      moves: moveRecords,
+      evolutions: evolutions,
+      forms: [
+        for (final form in formRows)
+          PokemonFormRecord(
             id: form.id,
             name: form.name,
             formName: form.formName,
-            imageUrl: form.imageUrl ?? formImageRow?.remoteUrl,
+            imageUrl: form.imageUrl ?? imageUrl,
             isDefault: form.isDefault,
             isMega: form.isMega,
             isBattleOnly: form.isBattleOnly,
             formOrder: form.formOrder,
             versionGroupId: form.versionGroupId,
-          );
-        }
+          ),
+      ],
+    );
+  }
 
-        if (image?.remoteUrl != null) {
-          imageUrl ??= image!.remoteUrl;
-        }
+  Future<List<String>> _loadTypeNames(int pokemonId) async {
+    final query = select(pokemonTypes).join([
+      innerJoin(types, types.id.equalsExp(pokemonTypes.typeId)),
+    ])
+      ..where(pokemonTypes.pokemonId.equals(pokemonId))
+      ..orderBy([OrderingTerm.asc(pokemonTypes.slot)]);
 
-        if (type != null) {
-          typeNames.add(type.name);
-        }
+    final rows = await query.get();
 
-        if (stat != null) {
-          stats[stat.statName] = PokemonStatRecord(
-            name: stat.statName,
-            baseValue: stat.baseValue,
-          );
-        }
+    return [for (final row in rows) row.readTable(types).name];
+  }
 
-        if (pokemonAbility != null && ability != null) {
-          abilitiesById[ability.id] = PokemonAbilityRecord(
-            id: ability.id,
-            name: ability.name,
-            effectEs: ability.effectEs,
-            effectEn: ability.effectEn,
-            isHidden: pokemonAbility.isHidden,
-          );
-        }
+  Future<String?> _loadOfficialImageUrl(int pokemonId) async {
+    final row =
+    await (select(pokemonImages)..where(
+          (image) =>
+      image.pokemonId.equals(pokemonId) &
+      image.kind.equals('official'),
+    ))
+        .getSingleOrNull();
 
-        if (pokemonMove != null && move != null) {
-          movesByKey.putIfAbsent(
-            move.id,
+    return row?.remoteUrl;
+  }
+
+  static const _statOrder = [
+    'hp',
+    'attack',
+    'defense',
+    'special-attack',
+    'special-defense',
+    'speed',
+  ];
+
+  Future<List<PokemonStatRecord>> _loadStats(int pokemonId) async {
+    final rows = await (select(
+      pokemonStats,
+    )..where((stat) => stat.pokemonId.equals(pokemonId))).get();
+
+    int rank(String name) {
+      final index = _statOrder.indexOf(name);
+      return index == -1 ? _statOrder.length : index;
+    }
+
+    final records = [
+      for (final stat in rows)
+        PokemonStatRecord(name: stat.statName, baseValue: stat.baseValue),
+    ]..sort((a, b) => rank(a.name).compareTo(rank(b.name)));
+
+    return records;
+  }
+
+  Future<List<PokemonAbilityRecord>> _loadAbilities(int pokemonId) async {
+    final query = select(pokemonAbilities).join([
+      innerJoin(abilities, abilities.id.equalsExp(pokemonAbilities.abilityId)),
+    ])
+      ..where(pokemonAbilities.pokemonId.equals(pokemonId))
+      ..orderBy([OrderingTerm.asc(pokemonAbilities.slot)]);
+
+    final rows = await query.get();
+    final byId = <int, PokemonAbilityRecord>{};
+
+    for (final row in rows) {
+      final ability = row.readTable(abilities);
+      final link = row.readTable(pokemonAbilities);
+
+      byId[ability.id] = PokemonAbilityRecord(
+        id: ability.id,
+        name: ability.name,
+        effectEs: ability.effectEs,
+        effectEn: ability.effectEn,
+        isHidden: link.isHidden,
+      );
+    }
+
+    return byId.values.toList(growable: false);
+  }
+
+  Future<List<PokemonMoveRecord>> _loadMoves(int pokemonId) async {
+    final moveTypes = alias(types, 'move_type');
+
+    final query = select(pokemonMoves).join([
+      innerJoin(moves, moves.id.equalsExp(pokemonMoves.moveId)),
+      leftOuterJoin(moveTypes, moveTypes.id.equalsExp(moves.typeId)),
+    ])
+      ..where(pokemonMoves.pokemonId.equals(pokemonId))
+    // La versión más reciente primero: es la que se conserva al deduplicar.
+      ..orderBy([OrderingTerm.desc(pokemonMoves.versionGroupId)]);
+
+    final rows = await query.get();
+    final byMoveId = <int, PokemonMoveRecord>{};
+
+    for (final row in rows) {
+      final move = row.readTable(moves);
+      final link = row.readTable(pokemonMoves);
+
+      byMoveId.putIfAbsent(
+        move.id,
             () => PokemonMoveRecord(
-              id: move.id,
-              name: move.name,
-              power: move.power,
-              accuracy: move.accuracy,
-              pp: move.pp,
-              type: moveType?.name,
-              versionGroupId: pokemonMove.versionGroupId,
-              learnMethod: pokemonMove.method,
-              levelLearnedAt: pokemonMove.levelLearnedAt,
-            ),
-          );
-        }
+          id: move.id,
+          name: move.name,
+          power: move.power,
+          accuracy: move.accuracy,
+          pp: move.pp,
+          type: row.readTableOrNull(moveTypes)?.name,
+          versionGroupId: link.versionGroupId,
+          learnMethod: link.method,
+          levelLearnedAt: link.levelLearnedAt,
+        ),
+      );
+    }
 
-        final link = row.readTableOrNull(evolutionLinks);
-        final target = row.readTableOrNull(targetSpecies);
-        final evolved = row.readTableOrNull(evolvedPokemon);
-        final source = row.readTableOrNull(chainSpecies);
-        final sourceImageRow = row.readTableOrNull(sourceImage);
+    // Por nivel primero (1, 5, 9...), luego el resto por nombre.
+    return byMoveId.values.toList()..sort((a, b) {
+      final aLevel = a.levelLearnedAt > 0 ? 0 : 1;
+      final bLevel = b.levelLearnedAt > 0 ? 0 : 1;
 
-        if (link != null &&
-            source != null &&
-            target != null &&
-            evolved != null) {
-          final key = '${link.fromSpeciesId}:${link.toSpeciesId}';
+      if (aLevel != bLevel) return aLevel.compareTo(bLevel);
 
-          final conditions = <String, dynamic>{};
-          final rawConditions = link.conditionsJson;
+      if (aLevel == 0 && a.levelLearnedAt != b.levelLearnedAt) {
+        return a.levelLearnedAt.compareTo(b.levelLearnedAt);
+      }
 
-          if (rawConditions != null && rawConditions.isNotEmpty) {
-            try {
-              final decoded = jsonDecode(rawConditions);
+      return a.name.compareTo(b.name);
+    });
+  }
 
-              if (decoded is Map) {
-                conditions.addAll(Map<String, dynamic>.from(decoded));
-              }
-            } on FormatException {
-              // Una condición malformada no debe impedir leer el Pokémon.
-            }
-          }
+  Future<List<PokemonEvolutionRecord>> _loadEvolutions(int? speciesId) async {
+    if (speciesId == null) return const [];
 
-          final evolvedImageRow = row.readTableOrNull(evolvedImage);
+    final species = await (select(
+      pokemonSpecies,
+    )..where((s) => s.id.equals(speciesId))).getSingleOrNull();
 
-          evolutionsByKey[key] = PokemonEvolutionRecord(
-            fromSpeciesName: source.name,
+    final chainId = species?.evolutionChainId;
+
+    if (chainId == null) return const [];
+
+    final chain = await (select(
+      pokemonSpecies,
+    )..where((s) => s.evolutionChainId.equals(chainId))).get();
+
+    if (chain.isEmpty) return const [];
+
+    final speciesById = {for (final s in chain) s.id: s};
+
+    final links = await (select(
+      evolutionLinks,
+    )..where((link) => link.fromSpeciesId.isIn(speciesById.keys))).get();
+
+    if (links.isEmpty) return const [];
+
+    final speciesIds = <int>{
+      ...speciesById.keys,
+      for (final link in links) link.toSpeciesId,
+    };
+
+    // Pokémon predeterminado de cada especie, con su imagen oficial.
+    final defaultRows = await (select(pokemons).join([
+      leftOuterJoin(
+        pokemonImages,
+        pokemonImages.pokemonId.equalsExp(pokemons.id) &
+        pokemonImages.kind.equals('official'),
+      ),
+    ])..where(
+      pokemons.speciesId.isIn(speciesIds) & pokemons.isDefault.equals(true),
+    ))
+        .get();
+
+    final defaultBySpecies = <int, ({PokemonRow pokemon, String? imageUrl})>{};
+
+    for (final row in defaultRows) {
+      final pokemon = row.readTable(pokemons);
+      final pokemonSpeciesId = pokemon.speciesId;
+
+      if (pokemonSpeciesId == null) continue;
+
+      defaultBySpecies.putIfAbsent(
+        pokemonSpeciesId,
+            () => (
+        pokemon: pokemon,
+        imageUrl: row.readTableOrNull(pokemonImages)?.remoteUrl,
+        ),
+      );
+    }
+
+    final evolutions = <String, PokemonEvolutionRecord>{};
+
+    for (final link in links) {
+      final source = speciesById[link.fromSpeciesId];
+      final evolved = defaultBySpecies[link.toSpeciesId];
+
+      if (source == null || evolved == null) continue;
+
+      evolutions['${link.fromSpeciesId}:${link.toSpeciesId}'] =
+          PokemonEvolutionRecord(
             fromSpeciesId: link.fromSpeciesId,
-            fromSpeciesImageUrl: sourceImageRow?.remoteUrl,
+            fromSpeciesName: source.name,
+            fromSpeciesImageUrl: defaultBySpecies[link.fromSpeciesId]?.imageUrl,
             toSpeciesId: link.toSpeciesId,
-            pokemonId: evolved.id,
-            pokemonName: evolved.name,
-            imageUrl: evolvedImageRow?.remoteUrl,
+            pokemonId: evolved.pokemon.id,
+            pokemonName: evolved.pokemon.name,
+            imageUrl: evolved.imageUrl,
             trigger: link.trigger,
             minLevel: link.minLevel,
             itemName: link.itemName,
             minHappiness: link.minHappiness,
             timeOfDay: link.timeOfDay,
-            conditions: conditions,
+            conditions: _decodeConditions(link.conditionsJson),
           );
-        }
-      }
+    }
 
-      return PokemonDetailRecord(
-        pokemon: pokemon,
-        imageUrl: imageUrl,
-        types: typeNames.toList(growable: false),
-        stats: stats.values.toList(growable: false),
-        abilities: abilitiesById.values.toList(growable: false),
-        moves: movesByKey.values.toList(growable: false),
-        evolutions: evolutionsByKey.values.toList(growable: false),
-        forms: formsById.values.toList(growable: false),
-      );
-    });
+    return evolutions.values.toList(growable: false);
+  }
+
+  static Map<String, dynamic> _decodeConditions(String? raw) {
+    if (raw == null || raw.isEmpty) return const {};
+
+    try {
+      final decoded = jsonDecode(raw);
+
+      if (decoded is Map) return Map<String, dynamic>.from(decoded);
+    } on FormatException {
+      // Una condición malformada no debe impedir leer el Pokémon.
+    }
+
+    return const {};
   }
 
   /// Calcula el offset de la primera página que todavía no se ha descargado.
@@ -449,10 +542,10 @@ class PokemonDao extends DatabaseAccessor<AppDatabase> with _$PokemonDaoMixin {
     }
 
     final pages =
-        await (select(catalogPages)
-              ..where((page) => page.pageSize.equals(pageSize))
-              ..orderBy([(page) => OrderingTerm.asc(page.offset)]))
-            .get();
+    await (select(catalogPages)
+      ..where((page) => page.pageSize.equals(pageSize))
+      ..orderBy([(page) => OrderingTerm.asc(page.offset)]))
+        .get();
 
     var expectedOffset = 0;
 
@@ -478,8 +571,94 @@ class PokemonDao extends DatabaseAccessor<AppDatabase> with _$PokemonDaoMixin {
     return (select(pokemons)..where((p) => p.id.equals(id))).getSingleOrNull();
   }
 
+  /// Intervalo mínimo entre recargas del catálogo mientras se sincroniza.
+  static const _catalogMinInterval = Duration(milliseconds: 800);
+
   /// Observa el catálogo junto con sus tipos e imágenes.
+  ///
+  /// La primera carga es inmediata. Después, los cambios de tablas se agrupan:
+  /// como máximo una recarga cada [_catalogMinInterval] (siempre con una
+  /// recarga final), de modo que la sincronización inicial de ~27 páginas no
+  /// dispare 27 consultas, mapeos y reconstrucciones completas de la lista.
   Stream<List<PokemonCatalogRecord>> watchCatalog() {
+    late final StreamController<List<PokemonCatalogRecord>> controller;
+    StreamSubscription<Set<TableUpdate>>? subscription;
+    Timer? timer;
+    DateTime? lastLoadEnd;
+    var closed = false;
+    var loading = false;
+    var dirty = false;
+
+    // `request` y `load` se llaman entre sí; Dart no permite usar una función
+    // local antes de declararla, así que `load` se declara primero.
+    late final Future<void> Function() load;
+
+    void request() {
+      // Ya hay una recarga programada que verá estos cambios.
+      if (closed || timer != null) return;
+
+      if (loading) {
+        dirty = true;
+        return;
+      }
+
+      final wait = lastLoadEnd == null
+          ? Duration.zero
+          : _catalogMinInterval - DateTime.now().difference(lastLoadEnd!);
+
+      if (wait <= Duration.zero) {
+        load();
+      } else {
+        timer = Timer(wait, () {
+          timer = null;
+          load();
+        });
+      }
+    }
+
+    load = () async {
+      loading = true;
+      dirty = false;
+
+      try {
+        final records = await _loadCatalog();
+
+        if (!closed) controller.add(records);
+      } catch (error, stackTrace) {
+        if (!closed) controller.addError(error, stackTrace);
+      } finally {
+        loading = false;
+        lastLoadEnd = DateTime.now();
+
+        if (dirty && !closed) request();
+      }
+    };
+
+    controller = StreamController<List<PokemonCatalogRecord>>(
+      onListen: () {
+        // Suscribirse antes de la primera carga para no perder cambios.
+        subscription = tableUpdates(
+          TableUpdateQuery.onAllTables([
+            pokemons,
+            pokemonTypes,
+            types,
+            pokemonImages,
+          ]),
+        ).listen((_) => request());
+
+        request();
+      },
+      onCancel: () async {
+        closed = true;
+        timer?.cancel();
+        await subscription?.cancel();
+      },
+    );
+
+    return controller.stream;
+  }
+
+  Future<List<PokemonCatalogRecord>> _loadCatalog() async {
     final query = select(pokemons).join([
       leftOuterJoin(
         pokemonTypes,
@@ -488,8 +667,9 @@ class PokemonDao extends DatabaseAccessor<AppDatabase> with _$PokemonDaoMixin {
       leftOuterJoin(types, types.id.equalsExp(pokemonTypes.typeId)),
       leftOuterJoin(
         pokemonImages,
-        pokemonImages.pokemonId.equalsExp(pokemons.id),
-      ), // <-- JOIN con imágenes
+        pokemonImages.pokemonId.equalsExp(pokemons.id) &
+        pokemonImages.kind.equals('official'),
+      ),
     ]);
 
     query.orderBy([
@@ -497,43 +677,40 @@ class PokemonDao extends DatabaseAccessor<AppDatabase> with _$PokemonDaoMixin {
       OrderingTerm.asc(pokemonTypes.slot),
     ]);
 
-    return query.watch().map((rows) {
-      final pokemonById = <int, PokemonRow>{};
-      final imageByPokemonId = <int, String?>{};
-      final typesByPokemonId = <int, List<String>>{};
+    final rows = await query.get();
 
-      for (final row in rows) {
-        final pokemon = row.readTable(pokemons);
-        final type = row.readTableOrNull(types);
-        final image = row.readTableOrNull(pokemonImages);
+    // Las filas llegan ordenadas por id; se agrupan en una sola pasada.
+    final pokemonById = <int, PokemonRow>{};
+    final imageByPokemonId = <int, String?>{};
+    final typesByPokemonId = <int, List<String>>{};
 
-        pokemonById[pokemon.id] = pokemon;
+    for (final row in rows) {
+      final pokemon = row.readTable(pokemons);
+      final type = row.readTableOrNull(types);
 
-        // Guardamos la URL de la imagen si existe (asumiendo columna url o imageUrl en la tabla)
-        if (image != null) {
-          // Ajusta 'imageUrl' o 'url' según la columna real de tu tabla pokemon_images
-          imageByPokemonId[pokemon.id] = image.remoteUrl;
-        }
+      pokemonById[pokemon.id] = pokemon;
 
-        final pokemonTypesList = typesByPokemonId.putIfAbsent(
-          pokemon.id,
-          () => [],
-        );
+      final image = row.readTableOrNull(pokemonImages);
 
-        if (type != null && !pokemonTypesList.contains(type.name)) {
-          pokemonTypesList.add(type.name);
-        }
+      if (image != null) {
+        imageByPokemonId[pokemon.id] = image.remoteUrl;
       }
 
-      return [
-        for (final pokemon in pokemonById.values)
-          PokemonCatalogRecord(
-            pokemon: pokemon,
-            imageUrl: imageByPokemonId[pokemon.id],
-            types: List.unmodifiable(typesByPokemonId[pokemon.id] ?? []),
-          ),
-      ];
-    });
+      final typeNames = typesByPokemonId.putIfAbsent(pokemon.id, () => []);
+
+      if (type != null && !typeNames.contains(type.name)) {
+        typeNames.add(type.name);
+      }
+    }
+
+    return [
+      for (final pokemon in pokemonById.values)
+        PokemonCatalogRecord(
+          pokemon: pokemon,
+          imageUrl: imageByPokemonId[pokemon.id],
+          types: List.unmodifiable(typesByPokemonId[pokemon.id] ?? const []),
+        ),
+    ];
   }
 
   /// Inserta o actualiza un Pokémon.
@@ -559,8 +736,8 @@ class PokemonDao extends DatabaseAccessor<AppDatabase> with _$PokemonDaoMixin {
         .replaceAll('_', r'\_');
 
     return (select(pokemons)
-          ..where((p) => p.name.like('%$escaped%', escapeChar: r'\'))
-          ..orderBy([(p) => OrderingTerm.asc(p.id)]))
+      ..where((p) => p.name.like('%$escaped%', escapeChar: r'\'))
+      ..orderBy([(p) => OrderingTerm.asc(p.id)]))
         .get();
   }
 
@@ -580,8 +757,8 @@ class PokemonDao extends DatabaseAccessor<AppDatabase> with _$PokemonDaoMixin {
         .replaceAll('_', r'\_');
 
     return (select(pokemons)
-          ..where((p) => p.name.like('%$escaped%', escapeChar: r'\'))
-          ..orderBy([(p) => OrderingTerm.asc(p.id)]))
+      ..where((p) => p.name.like('%$escaped%', escapeChar: r'\'))
+      ..orderBy([(p) => OrderingTerm.asc(p.id)]))
         .watch();
   }
 }

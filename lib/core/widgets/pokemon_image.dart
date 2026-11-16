@@ -1,5 +1,3 @@
-
-
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -51,12 +49,30 @@ class PokemonImage extends StatelessWidget {
         color: colorScheme.surfaceContainerHighest,
         borderRadius: BorderRadius.circular(borderRadius),
       ),
-      child: Center(
-        child: Icon(
-          Icons.catching_pokemon,
-          size: height != null ? height! * 0.45 : 48,
-          color: colorScheme.onSurfaceVariant.withValues(alpha: 0.55),
-        ),
+      // width/height pueden ser double.infinity (tarjetas del catálogo), así
+      // que el tamaño del ícono se calcula con el espacio real disponible.
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final available = [
+            constraints.maxWidth,
+            constraints.maxHeight,
+          ].where((value) => value.isFinite);
+
+          final iconSize = available.isEmpty
+              ? 48.0
+              : (available.reduce((a, b) => a < b ? a : b) * 0.45).clamp(
+            16.0,
+            96.0,
+          );
+
+          return Center(
+            child: Icon(
+              Icons.catching_pokemon,
+              size: iconSize,
+              color: colorScheme.onSurfaceVariant.withValues(alpha: 0.55),
+            ),
+          );
+        },
       ),
     );
   }

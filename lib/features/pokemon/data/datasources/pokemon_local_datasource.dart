@@ -47,165 +47,147 @@ class DriftPokemonLocalDataSource implements PokemonLocalDataSource {
         );
       }
 
-      await (db.update(
-        db.pokemons,
-      )..where((row) => row.id.equals(detail.id))).write(
-        PokemonsCompanion(
-          height: Value(detail.height),
-          weight: Value(detail.weight),
-          updatedAt: Value(now),
-        ),
-      );
-
-      await (db.delete(
-        db.pokemonStats,
-      )..where((row) => row.pokemonId.equals(detail.id))).go();
-
-      for (final stat in detail.stats) {
-        await db
-            .into(db.pokemonStats)
-            .insert(
-              PokemonStatsCompanion.insert(
-                pokemonId: detail.id,
-                statName: stat.name,
-                baseValue: stat.baseValue,
-              ),
-            );
-      }
-
-      for (final ability in detail.abilities) {
-        await db
-            .into(db.abilities)
-            .insertOnConflictUpdate(
-              AbilitiesCompanion.insert(
-                id: Value(ability.id),
-                name: ability.name,
-              ),
-            );
-      }
-
-      // Actualizar las asociaciones anteriores de movimientos.
-      await (db.delete(
-        db.pokemonMoves,
-      )..where((row) => row.pokemonId.equals(detail.id))).go();
+      // Un Pokémon puede aprender el mismo movimiento en muchas versiones:
+      // el movimiento y su tipo solo se guardan una vez.
+      final moveTypesById = <int, String>{};
+      final movesById = <int, PokemonMoveDto>{};
 
       for (final move in detail.moves) {
-        // Guardar el tipo del movimiento.
-        await db
-            .into(db.types)
-            .insertOnConflictUpdate(
-              TypesCompanion.insert(
-                id: Value(move.typeId),
-                name: move.typeName,
-              ),
-            );
-
-        // Guardar o actualizar los datos del movimiento.
-        await db
-            .into(db.moves)
-            .insertOnConflictUpdate(
-              MovesCompanion.insert(
-                id: Value(move.id),
-                name: move.name,
-                typeId: Value(move.typeId),
-                power: Value(move.power),
-                accuracy: Value(move.accuracy),
-                pp: Value(move.pp),
-              ),
-            );
-
-        // Guardar cómo y cuándo aprende el Pokémon el movimiento.
-        await db
-            .into(db.pokemonMoves)
-            .insertOnConflictUpdate(
-              PokemonMovesCompanion.insert(
-                pokemonId: detail.id,
-                moveId: move.id,
-                versionGroupId: move.versionGroupId,
-                method: move.learnMethod,
-                levelLearnedAt: Value(move.levelLearnedAt),
-              ),
-            );
+        moveTypesById[move.typeId] = move.typeName;
+        movesById.putIfAbsent(move.id, () => move);
       }
 
-      await (db.delete(
-        db.pokemonAbilities,
-      )..where((row) => row.pokemonId.equals(detail.id))).go();
+      // Un solo viaje al aislado de SQLite en lugar de miles de sentencias.
+      // El orden importa por las llaves foráneas: primero los padres.
+      await db.batch((batch) {
+        batch.update(
+          db.pokemons,
+          PokemonsCompanion(
+            height: Value(detail.height),
+            weight: Value(detail.weight),
+            updatedAt: Value(now),
+          ),
+          where: (row) => row.id.equals(detail.id),
+        );
 
-      for (final ability in detail.abilities) {
-        await db
-            .into(db.pokemonAbilities)
-            .insert(
-              PokemonAbilitiesCompanion.insert(
-                pokemonId: detail.id,
-                abilityId: ability.id,
-                slot: ability.slot,
-                isHidden: Value(ability.isHidden),
+        // Estadísticas.
+        batch.deleteWhere(
+          db.pokemonStats,
+              (row) => row.pokemonId.equals(detail.id),
+        );
+        batch.insertAll(db.pokemonStats, [
+          for (final stat in detail.stats)
+            PokemonStatsCompanion.insert(
+              pokemonId: detail.id,
+              statName: stat.name,
+              baseValue: stat.baseValue,
+            ),
+        ]);
+
+        // Habilidades.
+        batch.insertAllOnConflictUpdate(db.abilities, [
+          for (final ability in detail.abilities)
+            AbilitiesCompanion.insert(
+              id: Value(ability.id),
+              name: ability.name,
+            ),
+        ]);
+        batch.deleteWhere(
+          db.pokemonAbilities,
+              (row) => row.pokemonId.equals(detail.id),
+        );
+        batch.insertAllOnConflictUpdate(db.pokemonAbilities, [
+          for (final ability in detail.abilities)
+            PokemonAbilitiesCompanion.insert(
+              pokemonId: detail.id,
+              abilityId: ability.id,
+              slot: ability.slot,
+              isHidden: Value(ability.isHidden),
+            ),
+        ]);
+
+        // Movimientos: tipos -> movimientos -> relación con el Pokémon.
+        batch.insertAllOnConflictUpdate(db.types, [
+          for (final entry in moveTypesById.entries)
+            TypesCompanion.insert(id: Value(entry.key), name: entry.value),
+        ]);
+        batch.insertAllOnConflictUpdate(db.moves, [
+          for (final move in movesById.values)
+            MovesCompanion.insert(
+              id: Value(move.id),
+              name: move.name,
+              typeId: Value(move.typeId),
+              power: Value(move.power),
+              accuracy: Value(move.accuracy),
+              pp: Value(move.pp),
+            ),
+        ]);
+        batch.deleteWhere(
+          db.pokemonMoves,
+              (row) => row.pokemonId.equals(detail.id),
+        );
+        batch.insertAllOnConflictUpdate(db.pokemonMoves, [
+          for (final move in detail.moves)
+            PokemonMovesCompanion.insert(
+              pokemonId: detail.id,
+              moveId: move.id,
+              versionGroupId: move.versionGroupId,
+              method: move.learnMethod,
+              levelLearnedAt: Value(move.levelLearnedAt),
+            ),
+        ]);
+
+        // Especies de la cadena evolutiva y sus relaciones.
+        batch.insertAllOnConflictUpdate(db.pokemonSpecies, [
+          for (final species in detail.species)
+            PokemonSpeciesCompanion.insert(
+              id: Value(species.id),
+              name: species.name,
+              generationId: Value(species.generationId),
+              evolutionChainId: Value(species.evolutionChainId),
+              isLegendary: Value(species.isLegendary),
+              isMythical: Value(species.isMythical),
+            ),
+        ]);
+        batch.insertAllOnConflictUpdate(db.evolutionLinks, [
+          for (final evolution in detail.evolutions)
+            EvolutionLinksCompanion.insert(
+              fromSpeciesId: evolution.fromSpeciesId,
+              toSpeciesId: evolution.toSpeciesId,
+              trigger: evolution.trigger,
+              minLevel: Value(evolution.minLevel),
+              itemName: Value(evolution.itemName),
+              minHappiness: Value(evolution.minHappiness),
+              timeOfDay: Value(evolution.timeOfDay),
+              conditionsJson: Value(
+                evolution.conditions.isEmpty
+                    ? null
+                    : jsonEncode(evolution.conditions),
               ),
-            );
-      }
+            ),
+        ]);
 
-      // Guardar todas las especies de la cadena evolutiva.
-      for (final species in detail.species) {
-        await db
-            .into(db.pokemonSpecies)
-            .insertOnConflictUpdate(
-              PokemonSpeciesCompanion.insert(
-                id: Value(species.id),
-                name: species.name,
-                generationId: Value(species.generationId),
-                evolutionChainId: Value(species.evolutionChainId),
-                isLegendary: Value(species.isLegendary),
-                isMythical: Value(species.isMythical),
-              ),
-            );
-      }
-
-      // Guardar las relaciones evolutivas.
-      for (final evolution in detail.evolutions) {
-        await db
-            .into(db.evolutionLinks)
-            .insertOnConflictUpdate(
-              EvolutionLinksCompanion.insert(
-                fromSpeciesId: evolution.fromSpeciesId,
-                toSpeciesId: evolution.toSpeciesId,
-                trigger: evolution.trigger,
-                minLevel: Value(evolution.minLevel),
-                itemName: Value(evolution.itemName),
-                minHappiness: Value(evolution.minHappiness),
-                timeOfDay: Value(evolution.timeOfDay),
-                conditionsJson: Value(
-                  evolution.conditions.isEmpty
-                      ? null
-                      : jsonEncode(evolution.conditions),
-                ),
-              ),
-            );
-      }
-
-      // Actualizar las formas del Pokémon.
-      await (db.delete(
-        db.pokemonForms,
-      )..where((row) => row.pokemonId.equals(detail.id))).go();
-
-      for (final form in detail.forms) {
-        await db
-            .into(db.pokemonForms)
-            .insertOnConflictUpdate(
-              PokemonFormsCompanion.insert(
-                id: Value(form.id),
-                pokemonId: form.pokemonId,
-                name: form.name,
-                formName: Value(form.formName),
-                imageUrl: const Value(null),
-                isDefault: Value(form.isDefault),
-                isMega: Value(form.isMega),
-                isBattleOnly: Value(form.isBattleOnly),
-                formOrder: Value(form.formOrder),
-                versionGroupId: Value(form.versionGroupId),
-              ),
-            );
-      }
+        // Formas.
+        batch.deleteWhere(
+          db.pokemonForms,
+              (row) => row.pokemonId.equals(detail.id),
+        );
+        batch.insertAllOnConflictUpdate(db.pokemonForms, [
+          for (final form in detail.forms)
+            PokemonFormsCompanion.insert(
+              id: Value(form.id),
+              pokemonId: form.pokemonId,
+              name: form.name,
+              formName: Value(form.formName),
+              imageUrl: const Value(null),
+              isDefault: Value(form.isDefault),
+              isMega: Value(form.isMega),
+              isBattleOnly: Value(form.isBattleOnly),
+              formOrder: Value(form.formOrder),
+              versionGroupId: Value(form.versionGroupId),
+            ),
+        ]);
+      });
     });
   }
 
@@ -242,96 +224,99 @@ class DriftPokemonLocalDataSource implements PokemonLocalDataSource {
     final now = DateTime.now().toUtc();
     final pageKey = 'catalog:$limit:$offset';
 
-    await db.transaction(() async {
-      for (final pokemon in pokemons) {
-        await db
-            .into(db.pokemonSpecies)
-            .insertOnConflictUpdate(
-              PokemonSpeciesCompanion.insert(
-                id: Value(pokemon.speciesId),
-                name: pokemon.speciesName,
-              ),
-            );
+    final speciesById = <int, String>{};
+    final typesById = <int, String>{};
 
-        for (final type in pokemon.types) {
-          await db
-              .into(db.types)
-              .insertOnConflictUpdate(
-                TypesCompanion.insert(id: Value(type.id), name: type.name),
-              );
-        }
+    for (final pokemon in pokemons) {
+      speciesById[pokemon.speciesId] = pokemon.speciesName;
 
-        await db
-            .into(db.pokemons)
-            .insertOnConflictUpdate(
-              PokemonsCompanion.insert(
-                id: Value(pokemon.id),
-                speciesId: Value(pokemon.speciesId),
-                name: pokemon.name,
-                isDefault: Value(pokemon.isDefault),
-                updatedAt: now,
-              ),
-            );
-
-        await (db.delete(
-          db.pokemonTypes,
-        )..where((row) => row.pokemonId.equals(pokemon.id))).go();
-
-        for (final type in pokemon.types) {
-          await db
-              .into(db.pokemonTypes)
-              .insert(
-                PokemonTypesCompanion.insert(
-                  pokemonId: pokemon.id,
-                  typeId: type.id,
-                  slot: type.slot,
-                ),
-              );
-        }
-
-        if (pokemon.imageUrl != null) {
-          await db
-              .into(db.pokemonImages)
-              .insert(
-                PokemonImagesCompanion.insert(
-                  pokemonId: pokemon.id,
-                  kind: 'official',
-                  remoteUrl: Value(pokemon.imageUrl),
-                ),
-                onConflict: DoUpdate(
-                  (old) => PokemonImagesCompanion(
-                    remoteUrl: Value(pokemon.imageUrl),
-                  ),
-                  target: [db.pokemonImages.pokemonId, db.pokemonImages.kind],
-                ),
-              );
-        }
+      for (final type in pokemon.types) {
+        typesById[type.id] = type.name;
       }
+    }
+
+    final pokemonIds = [for (final pokemon in pokemons) pokemon.id];
+
+    await db.transaction(() async {
+      // Toda la página en un solo viaje a SQLite (antes eran ~9 sentencias
+      // por Pokémon, esperadas una a una). Padres primero por las llaves
+      // foráneas.
+      await db.batch((batch) {
+        batch.insertAllOnConflictUpdate(db.pokemonSpecies, [
+          for (final entry in speciesById.entries)
+            PokemonSpeciesCompanion.insert(
+              id: Value(entry.key),
+              name: entry.value,
+            ),
+        ]);
+
+        batch.insertAllOnConflictUpdate(db.types, [
+          for (final entry in typesById.entries)
+            TypesCompanion.insert(id: Value(entry.key), name: entry.value),
+        ]);
+
+        batch.insertAllOnConflictUpdate(db.pokemons, [
+          for (final pokemon in pokemons)
+            PokemonsCompanion.insert(
+              id: Value(pokemon.id),
+              speciesId: Value(pokemon.speciesId),
+              name: pokemon.name,
+              isDefault: Value(pokemon.isDefault),
+              updatedAt: now,
+            ),
+        ]);
+
+        batch.deleteWhere(
+          db.pokemonTypes,
+              (row) => row.pokemonId.isIn(pokemonIds),
+        );
+
+        batch.insertAll(db.pokemonTypes, [
+          for (final pokemon in pokemons)
+            for (final type in pokemon.types)
+              PokemonTypesCompanion.insert(
+                pokemonId: pokemon.id,
+                typeId: type.id,
+                slot: type.slot,
+              ),
+        ]);
+
+        // El upsert solo toca remote_url: no pisa local_path ni cached_at.
+        batch.insertAllOnConflictUpdate(db.pokemonImages, [
+          for (final pokemon in pokemons)
+            if (pokemon.imageUrl != null)
+              PokemonImagesCompanion.insert(
+                pokemonId: pokemon.id,
+                kind: 'official',
+                remoteUrl: Value(pokemon.imageUrl),
+              ),
+        ]);
+      });
 
       await db
           .into(db.catalogPages)
           .insertOnConflictUpdate(
-            CatalogPagesCompanion.insert(
-              pageKey: pageKey,
-              offset: offset,
-              pageSize: limit,
-              returnedCount: pokemons.length,
-              fetchedAt: now,
-            ),
-          );
+        CatalogPagesCompanion.insert(
+          pageKey: pageKey,
+          offset: offset,
+          pageSize: limit,
+          returnedCount: pokemons.length,
+          fetchedAt: now,
+        ),
+      );
 
       await db
           .into(db.syncMetadata)
           .insertOnConflictUpdate(
-            SyncMetadataCompanion.insert(
-              resourceKey: pageKey,
-              status: 'completed',
-              lastAttemptAt: Value(now),
-              lastSuccessAt: Value(now),
-              lastError: const Value(null),
-              failureCount: const Value(0),
-            ),
-          );
+        SyncMetadataCompanion.insert(
+          resourceKey: pageKey,
+          status: 'completed',
+          lastAttemptAt: Value(now),
+          lastSuccessAt: Value(now),
+          lastError: const Value(null),
+          failureCount: const Value(0),
+        ),
+      );
     });
   }
 }
