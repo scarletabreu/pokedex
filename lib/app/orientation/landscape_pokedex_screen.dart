@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/widgets/connectivity_banner.dart';
 import '../../core/widgets/pokeball_mark.dart';
 import '../theme/app_theme.dart';
 
@@ -22,9 +23,22 @@ class LandscapePokedexScreen extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(34, 8, 34, 8),
             child: Column(
               children: [
-                const SizedBox(
+                SizedBox(
                   height: 48,
-                  child: Align(alignment: Alignment.centerLeft, child: _Lights()),
+                  child: Row(
+                    children: [
+                      const _Lights(),
+                      Expanded(
+                        child: Align(
+                          alignment: Alignment.centerRight,
+                          child: ConstrainedBox(
+                            constraints: const BoxConstraints(maxWidth: 220),
+                            child: const ConnectivityBanner(),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
                 const Expanded(child: _Screen()),
                 const SizedBox(height: 10),
@@ -47,15 +61,17 @@ class _Lights extends StatelessWidget {
     return Row(
       children: [
         Container(
-          width: 38,
-          height: 38,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            color: PokedexColors.lensBlue,
-            border: Border.all(color: Colors.white, width: 3),
-            boxShadow: const [BoxShadow(color: PokedexColors.ink, spreadRadius: 2)],
-          ),
-        )
+              width: 38,
+              height: 38,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: PokedexColors.lensBlue,
+                border: Border.all(color: Colors.white, width: 3),
+                boxShadow: const [
+                  BoxShadow(color: PokedexColors.ink, spreadRadius: 2),
+                ],
+              ),
+            )
             .animate(onPlay: (c) => c.repeat(reverse: true))
             .custom(
               duration: 1500.ms,
@@ -64,7 +80,9 @@ class _Lights extends StatelessWidget {
                   shape: BoxShape.circle,
                   boxShadow: [
                     BoxShadow(
-                      color: PokedexColors.lensBlue.withValues(alpha: 0.3 + 0.5 * v),
+                      color: PokedexColors.lensBlue.withValues(
+                        alpha: 0.3 + 0.5 * v,
+                      ),
                       blurRadius: 6 + 12 * v,
                     ),
                   ],
@@ -75,17 +93,20 @@ class _Lights extends StatelessWidget {
         const SizedBox(width: 16),
         for (var i = 0; i < leds.length; i++)
           Container(
-            width: 11,
-            height: 11,
-            margin: const EdgeInsets.only(right: 7),
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: leds[i],
-              border: Border.all(color: PokedexColors.ink, width: 1.5),
-              boxShadow: [BoxShadow(color: leds[i], blurRadius: 6)],
-            ),
-          )
-              .animate(onPlay: (c) => c.repeat(reverse: true), delay: (i * 250).ms)
+                width: 11,
+                height: 11,
+                margin: const EdgeInsets.only(right: 7),
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: leds[i],
+                  border: Border.all(color: PokedexColors.ink, width: 1.5),
+                  boxShadow: [BoxShadow(color: leds[i], blurRadius: 6)],
+                ),
+              )
+              .animate(
+                onPlay: (c) => c.repeat(reverse: true),
+                delay: (i * 250).ms,
+              )
               .fade(begin: 0.35, end: 1, duration: 800.ms),
       ],
     );
@@ -132,18 +153,21 @@ class _Screen extends StatelessWidget {
                           .rotate(duration: 3.seconds),
                       const SizedBox(height: 22),
                       const Text(
-                        'Modo Avanzado Viene Para La Entrega Final!',
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          fontFamily: AppFonts.display,
-                          fontSize: 14,
-                          height: 1.9,
-                          color: Color(0xFFB9F6CA),
-                          shadows: [
-                            Shadow(color: Color(0xFF00E676), blurRadius: 10),
-                          ],
-                        ),
-                      )
+                            'Modo Avanzado Viene Para La Entrega Final!',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              fontFamily: AppFonts.display,
+                              fontSize: 14,
+                              height: 1.9,
+                              color: Color(0xFFB9F6CA),
+                              shadows: [
+                                Shadow(
+                                  color: Color(0xFF00E676),
+                                  blurRadius: 10,
+                                ),
+                              ],
+                            ),
+                          )
                           .animate()
                           .fadeIn(duration: 700.ms, delay: 300.ms)
                           .slideY(begin: 0.2, curve: Curves.easeOutCubic)
@@ -151,10 +175,10 @@ class _Screen extends StatelessWidget {
                           .shimmer(duration: 1800.ms, color: Colors.white24),
                       const SizedBox(height: 18),
                       Container(
-                        width: 12,
-                        height: 18,
-                        color: const Color(0xFFB9F6CA),
-                      )
+                            width: 12,
+                            height: 18,
+                            color: const Color(0xFFB9F6CA),
+                          )
                           .animate(onPlay: (c) => c.repeat(reverse: true))
                           .fade(begin: 0, end: 1, duration: 600.ms),
                     ],
@@ -209,7 +233,10 @@ class _FramePainter extends CustomPainter {
     );
 
     // Bordes: negro exterior + bisel claro + sombra interior.
-    final outer = RRect.fromRectAndRadius(full.deflate(5), const Radius.circular(18));
+    final outer = RRect.fromRectAndRadius(
+      full.deflate(5),
+      const Radius.circular(18),
+    );
     canvas.drawRRect(
       outer,
       Paint()

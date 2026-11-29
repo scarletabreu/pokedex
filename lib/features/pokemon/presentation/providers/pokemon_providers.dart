@@ -1,6 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../domain/entities/pokemon.dart';
+import '../../domain/entities/pokemon_type.dart';
+import '../../../favorites/presentation/providers/favorites_providers.dart';
 import 'pokemon_filters_notifier.dart';
 import '../../di/pokemon_dependencies.dart';
 
@@ -18,30 +20,81 @@ final filteredPokemonCatalogProvider = Provider<AsyncValue<List<Pokemon>>>((
   final catalog = ref.watch(pokemonCatalogProvider);
   final filters = ref.watch(pokemonFiltersProvider);
 
-  return catalog.whenData((pokemons) {
-    final query = filters.searchQuery.trim().toLowerCase();
-    final searchedId = int.tryParse(query);
+  final favorites = filters.favoritesOnly
+      ? ref.watch(favoriteIdsProvider)
+      : null;
+  if (favorites != null && !favorites.hasValue) {
+    return favorites.when(
+      data: (_) => const AsyncLoading(),
+      error: (error, stack) => AsyncError(error, stack),
+      loading: () => const AsyncLoading(),
+    );
+  }
 
+  final tokens = normalizePokemonSearch(filters.searchQuery)
+      .split(' ')
+      .where((word) => word.isNotEmpty)
+      .toList();
+  return catalog.whenData((pokemons) {
     return pokemons
         .where((pokemon) {
-          final matchesSearch =
-              query.isEmpty ||
-              pokemon.name.toLowerCase().contains(query) ||
-              (searchedId != null && pokemon.id == searchedId);
+          if (filters.favoritesOnly &&
+              !favorites!.requireValue.contains(pokemon.id)) {
+            return false;
+          }
+          if (filters.formFilter == PokemonFormFilter.base &&
+              !pokemon.isDefault) {
+            return false;
+          }
+          if (filters.formFilter == PokemonFormFilter.variants &&
+              pokemon.isDefault) {
+            return false;
+          }
+          final types = pokemon.types.map((type) => type.name).toSet();
+          if (!types.containsAll(filters.selectedTypes)) return false;
+          if (tokens.isEmpty) return true;
 
-          final matchesType =
-              filters.selectedType == null ||
-              pokemon.types.any(
-                (type) =>
-                    type.name.toLowerCase() ==
-                    filters.selectedType!.toLowerCase(),
-              );
-
-          return matchesSearch && matchesType;
+          final search = normalizePokemonSearch(
+            [
+              pokemon.name,
+              for (final type in types) ...[
+                type,
+                pokemonTypeNamesEs[type] ?? '',
+              ],
+            ].join(' '),
+          );
+          return tokens.every((token) {
+            final number = int.tryParse(token);
+            return number == null
+                ? search.contains(token)
+                : number == pokemon.id ||
+                      normalizePokemonSearch(pokemon.name)
+                          .split(' ')
+                          .contains(token);
+          });
         })
         .toList(growable: false);
   });
 });
+
+String normalizePokemonSearch(String query) {
+  const accents = {
+    'á': 'a',
+    'é': 'e',
+    'í': 'i',
+    'ó': 'o',
+    'ú': 'u',
+    'ü': 'u',
+    'ñ': 'n',
+    '♀': ' f ',
+    '♂': ' m ',
+  };
+  var normalized = query.toLowerCase();
+  for (final entry in accents.entries) {
+    normalized = normalized.replaceAll(entry.key, entry.value);
+  }
+  return normalized.replaceAll(RegExp(r'[^a-z0-9]+'), ' ').trim();
+}
 
 /// Catálogo local ordenado según los filtros activos.
 final sortedPokemonCatalogProvider = Provider<AsyncValue<List<Pokemon>>>((ref) {

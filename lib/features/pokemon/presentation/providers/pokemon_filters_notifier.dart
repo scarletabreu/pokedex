@@ -1,6 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-/// Criterios de ordenamiento del catálogo.
 enum PokemonSortOrder {
   numberAscending,
   numberDescending,
@@ -8,75 +7,69 @@ enum PokemonSortOrder {
   nameDescending,
 }
 
-/// Estado inmutable de los filtros.
+enum PokemonFormFilter { all, base, variants }
+
 class PokemonFiltersState {
   final String searchQuery;
-  final String? selectedType;
+  final Set<String> selectedTypes;
   final PokemonSortOrder sortOrder;
+  final PokemonFormFilter formFilter;
+  final bool favoritesOnly;
 
   const PokemonFiltersState({
     this.searchQuery = '',
-    this.selectedType,
+    this.selectedTypes = const {},
     this.sortOrder = PokemonSortOrder.numberAscending,
+    this.formFilter = PokemonFormFilter.all,
+    this.favoritesOnly = false,
   });
 
   PokemonFiltersState copyWith({
     String? searchQuery,
-    String? selectedType,
+    Set<String>? selectedTypes,
     PokemonSortOrder? sortOrder,
-    bool clearType = false,
-  }) {
-    return PokemonFiltersState(
-      searchQuery: searchQuery ?? this.searchQuery,
-      selectedType: clearType ? null : selectedType ?? this.selectedType,
-      sortOrder: sortOrder ?? this.sortOrder,
-    );
-  }
+    PokemonFormFilter? formFilter,
+    bool? favoritesOnly,
+  }) => PokemonFiltersState(
+    searchQuery: searchQuery ?? this.searchQuery,
+    selectedTypes: selectedTypes ?? this.selectedTypes,
+    sortOrder: sortOrder ?? this.sortOrder,
+    formFilter: formFilter ?? this.formFilter,
+    favoritesOnly: favoritesOnly ?? this.favoritesOnly,
+  );
 
-  bool get hasActiveFilters =>
-      searchQuery.trim().isNotEmpty ||
-      selectedType != null ||
-      sortOrder != PokemonSortOrder.numberAscending;
+  int get activeFilterCount =>
+      selectedTypes.length +
+      (sortOrder == PokemonSortOrder.numberAscending ? 0 : 1) +
+      (formFilter == PokemonFormFilter.all ? 0 : 1) +
+      (favoritesOnly ? 1 : 0);
 }
 
-/// Controlador de búsqueda, filtro y ordenamiento.
 class PokemonFiltersNotifier extends Notifier<PokemonFiltersState> {
   @override
-  PokemonFiltersState build() {
-    return const PokemonFiltersState();
+  PokemonFiltersState build() => const PokemonFiltersState();
+
+  void setSearchQuery(String query) =>
+      state = state.copyWith(searchQuery: query);
+  void clearSearch() => setSearchQuery('');
+  void clearTypes() => state = state.copyWith(selectedTypes: {});
+  void setSortOrder(PokemonSortOrder order) =>
+      state = state.copyWith(sortOrder: order);
+  void setFormFilter(PokemonFormFilter filter) =>
+      state = state.copyWith(formFilter: filter);
+  void setFavoritesOnly(bool value) =>
+      state = state.copyWith(favoritesOnly: value);
+
+  void toggleType(String type) {
+    final types = {...state.selectedTypes};
+    if (!types.remove(type)) types.add(type);
+    state = state.copyWith(selectedTypes: Set.unmodifiable(types));
   }
 
-  void setSearchQuery(String query) {
-    state = state.copyWith(searchQuery: query);
-  }
-
-  void setSelectedType(String? type) {
-    if (type == null || type.trim().isEmpty) {
-      state = state.copyWith(clearType: true);
-      return;
-    }
-
-    state = state.copyWith(selectedType: type);
-  }
-
-  void setSortOrder(PokemonSortOrder order) {
-    state = state.copyWith(sortOrder: order);
-  }
-
-  void clearSearch() {
-    state = state.copyWith(searchQuery: '');
-  }
-
-  void clearType() {
-    state = state.copyWith(clearType: true);
-  }
-
-  void resetFilters() {
-    state = const PokemonFiltersState();
-  }
+  void resetFilters() =>
+      state = PokemonFiltersState(searchQuery: state.searchQuery);
 }
 
-/// Estado global de filtros del catálogo.
 final pokemonFiltersProvider =
     NotifierProvider<PokemonFiltersNotifier, PokemonFiltersState>(
       PokemonFiltersNotifier.new,

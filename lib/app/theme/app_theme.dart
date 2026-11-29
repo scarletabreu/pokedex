@@ -22,22 +22,44 @@ class AppTheme {
   static final light = _build(Brightness.light);
   static final dark = _build(Brightness.dark);
 
-  static ThemeData _build(Brightness brightness) {
+  static final ocean = _build(Brightness.dark, seed: const Color(0xFF38BDF8));
+
+  static ThemeData _build(
+    Brightness brightness, {
+    Color seed = PokedexColors.red,
+  }) {
     final scheme = ColorScheme.fromSeed(
-      seedColor: PokedexColors.red,
+      seedColor: seed,
       brightness: brightness,
+    );
+
+    final controlShape = RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(12),
+      side: const BorderSide(color: PokedexColors.ink, width: 2),
     );
 
     return ThemeData(
       useMaterial3: true,
       colorScheme: scheme,
+      outlinedButtonTheme: OutlinedButtonThemeData(
+        style: OutlinedButton.styleFrom(
+          shape: controlShape,
+          side: BorderSide(color: scheme.outline, width: 1.5),
+          backgroundColor: scheme.surfaceContainerLow,
+          foregroundColor: scheme.onSurface,
+        ),
+      ),
+      chipTheme: ChipThemeData(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+        side: BorderSide(color: scheme.outline),
+      ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
-            side: const BorderSide(color: PokedexColors.ink, width: 2),
+          shape: controlShape,
+          textStyle: const TextStyle(
+            fontFamily: AppFonts.display,
+            fontSize: 10,
           ),
-          textStyle: const TextStyle(fontFamily: AppFonts.display, fontSize: 10),
           padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
         ),
       ),

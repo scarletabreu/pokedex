@@ -3,16 +3,21 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/widgets/pokemon_image.dart';
 import '../../domain/entities/pokemon.dart';
+import '../../domain/entities/pokemon_form.dart';
 import '../providers/pokemon_providers.dart';
 
 class PokemonFormSelector extends ConsumerWidget {
   final Pokemon pokemon;
   final ValueChanged<int> onPokemonSelected;
+  final PokemonForm? selectedForm;
+  final ValueChanged<PokemonForm?> onFormSelected;
 
   const PokemonFormSelector({
     super.key,
     required this.pokemon,
     required this.onPokemonSelected,
+    required this.selectedForm,
+    required this.onFormSelected,
   });
 
   @override
@@ -84,18 +89,27 @@ class PokemonFormSelector extends ConsumerWidget {
               Wrap(
                 spacing: 10,
                 runSpacing: 10,
-                children: alternativeForms.map((form) {
-                  return Chip(
-                    avatar: const Icon(Icons.auto_awesome, size: 16),
-                    label: Text(
-                      _formatFormName(
-                        form.formName?.isNotEmpty == true
-                            ? form.formName!
-                            : form.name,
+                children: [
+                  ChoiceChip(
+                    label: const Text('Forma base'),
+                    selected: selectedForm == null,
+                    onSelected: (_) => onFormSelected(null),
+                  ),
+                  ...alternativeForms.map((form) {
+                    return ChoiceChip(
+                      selected: selectedForm?.id == form.id,
+                      onSelected: (_) => onFormSelected(form),
+                      avatar: const Icon(Icons.auto_awesome, size: 16),
+                      label: Text(
+                        _formatFormName(
+                          form.formName?.isNotEmpty == true
+                              ? form.formName!
+                              : form.name,
+                        ),
                       ),
-                    ),
-                  );
-                }).toList(),
+                    );
+                  }),
+                ],
               ),
             ],
             if (variants.length <= 1 && alternativeForms.isEmpty)
@@ -167,13 +181,10 @@ class _VariantCard extends StatelessWidget {
                   ),
                 ),
                 Expanded(
-                  child: Hero(
-                    tag: 'pokemon-${pokemon.id}',
-                    child: PokemonImage(
-                      imageUrl: pokemon.imageUrl,
-                      width: 105,
-                      height: 105,
-                    ),
+                  child: PokemonImage(
+                    imageUrl: pokemon.imageUrl,
+                    width: 105,
+                    height: 105,
                   ),
                 ),
                 Text(

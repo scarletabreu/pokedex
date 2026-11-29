@@ -6,7 +6,7 @@ import 'initial_sync_status.dart';
 typedef CatalogSyncTask = Future<void> Function();
 
 final initialCatalogSyncTaskProvider = Provider<CatalogSyncTask>((ref) {
-  final refreshCatalog = ref.watch(refreshPokemonCatalogUseCaseProvider);
+  final refreshCatalog = ref.watch(resyncPokemonCatalogUseCaseProvider);
 
   return () async {
     await refreshCatalog();
@@ -30,7 +30,7 @@ class InitialCatalogSyncController extends Notifier<InitialSyncStatus> {
   }
 
   Future<void> start() async {
-    if (_running || state == InitialSyncStatus.completed) {
+    if (_running) {
       return;
     }
 

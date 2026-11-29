@@ -1429,6 +1429,28 @@ class $PokemonFormsTable extends PokemonForms
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _shinyUrlMeta = const VerificationMeta(
+    'shinyUrl',
+  );
+  @override
+  late final GeneratedColumn<String> shinyUrl = GeneratedColumn<String>(
+    'shiny_url',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _typesJsonMeta = const VerificationMeta(
+    'typesJson',
+  );
+  @override
+  late final GeneratedColumn<String> typesJson = GeneratedColumn<String>(
+    'types_json',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _imageUrlMeta = const VerificationMeta(
     'imageUrl',
   );
@@ -1512,6 +1534,8 @@ class $PokemonFormsTable extends PokemonForms
     pokemonId,
     name,
     formName,
+    shinyUrl,
+    typesJson,
     imageUrl,
     isDefault,
     isMega,
@@ -1554,6 +1578,18 @@ class $PokemonFormsTable extends PokemonForms
       context.handle(
         _formNameMeta,
         formName.isAcceptableOrUnknown(data['form_name']!, _formNameMeta),
+      );
+    }
+    if (data.containsKey('shiny_url')) {
+      context.handle(
+        _shinyUrlMeta,
+        shinyUrl.isAcceptableOrUnknown(data['shiny_url']!, _shinyUrlMeta),
+      );
+    }
+    if (data.containsKey('types_json')) {
+      context.handle(
+        _typesJsonMeta,
+        typesJson.isAcceptableOrUnknown(data['types_json']!, _typesJsonMeta),
       );
     }
     if (data.containsKey('image_url')) {
@@ -1627,6 +1663,14 @@ class $PokemonFormsTable extends PokemonForms
         DriftSqlType.string,
         data['${effectivePrefix}form_name'],
       ),
+      shinyUrl: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}shiny_url'],
+      ),
+      typesJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}types_json'],
+      ),
       imageUrl: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}image_url'],
@@ -1665,6 +1709,8 @@ class PokemonForm extends DataClass implements Insertable<PokemonForm> {
   final int pokemonId;
   final String name;
   final String? formName;
+  final String? shinyUrl;
+  final String? typesJson;
   final String? imageUrl;
   final bool isDefault;
   final bool isMega;
@@ -1676,6 +1722,8 @@ class PokemonForm extends DataClass implements Insertable<PokemonForm> {
     required this.pokemonId,
     required this.name,
     this.formName,
+    this.shinyUrl,
+    this.typesJson,
     this.imageUrl,
     required this.isDefault,
     required this.isMega,
@@ -1691,6 +1739,12 @@ class PokemonForm extends DataClass implements Insertable<PokemonForm> {
     map['name'] = Variable<String>(name);
     if (!nullToAbsent || formName != null) {
       map['form_name'] = Variable<String>(formName);
+    }
+    if (!nullToAbsent || shinyUrl != null) {
+      map['shiny_url'] = Variable<String>(shinyUrl);
+    }
+    if (!nullToAbsent || typesJson != null) {
+      map['types_json'] = Variable<String>(typesJson);
     }
     if (!nullToAbsent || imageUrl != null) {
       map['image_url'] = Variable<String>(imageUrl);
@@ -1713,6 +1767,12 @@ class PokemonForm extends DataClass implements Insertable<PokemonForm> {
       formName: formName == null && nullToAbsent
           ? const Value.absent()
           : Value(formName),
+      shinyUrl: shinyUrl == null && nullToAbsent
+          ? const Value.absent()
+          : Value(shinyUrl),
+      typesJson: typesJson == null && nullToAbsent
+          ? const Value.absent()
+          : Value(typesJson),
       imageUrl: imageUrl == null && nullToAbsent
           ? const Value.absent()
           : Value(imageUrl),
@@ -1736,6 +1796,8 @@ class PokemonForm extends DataClass implements Insertable<PokemonForm> {
       pokemonId: serializer.fromJson<int>(json['pokemonId']),
       name: serializer.fromJson<String>(json['name']),
       formName: serializer.fromJson<String?>(json['formName']),
+      shinyUrl: serializer.fromJson<String?>(json['shinyUrl']),
+      typesJson: serializer.fromJson<String?>(json['typesJson']),
       imageUrl: serializer.fromJson<String?>(json['imageUrl']),
       isDefault: serializer.fromJson<bool>(json['isDefault']),
       isMega: serializer.fromJson<bool>(json['isMega']),
@@ -1752,6 +1814,8 @@ class PokemonForm extends DataClass implements Insertable<PokemonForm> {
       'pokemonId': serializer.toJson<int>(pokemonId),
       'name': serializer.toJson<String>(name),
       'formName': serializer.toJson<String?>(formName),
+      'shinyUrl': serializer.toJson<String?>(shinyUrl),
+      'typesJson': serializer.toJson<String?>(typesJson),
       'imageUrl': serializer.toJson<String?>(imageUrl),
       'isDefault': serializer.toJson<bool>(isDefault),
       'isMega': serializer.toJson<bool>(isMega),
@@ -1766,6 +1830,8 @@ class PokemonForm extends DataClass implements Insertable<PokemonForm> {
     int? pokemonId,
     String? name,
     Value<String?> formName = const Value.absent(),
+    Value<String?> shinyUrl = const Value.absent(),
+    Value<String?> typesJson = const Value.absent(),
     Value<String?> imageUrl = const Value.absent(),
     bool? isDefault,
     bool? isMega,
@@ -1777,6 +1843,8 @@ class PokemonForm extends DataClass implements Insertable<PokemonForm> {
     pokemonId: pokemonId ?? this.pokemonId,
     name: name ?? this.name,
     formName: formName.present ? formName.value : this.formName,
+    shinyUrl: shinyUrl.present ? shinyUrl.value : this.shinyUrl,
+    typesJson: typesJson.present ? typesJson.value : this.typesJson,
     imageUrl: imageUrl.present ? imageUrl.value : this.imageUrl,
     isDefault: isDefault ?? this.isDefault,
     isMega: isMega ?? this.isMega,
@@ -1792,6 +1860,8 @@ class PokemonForm extends DataClass implements Insertable<PokemonForm> {
       pokemonId: data.pokemonId.present ? data.pokemonId.value : this.pokemonId,
       name: data.name.present ? data.name.value : this.name,
       formName: data.formName.present ? data.formName.value : this.formName,
+      shinyUrl: data.shinyUrl.present ? data.shinyUrl.value : this.shinyUrl,
+      typesJson: data.typesJson.present ? data.typesJson.value : this.typesJson,
       imageUrl: data.imageUrl.present ? data.imageUrl.value : this.imageUrl,
       isDefault: data.isDefault.present ? data.isDefault.value : this.isDefault,
       isMega: data.isMega.present ? data.isMega.value : this.isMega,
@@ -1812,6 +1882,8 @@ class PokemonForm extends DataClass implements Insertable<PokemonForm> {
           ..write('pokemonId: $pokemonId, ')
           ..write('name: $name, ')
           ..write('formName: $formName, ')
+          ..write('shinyUrl: $shinyUrl, ')
+          ..write('typesJson: $typesJson, ')
           ..write('imageUrl: $imageUrl, ')
           ..write('isDefault: $isDefault, ')
           ..write('isMega: $isMega, ')
@@ -1828,6 +1900,8 @@ class PokemonForm extends DataClass implements Insertable<PokemonForm> {
     pokemonId,
     name,
     formName,
+    shinyUrl,
+    typesJson,
     imageUrl,
     isDefault,
     isMega,
@@ -1843,6 +1917,8 @@ class PokemonForm extends DataClass implements Insertable<PokemonForm> {
           other.pokemonId == this.pokemonId &&
           other.name == this.name &&
           other.formName == this.formName &&
+          other.shinyUrl == this.shinyUrl &&
+          other.typesJson == this.typesJson &&
           other.imageUrl == this.imageUrl &&
           other.isDefault == this.isDefault &&
           other.isMega == this.isMega &&
@@ -1856,6 +1932,8 @@ class PokemonFormsCompanion extends UpdateCompanion<PokemonForm> {
   final Value<int> pokemonId;
   final Value<String> name;
   final Value<String?> formName;
+  final Value<String?> shinyUrl;
+  final Value<String?> typesJson;
   final Value<String?> imageUrl;
   final Value<bool> isDefault;
   final Value<bool> isMega;
@@ -1867,6 +1945,8 @@ class PokemonFormsCompanion extends UpdateCompanion<PokemonForm> {
     this.pokemonId = const Value.absent(),
     this.name = const Value.absent(),
     this.formName = const Value.absent(),
+    this.shinyUrl = const Value.absent(),
+    this.typesJson = const Value.absent(),
     this.imageUrl = const Value.absent(),
     this.isDefault = const Value.absent(),
     this.isMega = const Value.absent(),
@@ -1879,6 +1959,8 @@ class PokemonFormsCompanion extends UpdateCompanion<PokemonForm> {
     required int pokemonId,
     required String name,
     this.formName = const Value.absent(),
+    this.shinyUrl = const Value.absent(),
+    this.typesJson = const Value.absent(),
     this.imageUrl = const Value.absent(),
     this.isDefault = const Value.absent(),
     this.isMega = const Value.absent(),
@@ -1892,6 +1974,8 @@ class PokemonFormsCompanion extends UpdateCompanion<PokemonForm> {
     Expression<int>? pokemonId,
     Expression<String>? name,
     Expression<String>? formName,
+    Expression<String>? shinyUrl,
+    Expression<String>? typesJson,
     Expression<String>? imageUrl,
     Expression<bool>? isDefault,
     Expression<bool>? isMega,
@@ -1904,6 +1988,8 @@ class PokemonFormsCompanion extends UpdateCompanion<PokemonForm> {
       if (pokemonId != null) 'pokemon_id': pokemonId,
       if (name != null) 'name': name,
       if (formName != null) 'form_name': formName,
+      if (shinyUrl != null) 'shiny_url': shinyUrl,
+      if (typesJson != null) 'types_json': typesJson,
       if (imageUrl != null) 'image_url': imageUrl,
       if (isDefault != null) 'is_default': isDefault,
       if (isMega != null) 'is_mega': isMega,
@@ -1918,6 +2004,8 @@ class PokemonFormsCompanion extends UpdateCompanion<PokemonForm> {
     Value<int>? pokemonId,
     Value<String>? name,
     Value<String?>? formName,
+    Value<String?>? shinyUrl,
+    Value<String?>? typesJson,
     Value<String?>? imageUrl,
     Value<bool>? isDefault,
     Value<bool>? isMega,
@@ -1930,6 +2018,8 @@ class PokemonFormsCompanion extends UpdateCompanion<PokemonForm> {
       pokemonId: pokemonId ?? this.pokemonId,
       name: name ?? this.name,
       formName: formName ?? this.formName,
+      shinyUrl: shinyUrl ?? this.shinyUrl,
+      typesJson: typesJson ?? this.typesJson,
       imageUrl: imageUrl ?? this.imageUrl,
       isDefault: isDefault ?? this.isDefault,
       isMega: isMega ?? this.isMega,
@@ -1953,6 +2043,12 @@ class PokemonFormsCompanion extends UpdateCompanion<PokemonForm> {
     }
     if (formName.present) {
       map['form_name'] = Variable<String>(formName.value);
+    }
+    if (shinyUrl.present) {
+      map['shiny_url'] = Variable<String>(shinyUrl.value);
+    }
+    if (typesJson.present) {
+      map['types_json'] = Variable<String>(typesJson.value);
     }
     if (imageUrl.present) {
       map['image_url'] = Variable<String>(imageUrl.value);
@@ -1982,6 +2078,8 @@ class PokemonFormsCompanion extends UpdateCompanion<PokemonForm> {
           ..write('pokemonId: $pokemonId, ')
           ..write('name: $name, ')
           ..write('formName: $formName, ')
+          ..write('shinyUrl: $shinyUrl, ')
+          ..write('typesJson: $typesJson, ')
           ..write('imageUrl: $imageUrl, ')
           ..write('isDefault: $isDefault, ')
           ..write('isMega: $isMega, ')
@@ -10044,6 +10142,8 @@ typedef $$PokemonFormsTableCreateCompanionBuilder =
       required int pokemonId,
       required String name,
       Value<String?> formName,
+      Value<String?> shinyUrl,
+      Value<String?> typesJson,
       Value<String?> imageUrl,
       Value<bool> isDefault,
       Value<bool> isMega,
@@ -10057,6 +10157,8 @@ typedef $$PokemonFormsTableUpdateCompanionBuilder =
       Value<int> pokemonId,
       Value<String> name,
       Value<String?> formName,
+      Value<String?> shinyUrl,
+      Value<String?> typesJson,
       Value<String?> imageUrl,
       Value<bool> isDefault,
       Value<bool> isMega,
@@ -10108,6 +10210,16 @@ class $$PokemonFormsTableFilterComposer
 
   ColumnFilters<String> get formName => $composableBuilder(
     column: $table.formName,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get shinyUrl => $composableBuilder(
+    column: $table.shinyUrl,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get typesJson => $composableBuilder(
+    column: $table.typesJson,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -10189,6 +10301,16 @@ class $$PokemonFormsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get shinyUrl => $composableBuilder(
+    column: $table.shinyUrl,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get typesJson => $composableBuilder(
+    column: $table.typesJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get imageUrl => $composableBuilder(
     column: $table.imageUrl,
     builder: (column) => ColumnOrderings(column),
@@ -10260,6 +10382,12 @@ class $$PokemonFormsTableAnnotationComposer
 
   GeneratedColumn<String> get formName =>
       $composableBuilder(column: $table.formName, builder: (column) => column);
+
+  GeneratedColumn<String> get shinyUrl =>
+      $composableBuilder(column: $table.shinyUrl, builder: (column) => column);
+
+  GeneratedColumn<String> get typesJson =>
+      $composableBuilder(column: $table.typesJson, builder: (column) => column);
 
   GeneratedColumn<String> get imageUrl =>
       $composableBuilder(column: $table.imageUrl, builder: (column) => column);
@@ -10339,6 +10467,8 @@ class $$PokemonFormsTableTableManager
                 Value<int> pokemonId = const Value.absent(),
                 Value<String> name = const Value.absent(),
                 Value<String?> formName = const Value.absent(),
+                Value<String?> shinyUrl = const Value.absent(),
+                Value<String?> typesJson = const Value.absent(),
                 Value<String?> imageUrl = const Value.absent(),
                 Value<bool> isDefault = const Value.absent(),
                 Value<bool> isMega = const Value.absent(),
@@ -10350,6 +10480,8 @@ class $$PokemonFormsTableTableManager
                 pokemonId: pokemonId,
                 name: name,
                 formName: formName,
+                shinyUrl: shinyUrl,
+                typesJson: typesJson,
                 imageUrl: imageUrl,
                 isDefault: isDefault,
                 isMega: isMega,
@@ -10363,6 +10495,8 @@ class $$PokemonFormsTableTableManager
                 required int pokemonId,
                 required String name,
                 Value<String?> formName = const Value.absent(),
+                Value<String?> shinyUrl = const Value.absent(),
+                Value<String?> typesJson = const Value.absent(),
                 Value<String?> imageUrl = const Value.absent(),
                 Value<bool> isDefault = const Value.absent(),
                 Value<bool> isMega = const Value.absent(),
@@ -10374,6 +10508,8 @@ class $$PokemonFormsTableTableManager
                 pokemonId: pokemonId,
                 name: name,
                 formName: formName,
+                shinyUrl: shinyUrl,
+                typesJson: typesJson,
                 imageUrl: imageUrl,
                 isDefault: isDefault,
                 isMega: isMega,

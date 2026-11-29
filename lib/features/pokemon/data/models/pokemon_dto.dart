@@ -126,7 +126,7 @@ class PokemonDto {
 
     if (sprites.isNotEmpty && sprites.first is Map) {
       final sprite = Map<String, dynamic>.from(sprites.first as Map);
-      final value = sprite['sprites'];
+      final value = sprite['sprites'] ?? sprite['fallback'];
 
       if (value is String &&
           value.trim().isNotEmpty &&

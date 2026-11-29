@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../app/startup/initial_catalog_sync_controller.dart';
 import '../../../../app/startup/initial_sync_status.dart';
+
 import 'package:flutter_animate/flutter_animate.dart';
 
 import '../../../../app/theme/app_theme.dart';
@@ -24,6 +25,9 @@ class PokemonCatalogPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final syncStatus = ref.watch(initialCatalogSyncProvider);
+    final serviceOnline =
+        ref.watch(serviceConnectionProvider).asData?.value ==
+        ConnectionStatus.online;
 
     return PokedexScaffold(
       title: 'Pokédex',
@@ -57,8 +61,10 @@ class PokemonCatalogPage extends ConsumerWidget {
               ),
               InitialSyncStatus.failed => _SyncFailedBar(
                 key: const ValueKey('failed'),
-                onRetry: () =>
-                    ref.read(initialCatalogSyncProvider.notifier).retry(),
+                onRetry: serviceOnline
+                    ? () =>
+                          ref.read(initialCatalogSyncProvider.notifier).retry()
+                    : null,
               ),
               _ => const SizedBox.shrink(key: ValueKey('idle')),
             },
@@ -72,7 +78,7 @@ class PokemonCatalogPage extends ConsumerWidget {
 }
 
 class _SyncFailedBar extends StatelessWidget {
-  final VoidCallback onRetry;
+  final VoidCallback? onRetry;
 
   const _SyncFailedBar({super.key, required this.onRetry});
 

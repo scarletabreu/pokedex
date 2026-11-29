@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/widgets/pokedex_panel.dart';
+import '../../domain/entities/pokemon_type.dart';
 import '../providers/pokemon_filters_notifier.dart';
 import '../providers/pokemon_providers.dart';
 
@@ -30,107 +32,130 @@ class PokemonFilterSheet extends ConsumerWidget {
             .toList()
           ..sort();
 
-    if (filters.selectedType != null &&
-        !types.contains(filters.selectedType!.toLowerCase())) {
-      types.add(filters.selectedType!.toLowerCase());
-      types.sort();
-    }
-
-    final colors = Theme.of(context).colorScheme;
+    types.addAll(filters.selectedTypes.where((type) => !types.contains(type)));
+    types.sort(
+      (a, b) =>
+          (pokemonTypeNamesEs[a] ?? a).compareTo(pokemonTypeNamesEs[b] ?? b),
+    );
 
     return SafeArea(
       child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(
-                  'Filtros y ordenamiento',
-                  style: Theme.of(context).textTheme.titleLarge
-                      ?.copyWith(fontWeight: FontWeight.bold),
-                ),
-                TextButton(
+        padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
+        child: PokedexPanel(
+          title: 'Filtros y orden',
+          icon: Icons.tune,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Align(
+                alignment: Alignment.centerRight,
+                child: TextButton(
                   onPressed: notifier.resetFilters,
                   child: const Text('Restablecer'),
                 ),
-              ],
-            ),
-            const SizedBox(height: 22),
+              ),
 
-            Text(
-              'Filtrar por tipo',
-              style: Theme.of(context).textTheme.titleMedium
-                  ?.copyWith(fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 12),
-
-            Wrap(
-              spacing: 9,
-              runSpacing: 9,
-              children: [
-                ChoiceChip(
-                  label: const Text('Todos'),
-                  selected: filters.selectedType == null,
-                  onSelected: (_) => notifier.clearType(),
-                ),
-                ...types.map((type) {
-                  final selected = filters.selectedType?.toLowerCase() == type;
-
-                  return ChoiceChip(
-                    label: Text(_capitalize(type)),
-                    selected: selected,
-                    onSelected: (_) {
-                      notifier.setSelectedType(selected ? null : type);
-                    },
-                  );
-                }),
-              ],
-            ),
-
-            if (catalogAsync.isLoading && catalog.isEmpty) ...[
+              Text(
+                'Tipos (debe tener todos los seleccionados)',
+                style: Theme.of(context).textTheme.titleMedium
+                    ?.copyWith(fontWeight: FontWeight.bold),
+              ),
               const SizedBox(height: 12),
-              const LinearProgressIndicator(),
-            ],
 
-            const SizedBox(height: 28),
+              Wrap(
+                spacing: 9,
+                runSpacing: 9,
+                children: [
+                  ChoiceChip(
+                    label: const Text('Todos'),
+                    selected: filters.selectedTypes.isEmpty,
+                    onSelected: (_) => notifier.clearTypes(),
+                  ),
+                  ...types.map((type) {
+                    return FilterChip(
+                      label: Text(
+                        pokemonTypeNamesEs[type] ?? _capitalize(type),
+                      ),
+                      selected: filters.selectedTypes.contains(type),
+                      onSelected: (_) => notifier.toggleType(type),
+                    );
+                  }),
+                ],
+              ),
 
-            Text(
-              'Ordenar por',
-              style: Theme.of(context).textTheme.titleMedium
-                  ?.copyWith(fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 8),
+              if (catalogAsync.isLoading && catalog.isEmpty) ...[
+                const SizedBox(height: 12),
+                const LinearProgressIndicator(),
+              ],
 
-            ...PokemonSortOrder.values.map((order) {
-              return RadioListTile<PokemonSortOrder>(
-                value: order,
+              const SizedBox(height: 28),
+
+              Text(
+                'Ordenar por',
+                style: Theme.of(context).textTheme.titleMedium
+                    ?.copyWith(fontWeight: FontWeight.bold),
+              ),
+              const SizedBox(height: 8),
+
+              RadioGroup<PokemonSortOrder>(
                 groupValue: filters.sortOrder,
                 onChanged: (value) {
-                  if (value != null) {
-                    notifier.setSortOrder(value);
-                  }
+                  if (value != null) notifier.setSortOrder(value);
                 },
-                title: Text(_sortLabels[order]!),
-                contentPadding: EdgeInsets.zero,
-                dense: true,
-                activeColor: colors.primary,
-              );
-            }),
-
-            const SizedBox(height: 20),
-
-            SizedBox(
-              width: double.infinity,
-              child: FilledButton(
-                onPressed: () => Navigator.of(context).pop(),
-                child: const Text('Listo'),
+                child: Column(
+                  children: [
+                    for (final order in PokemonSortOrder.values)
+                      RadioListTile<PokemonSortOrder>(
+                        value: order,
+                        title: Text(_sortLabels[order]!),
+                        contentPadding: EdgeInsets.zero,
+                        dense: true,
+                      ),
+                  ],
+                ),
               ),
-            ),
-          ],
+              const SizedBox(height: 12),
+              DropdownButtonFormField<PokemonFormFilter>(
+                initialValue: filters.formFilter,
+                key: ValueKey(filters.formFilter),
+                decoration: const InputDecoration(labelText: 'Formas'),
+                items: const [
+                  DropdownMenuItem(
+                    value: PokemonFormFilter.all,
+                    child: Text('Todas'),
+                  ),
+                  DropdownMenuItem(
+                    value: PokemonFormFilter.base,
+                    child: Text('Solo formas base'),
+                  ),
+                  DropdownMenuItem(
+                    value: PokemonFormFilter.variants,
+                    child: Text('Solo variantes'),
+                  ),
+                ],
+                onChanged: (value) {
+                  if (value != null) notifier.setFormFilter(value);
+                },
+              ),
+              SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                title: const Text('Solo favoritos'),
+                value: filters.favoritesOnly,
+                onChanged: notifier.setFavoritesOnly,
+              ),
+
+              const SizedBox(height: 20),
+
+              SizedBox(
+                width: double.infinity,
+                child: FilledButton(
+                  onPressed: () => Navigator.of(context).pop(),
+                  child: const Text('Listo'),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

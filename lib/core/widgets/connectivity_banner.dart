@@ -13,24 +13,53 @@ class ConnectivityBanner extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final statusAsync = ref.watch(connectionStatusProvider);
+    final lastSync = ref.watch(lastCatalogSyncProvider).asData?.value;
+    final localizations = MaterialLocalizations.of(context);
+    final date = lastSync?.toLocal();
+    final freshness = date == null
+        ? 'Catálogo local'
+        : 'Catálogo local · ${localizations.formatShortDate(date)} '
+              '${localizations.formatTimeOfDay(TimeOfDay.fromDateTime(date))}';
 
     final _StripData data = statusAsync.when(
       data: (status) => switch (status) {
         ConnectionStatus.online => const _StripData(
-          Icons.wifi, 'EN LÍNEA', Color(0xFF69F0AE), false),
+          Icons.wifi,
+          'EN LÍNEA',
+          Color(0xFF69F0AE),
+          false,
+        ),
         ConnectionStatus.syncing => const _StripData(
-          Icons.sync, 'SINCRONIZANDO…', Color(0xFF40C4FF), true),
+          Icons.sync,
+          'SINCRONIZANDO…',
+          Color(0xFF40C4FF),
+          true,
+        ),
         ConnectionStatus.offline => const _StripData(
-          Icons.wifi_off, 'SIN CONEXIÓN · DATOS GUARDADOS',
-          Color(0xFFFF5252), true),
+          Icons.wifi_off,
+          'SIN CONEXIÓN',
+          Color(0xFFFF5252),
+          true,
+        ),
         ConnectionStatus.serviceUnavailable => const _StripData(
-          Icons.cloud_off, 'SERVICIO NO DISPONIBLE · DATOS LOCALES',
-          Color(0xFFFFAB40), true),
+          Icons.cloud_off,
+          'SERVICIO NO DISPONIBLE',
+          Color(0xFFFFAB40),
+          true,
+        ),
       },
       loading: () => const _StripData(
-        Icons.hourglass_empty, 'VERIFICANDO CONEXIÓN…', Colors.white54, true),
+        Icons.hourglass_empty,
+        'VERIFICANDO CONEXIÓN…',
+        Colors.white54,
+        true,
+      ),
       error: (_, _) => const _StripData(
-        Icons.help_outline, 'CONEXIÓN DESCONOCIDA', Colors.white54, false),
+        Icons.help_outline,
+        'CONEXIÓN DESCONOCIDA',
+        Colors.white54,
+        false,
+      ),
     );
 
     return Material(
@@ -39,7 +68,11 @@ class ConnectivityBanner extends ConsumerWidget {
         bottom: false,
         child: AnimatedSwitcher(
           duration: 300.ms,
-          child: _Strip(key: ValueKey(data.label), data: data),
+          child: _Strip(
+            key: ValueKey(data.label),
+            data: data,
+            freshness: freshness,
+          ),
         ),
       ),
     );
@@ -58,7 +91,9 @@ class _StripData {
 class _Strip extends StatelessWidget {
   final _StripData data;
 
-  const _Strip({super.key, required this.data});
+  final String freshness;
+
+  const _Strip({super.key, required this.data, required this.freshness});
 
   @override
   Widget build(BuildContext context) {
@@ -80,7 +115,7 @@ class _Strip extends StatelessWidget {
 
     return Semantics(
       liveRegion: true,
-      label: 'Estado de conexión: ${data.label}',
+      label: 'Estado de conexión: ${data.label}. $freshness',
       child: SizedBox(
         height: 26,
         child: Padding(

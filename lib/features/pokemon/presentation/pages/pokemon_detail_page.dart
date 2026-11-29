@@ -1,3 +1,7 @@
+import 'dart:ui' as ui;
+
+import 'package:flutter/rendering.dart';
+import 'package:share_plus/share_plus.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -5,11 +9,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../app/theme/app_theme.dart';
 import '../../../../core/widgets/pokeball_mark.dart';
 import '../../../../core/widgets/pokedex_app_bar.dart';
+import '../../../../core/widgets/pokedex_panel.dart';
 import '../../../../core/widgets/pokemon_type_style.dart';
 
 import '../../../../core/widgets/pokemon_image.dart';
 import '../../di/pokemon_dependencies.dart';
 import '../../domain/entities/pokemon.dart';
+import '../../domain/entities/pokemon_type.dart';
+import '../../domain/entities/pokemon_matchup.dart';
 import '../providers/pokemon_providers.dart';
 import '../widgets/pokemon_evolution_tree.dart';
 import '../widgets/pokemon_moves_list.dart';
@@ -17,6 +24,7 @@ import '../widgets/pokemon_stats_chart.dart';
 import '../widgets/pokemon_form_selector.dart';
 import '../../../../core/connectivity/connection_status.dart';
 import '../../../../core/di/core_providers.dart';
+import '../../../favorites/presentation/widgets/favorite_button.dart';
 
 class PokemonDetailPage extends ConsumerStatefulWidget {
   final int pokemonId;
@@ -28,6 +36,10 @@ class PokemonDetailPage extends ConsumerStatefulWidget {
 }
 
 class _PokemonDetailPageState extends ConsumerState<PokemonDetailPage> {
+  final _cardKey = GlobalKey();
+  int? _formId;
+  bool _shiny = false;
+  bool _sharing = false;
   bool _refreshing = false;
   String? _refreshError;
 
@@ -38,9 +50,11 @@ class _PokemonDetailPageState extends ConsumerState<PokemonDetailPage> {
   }
 
   Future<void> _refreshDetail() async {
+    if (!mounted || _refreshing) return;
+
     // Esperar a que el proveedor conozca el estado de conexión.
     try {
-      await ref.read(connectionStatusProvider.future);
+      await ref.read(serviceConnectionProvider.future);
     } catch (_) {
       // Si no se puede determinar la conexión, usamos los datos locales.
       if (mounted) {
@@ -52,10 +66,9 @@ class _PokemonDetailPageState extends ConsumerState<PokemonDetailPage> {
       return;
     }
 
-    if (!mounted) return;
+    if (!mounted || _refreshing) return;
 
-    final connectionStatus =
-        ref.read(connectionStatusProvider).asData?.value;
+    final connectionStatus = ref.read(serviceConnectionProvider).asData?.value;
 
     // Sin conexión: no intentar actualizar mediante GraphQL.
     if (connectionStatus != ConnectionStatus.online) {
@@ -75,16 +88,14 @@ class _PokemonDetailPageState extends ConsumerState<PokemonDetailPage> {
       await ref.read(refreshPokemonDetailUseCaseProvider)(widget.pokemonId);
     } catch (error) {
       if (mounted) {
-        final currentStatus =
-            ref.read(connectionStatusProvider).asData?.value;
+        final currentStatus = ref.read(serviceConnectionProvider).asData?.value;
 
         setState(() {
           if (currentStatus == ConnectionStatus.offline) {
             _refreshError =
-            'Se ha perdido la conexión. Se muestran los datos guardados.';
+                'Se ha perdido la conexión. Se muestran los datos guardados.';
           } else {
-            _refreshError =
-            'No se pudo actualizar el detalle. Se muestran los datos guardados.';
+            _refreshError = 'No se pudo actualizar el detalle. Se muestran los datos guardados.';
           }
         });
       }
@@ -101,8 +112,21 @@ class _PokemonDetailPageState extends ConsumerState<PokemonDetailPage> {
   Widget build(BuildContext context) {
     final pokemonAsync = ref.watch(pokemonDetailProvider(widget.pokemonId));
 
+    ref.listen(serviceConnectionProvider, (previous, next) {
+      if (previous?.asData?.value != ConnectionStatus.online &&
+          next.asData?.value == ConnectionStatus.online) {
+        _refreshDetail();
+      }
+    });
+
     return Scaffold(
-      appBar: const PokedexAppBar(title: 'Detalle'),
+      appBar: PokedexAppBar(
+        title: 'Detalle',
+        actions: [
+          if (pokemonAsync.asData?.value != null)
+            FavoriteButton(pokemonId: widget.pokemonId, inAppBar: true),
+        ],
+      ),
       body: pokemonAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (error, stackTrace) => _DetailErrorState(
@@ -118,7 +142,13 @@ class _PokemonDetailPageState extends ConsumerState<PokemonDetailPage> {
               );
             }
 
-            return const Center(child: CircularProgressIndicator());
+            if (_refreshing) {
+              return const Center(child: CircularProgressIndicator());
+            }
+            return _DetailErrorState(
+              message: 'Este Pokémon todavía no está disponible en los datos locales.',
+              onRetry: _refreshDetail,
+            );
           }
 
           return _buildDetail(context, pokemon);
@@ -127,13 +157,111 @@ class _PokemonDetailPageState extends ConsumerState<PokemonDetailPage> {
     );
   }
 
+  Future<void> _shareCard(BuildContext buttonContext, Pokemon pokemon) async {
+    if (_sharing) return;
+    final button = buttonContext.findRenderObject() as RenderBox?;
+    final origin = button == null
+        ? null
+        : button.localToGlobal(Offset.zero) & button.size;
+    setState(() => _sharing = true);
+    ui.Image? image;
+    try {
+      final card = _cardKey.currentContext;
+      if (card == null) return;
+      await Scrollable.ensureVisible(
+        card,
+        alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtStart,
+      );
+      await WidgetsBinding.instance.endOfFrame;
+      final boundary =
+          _cardKey.currentContext?.findRenderObject() as RenderRepaintBoundary?;
+      if (!mounted || boundary == null) return;
+      image = await boundary.toImage(pixelRatio: 2);
+      final png = await image.toByteData(format: ui.ImageByteFormat.png);
+      if (!mounted || png == null) return;
+      await SharePlus.instance.share(
+        ShareParams(
+          files: [
+            XFile.fromData(
+              png.buffer.asUint8List(png.offsetInBytes, png.lengthInBytes),
+              mimeType: 'image/png',
+            ),
+          ],
+          fileNameOverrides: ['pokedex-${pokemon.id}.png'],
+          sharePositionOrigin: origin,
+        ),
+      );
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('No se pudo compartir la tarjeta.')),
+        );
+      }
+    } finally {
+      image?.dispose();
+      if (mounted) setState(() => _sharing = false);
+    }
+  }
+
   Widget _buildDetail(BuildContext context, Pokemon pokemon) {
+    final form = pokemon.forms.where((form) => form.id == _formId).firstOrNull;
+    final types = form != null && form.types.isNotEmpty
+        ? form.types
+        : pokemon.types;
+    final shinyUrl = form == null ? pokemon.shinyUrl : form.shinyUrl;
+    final imageUrl = _shiny && shinyUrl != null
+        ? shinyUrl
+        : form?.imageUrl ?? pokemon.imageUrl;
+
     return RefreshIndicator(
       onRefresh: _refreshDetail,
       child: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          _DetailHero(pokemon: pokemon),
+          Stack(
+            children: [
+              RepaintBoundary(
+                key: _cardKey,
+                child: _DetailHero(
+                  pokemon: pokemon,
+                  imageUrl: imageUrl,
+                  name: form?.name ?? pokemon.name,
+                  types: types,
+                ),
+              ),
+              Positioned(
+                top: 9,
+                right: 9,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (shinyUrl != null) ...[
+                      PokedexIconButton(
+                        icon: _shiny
+                            ? Icons.auto_awesome
+                            : Icons.auto_awesome_outlined,
+                        tooltip: _shiny
+                            ? 'Mostrar color normal'
+                            : 'Mostrar shiny',
+                        selected: _shiny,
+                        onPressed: () => setState(() => _shiny = !_shiny),
+                      ),
+                      const SizedBox(width: 6),
+                    ],
+                    Builder(
+                      builder: (context) => PokedexIconButton(
+                        icon: Icons.share_outlined,
+                        tooltip: 'Compartir tarjeta',
+                        onPressed: _sharing
+                            ? null
+                            : () => _shareCard(context, pokemon),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
 
           if (_refreshing)
             const Padding(
@@ -156,7 +284,7 @@ class _PokemonDetailPageState extends ConsumerState<PokemonDetailPage> {
 
           const SizedBox(height: 20),
 
-          _DetailSection(
+          PokedexPanel(
             title: 'Información general',
             icon: Icons.info_outline,
             child: Row(
@@ -181,13 +309,13 @@ class _PokemonDetailPageState extends ConsumerState<PokemonDetailPage> {
             ),
           ),
 
-          _DetailSection(
+          PokedexPanel(
             title: 'Estadísticas',
             icon: Icons.bar_chart,
             child: PokemonStatsChart(stats: pokemon.stats),
           ),
 
-          _DetailSection(
+          PokedexPanel(
             title: 'Habilidades',
             icon: Icons.auto_awesome,
             child: pokemon.abilities.isEmpty
@@ -199,7 +327,7 @@ class _PokemonDetailPageState extends ConsumerState<PokemonDetailPage> {
                         title: Text(_capitalize(ability.name)),
                         subtitle: ability.description == null
                             ? null
-                            : Text(ability.description!),
+                            : Text(_summarizeAbility(ability.description!)),
                         trailing: ability.isHidden
                             ? const Chip(label: Text('Oculta'))
                             : null,
@@ -208,13 +336,23 @@ class _PokemonDetailPageState extends ConsumerState<PokemonDetailPage> {
                   ),
           ),
 
-          _DetailSection(
+          PokedexPanel(
             title: 'Movimientos',
             icon: Icons.flash_on,
-            child: PokemonMovesList(moves: pokemon.moves),
+            child: PokemonMovesList(
+              key: ValueKey(form?.id),
+              moves: pokemon.moves,
+              preferredVersion: form?.versionGroupId,
+            ),
           ),
 
-          _DetailSection(
+          PokedexPanel(
+            title: 'Efectividad de tipos',
+            icon: Icons.shield_outlined,
+            child: _TypeMatchups(types: types),
+          ),
+
+          PokedexPanel(
             title: 'Evoluciones',
             icon: Icons.account_tree_outlined,
             child: PokemonEvolutionTree(
@@ -224,11 +362,16 @@ class _PokemonDetailPageState extends ConsumerState<PokemonDetailPage> {
             ),
           ),
 
-          _DetailSection(
+          PokedexPanel(
             title: 'Formas alternativas',
             icon: Icons.auto_awesome,
             child: PokemonFormSelector(
               pokemon: pokemon,
+              selectedForm: form,
+              onFormSelected: (selected) => setState(() {
+                _formId = selected?.id;
+                _shiny = false;
+              }),
               onPokemonSelected: (pokemonId) {
                 Navigator.of(context).push(
                   MaterialPageRoute<void>(
@@ -244,6 +387,11 @@ class _PokemonDetailPageState extends ConsumerState<PokemonDetailPage> {
     );
   }
 
+  String _summarizeAbility(String description) {
+    final chars = description.characters;
+    return chars.length <= 160 ? description : '${chars.take(159)}…';
+  }
+
   String _capitalize(String value) {
     if (value.isEmpty) return value;
 
@@ -251,75 +399,69 @@ class _PokemonDetailPageState extends ConsumerState<PokemonDetailPage> {
   }
 }
 
-class _DetailSection extends StatelessWidget {
-  final String title;
-  final IconData icon;
-  final Widget child;
+class _TypeMatchups extends StatelessWidget {
+  final List<PokemonType> types;
 
-  const _DetailSection({
-    required this.title,
-    required this.icon,
-    required this.child,
-  });
+  const _TypeMatchups({required this.types});
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      margin: const EdgeInsets.only(bottom: 16),
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surface,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: PokedexColors.ink, width: 2.5),
-        boxShadow: const [
-          BoxShadow(color: Colors.black12, blurRadius: 6, offset: Offset(0, 3)),
-        ],
+    final damage = defendingTypeMatchups(types.map((type) => type.name));
+    if (damage.isEmpty) {
+      return const Text('No hay datos de efectividad para estos tipos.');
+    }
+    final groups = [
+      ('Debilidades', damage.entries.where((item) => item.value > 1)),
+      (
+        'Resistencias',
+        damage.entries.where((item) => item.value > 0 && item.value < 1),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-            decoration: const BoxDecoration(
-              color: PokedexColors.red,
-              borderRadius: BorderRadius.vertical(top: Radius.circular(15)),
-              border: Border(
-                bottom: BorderSide(color: PokedexColors.ink, width: 2.5),
-              ),
-            ),
-            child: Row(
-              children: [
-                Icon(icon, color: Colors.white, size: 18),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Text(
-                    title.toUpperCase(),
-                    style: const TextStyle(
-                      fontFamily: AppFonts.display,
-                      fontSize: 10,
-                      color: Colors.white,
-                    ),
-                  ),
+      ('Inmunidades', damage.entries.where((item) => item.value == 0)),
+    ];
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        for (final (label, entries) in groups) ...[
+          Text(label, style: Theme.of(context).textTheme.titleSmall),
+          if (entries.isEmpty) const Text('Ninguna'),
+          Wrap(
+            spacing: 6,
+            runSpacing: 6,
+            children: [
+              for (final entry in entries)
+                TypeChip(
+                  type: entry.key,
+                  label:
+                      '${pokemonTypeNamesEs[entry.key] ?? entry.key} ×${entry.value.toString().replaceFirst(RegExp(r"\.0$"), "")}',
                 ),
-              ],
-            ),
+            ],
           ),
-          Padding(padding: const EdgeInsets.all(16), child: child),
+          const SizedBox(height: 10),
         ],
-      ),
-    ).animate().fadeIn(duration: 350.ms).slideY(begin: 0.06, curve: Curves.easeOutCubic);
+      ],
+    );
   }
 }
 
 class _DetailHero extends StatelessWidget {
   final Pokemon pokemon;
 
-  const _DetailHero({required this.pokemon});
+  final String? imageUrl;
+  final String name;
+  final List<PokemonType> types;
+
+  const _DetailHero({
+    required this.pokemon,
+    required this.imageUrl,
+    required this.name,
+    required this.types,
+  });
 
   @override
   Widget build(BuildContext context) {
-    final primary = pokemon.types.isNotEmpty
-        ? PokemonTypeStyle.colorOf(pokemon.types.first.name)
+    final primary = types.isNotEmpty
+        ? PokemonTypeStyle.colorOf(types.first.name)
         : Colors.blueGrey;
 
     return Container(
@@ -348,9 +490,7 @@ class _DetailHero extends StatelessWidget {
                 top: Colors.white.withValues(alpha: 0.18),
                 bottom: Colors.white.withValues(alpha: 0.08),
                 line: Colors.white.withValues(alpha: 0.22),
-              )
-                  .animate(onPlay: (c) => c.repeat())
-                  .rotate(duration: 18.seconds),
+              ).animate(onPlay: (c) => c.repeat()).rotate(duration: 18.seconds),
             ),
             Padding(
               padding: const EdgeInsets.all(16),
@@ -364,36 +504,43 @@ class _DetailHero extends StatelessWidget {
                           fontFamily: AppFonts.display,
                           fontSize: 11,
                           color: Colors.white,
-                          shadows: [Shadow(color: Colors.black54, offset: Offset(2, 2))],
+                          shadows: [
+                            Shadow(color: Colors.black54, offset: Offset(2, 2)),
+                          ],
                         ),
                       ),
                     ],
                   ),
                   const SizedBox(height: 4),
                   SizedBox(
-                    height: 210,
-                    child: Hero(
-                      tag: 'pokemon-${pokemon.id}',
-                      child: PokemonImage(
-                        imageUrl: pokemon.imageUrl,
-                        width: double.infinity,
                         height: 210,
-                      ),
-                    ),
-                  )
+                        child: Hero(
+                          tag: 'pokemon-${pokemon.id}',
+                          child: PokemonImage(
+                            imageUrl: imageUrl,
+                            width: double.infinity,
+                            height: 210,
+                          ),
+                        ),
+                      )
                       .animate()
                       .fadeIn(duration: 400.ms)
-                      .scale(begin: const Offset(0.85, 0.85), curve: Curves.easeOutBack),
+                      .scale(
+                        begin: const Offset(0.85, 0.85),
+                        curve: Curves.easeOutBack,
+                      ),
                   const SizedBox(height: 10),
                   Text(
-                    PokemonTypeStyle.capitalize(pokemon.name),
+                    PokemonTypeStyle.capitalize(name.replaceAll('-', ' ')),
                     textAlign: TextAlign.center,
                     style: const TextStyle(
                       fontFamily: AppFonts.display,
                       fontSize: 16,
                       height: 1.4,
                       color: Colors.white,
-                      shadows: [Shadow(color: Colors.black87, offset: Offset(2, 2))],
+                      shadows: [
+                        Shadow(color: Colors.black87, offset: Offset(2, 2)),
+                      ],
                     ),
                   ).animate().fadeIn(delay: 150.ms).slideY(begin: 0.3),
                   const SizedBox(height: 12),
@@ -402,7 +549,7 @@ class _DetailHero extends StatelessWidget {
                     spacing: 8,
                     runSpacing: 8,
                     children: [
-                      for (final type in pokemon.types) TypeChip(type: type.name),
+                      for (final type in types) TypeChip(type: type.name),
                     ],
                   ).animate().fadeIn(delay: 300.ms),
                 ],

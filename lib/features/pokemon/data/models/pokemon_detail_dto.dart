@@ -1,3 +1,5 @@
+import 'pokemon_dto.dart';
+
 import 'pokemon_evolution_dto.dart';
 import 'pokemon_species_dto.dart';
 import 'pokemon_form_dto.dart';
@@ -31,12 +33,16 @@ class PokemonStatDto {
 }
 
 class PokemonAbilityDto {
+  final String? effectEs;
+  final String? effectEn;
   final int id;
   final String name;
   final int slot;
   final bool isHidden;
 
   const PokemonAbilityDto({
+    this.effectEs,
+    this.effectEn,
     required this.id,
     required this.name,
     required this.slot,
@@ -67,7 +73,26 @@ class PokemonAbilityDto {
       throw const FormatException('Datos de habilidad inválidos.');
     }
 
+    String? description(int language) {
+      for (final (field, textKey) in [
+        ('abilityeffecttexts', 'short_effect'),
+        ('abilityflavortexts', 'flavor_text'),
+      ]) {
+        for (final row in (ability[field] as List? ?? [])) {
+          final text = row[textKey];
+          if (row['language_id'] == language &&
+              text is String &&
+              text.trim().isNotEmpty) {
+            return text.replaceAll(RegExp(r'\s+'), ' ').trim();
+          }
+        }
+      }
+      return null;
+    }
+
     return PokemonAbilityDto(
+      effectEs: description(7),
+      effectEn: description(9),
       id: id,
       name: name,
       slot: slot,
@@ -167,6 +192,8 @@ class PokemonMoveDto {
 }
 
 class PokemonDetailDto {
+  final PokemonDto? catalog;
+  final String? shinyUrl;
   final int id;
   final String name;
   final int height;
@@ -179,6 +206,8 @@ class PokemonDetailDto {
   final List<PokemonFormDto> forms;
 
   const PokemonDetailDto({
+    this.catalog,
+    this.shinyUrl,
     required this.id,
     required this.name,
     required this.height,
@@ -191,7 +220,10 @@ class PokemonDetailDto {
     required this.forms,
   });
 
-  factory PokemonDetailDto.fromJson(Map<String, dynamic> json) {
+  factory PokemonDetailDto.fromJson(
+    Map<String, dynamic> json, {
+    PokemonDto? catalog,
+  }) {
     final id = json['id'];
     final name = json['name'];
     final height = json['height'];
@@ -332,7 +364,10 @@ class PokemonDetailDto {
       }
     }
 
+    final sprites = (json['pokemonsprites'] as List?)?.firstOrNull as Map?;
     return PokemonDetailDto(
+      shinyUrl: (sprites?['shiny'] ?? sprites?['shinyFallback']) as String?,
+      catalog: catalog,
       id: id,
       name: name,
       height: height,

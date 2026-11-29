@@ -16,13 +16,7 @@ class GraphQLPokemonRemoteDataSource implements PokemonRemoteDataSource {
 
   GraphQLPokemonRemoteDataSource(this.client);
 
-  static const _catalogQuery = r'''
-    query GetPokemonCatalog($limit: Int!, $offset: Int!) {
-      pokemon(
-        limit: $limit
-        offset: $offset
-        order_by: { id: asc }
-      ) {
+  static const _catalogFields = r'''
         id
         pokemon_species_id
         name
@@ -42,16 +36,32 @@ class GraphQLPokemonRemoteDataSource implements PokemonRemoteDataSource {
 
         pokemonsprites {
           sprites(path: "other.official-artwork.front_default")
+          fallback: sprites(path: "front_default")
         }
+  ''';
+
+  static const _catalogQuery =
+      r'''
+    query GetPokemonCatalog($limit: Int!, $offset: Int!) {
+      pokemon(
+        limit: $limit
+        offset: $offset
+        order_by: { id: asc }
+      ) {
+        ''' +
+      _catalogFields +
+      r'''
       }
     }
   ''';
 
-  static const _detailQuery = r'''
+  static const _detailQuery =
+      r'''
   query GetPokemonDetail($id: Int!) {
     pokemon(where: { id: { _eq: $id } }) {
-      id
-      name
+      ''' +
+      _catalogFields +
+      r'''
       height
       weight
       pokemonforms {
@@ -64,6 +74,15 @@ class GraphQLPokemonRemoteDataSource implements PokemonRemoteDataSource {
         is_battle_only
         form_order
         version_group_id
+        pokemonformsprites {
+          normal: sprites(path: "front_default")
+          shiny: sprites(path: "front_shiny")
+        }
+        pokemonformtypes(order_by: {slot: asc}) { type { name } }
+      }
+      pokemonsprites {
+        shiny: sprites(path: "other.official-artwork.front_shiny")
+        shinyFallback: sprites(path: "front_shiny")
       }
 
       pokemonstats {
@@ -79,6 +98,17 @@ class GraphQLPokemonRemoteDataSource implements PokemonRemoteDataSource {
         ability {
           id
           name
+          abilityeffecttexts(where: {language_id: {_in: [7, 9]}}) {
+            language_id
+            short_effect
+          }
+          abilityflavortexts(
+            where: {language_id: {_in: [7, 9]}}
+            order_by: {version_group_id: desc}
+          ) {
+            language_id
+            flavor_text
+          }
         }
       }
       pokemonmoves {
@@ -167,14 +197,16 @@ class GraphQLPokemonRemoteDataSource implements PokemonRemoteDataSource {
       throw ArgumentError.value(id, 'id');
     }
 
-    final result = await client.query(
-      QueryOptions(
-        document: gql(_detailQuery),
-        variables: {'id': id},
-        fetchPolicy: FetchPolicy.noCache,
-        errorPolicy: ErrorPolicy.none,
-      ),
-    );
+    final result = await client
+        .query(
+          QueryOptions(
+            document: gql(_detailQuery),
+            variables: {'id': id},
+            fetchPolicy: FetchPolicy.noCache,
+            errorPolicy: ErrorPolicy.none,
+          ),
+        )
+        .timeout(const Duration(seconds: 15));
 
     if (result.hasException) {
       throw StateError('GraphQL detail request failed: ${result.exception}');
@@ -196,8 +228,10 @@ class GraphQLPokemonRemoteDataSource implements PokemonRemoteDataSource {
       throw const FormatException('Unexpected Pokemon detail response.');
     }
 
+    final record = Map<String, dynamic>.from(records.first as Map);
     final detail = PokemonDetailDto.fromJson(
-      Map<String, dynamic>.from(records.first as Map),
+      record,
+      catalog: PokemonDto.fromJson(record),
     );
 
     if (detail.id != id) {
@@ -218,14 +252,16 @@ class GraphQLPokemonRemoteDataSource implements PokemonRemoteDataSource {
       throw ArgumentError('Parametros inválidos: limit=$limit, offset=$offset');
     }
 
-    final result = await client.query(
-      QueryOptions(
-        document: gql(_catalogQuery),
-        variables: {'limit': limit, 'offset': offset},
-        fetchPolicy: FetchPolicy.noCache,
-        errorPolicy: ErrorPolicy.none,
-      ),
-    );
+    final result = await client
+        .query(
+          QueryOptions(
+            document: gql(_catalogQuery),
+            variables: {'limit': limit, 'offset': offset},
+            fetchPolicy: FetchPolicy.noCache,
+            errorPolicy: ErrorPolicy.none,
+          ),
+        )
+        .timeout(const Duration(seconds: 15));
 
     if (result.hasException) {
       throw StateError('GraphQL request failed: ${result.exception}');

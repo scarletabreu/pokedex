@@ -11,6 +11,8 @@ class Pokemon {
   final String name;
   final String? speciesName;
   final String? imageUrl;
+  final String? shinyUrl;
+  final bool isDefault;
 
   final int? height;
   final int? weight;
@@ -28,6 +30,8 @@ class Pokemon {
     this.speciesId,
     this.speciesName,
     this.imageUrl,
+    this.shinyUrl,
+    this.isDefault = true,
     this.height,
     this.weight,
     this.types = const [],

@@ -5,6 +5,7 @@ import '../../../../core/widgets/pokeball_mark.dart';
 import '../../../../core/widgets/pokemon_image.dart';
 import '../../../../core/widgets/pokemon_type_style.dart';
 import '../../domain/entities/pokemon.dart';
+import '../../../favorites/presentation/widgets/favorite_button.dart';
 
 class PokemonCard extends StatelessWidget {
   final Pokemon pokemon;
@@ -41,7 +42,11 @@ class PokemonCard extends StatelessWidget {
             stops: const [0, 0.65],
           ),
           boxShadow: const [
-            BoxShadow(color: Colors.black26, blurRadius: 6, offset: Offset(0, 3)),
+            BoxShadow(
+              color: Colors.black26,
+              blurRadius: 6,
+              offset: Offset(0, 3),
+            ),
           ],
         ),
         child: ClipRRect(
@@ -113,6 +118,11 @@ class PokemonCard extends StatelessWidget {
                     ),
                   ],
                 ),
+              ),
+              Positioned(
+                top: 3,
+                right: 3,
+                child: FavoriteButton(pokemonId: pokemon.id),
               ),
             ],
           ),

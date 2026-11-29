@@ -7,6 +7,8 @@ import '../../features/pokemon/presentation/pages/pokemon_catalog_page.dart';
 import '../../features/pokemon/presentation/pages/pokemon_detail_page.dart';
 import '../../features/settings/presentation/pages/settings_page.dart';
 import '../../features/trivia/presentation/pages/trivia_page.dart';
+import '../../features/trivia/presentation/pages/trivia_ranking_page.dart';
+import '../../features/trivia/presentation/pages/achievements_page.dart';
 
 CustomTransitionPage<void> _axisPage(GoRouterState state, Widget child) {
   return CustomTransitionPage<void>(
@@ -64,6 +66,28 @@ final appRouter = GoRouter(
       path: '/trivia',
       name: 'trivia',
       pageBuilder: (context, state) => _axisPage(state, const TriviaPage()),
+      routes: [
+        GoRoute(
+          path: 'ranking',
+          name: 'trivia-ranking',
+          pageBuilder: (context, state) => _axisPage(
+            state,
+            TriviaRankingPage(
+              english: state.uri.queryParameters['lang'] == 'en',
+            ),
+          ),
+        ),
+        GoRoute(
+          path: 'achievements',
+          name: 'trivia-achievements',
+          pageBuilder: (context, state) => _axisPage(
+            state,
+            AchievementsPage(
+              english: state.uri.queryParameters['lang'] == 'en',
+            ),
+          ),
+        ),
+      ],
     ),
     GoRoute(
       path: '/settings',

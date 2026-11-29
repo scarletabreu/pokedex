@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:drift/drift.dart' as drift;
 
 import '../datasources/pokemon_local_datasource.dart';
@@ -10,13 +12,42 @@ class CatalogSyncRepository {
   final PokemonLocalDataSource local;
   final SyncMetadataDao syncMetadataDao;
 
-  const CatalogSyncRepository({
+  Future<void>? _catalogSync;
+  final _pages = <(int, int), Future<int>>{};
+  final _details = <int, Future<void>>{};
+  final _activity = StreamController<bool>.broadcast();
+  int? _verificationOffset;
+  int? _verificationPageSize;
+
+  CatalogSyncRepository({
     required this.remote,
     required this.local,
     required this.syncMetadataDao,
   });
 
-  Future<int> syncPage({required int limit, required int offset}) async {
+  bool get _isSyncing => _catalogSync != null || _details.isNotEmpty;
+
+  Stream<bool> watchSyncActivity() {
+    return Stream<bool>.multi((listener) {
+      listener.add(_isSyncing);
+      final subscription = _activity.stream.listen(listener.add);
+      listener.onCancel = subscription.cancel;
+    }).distinct();
+  }
+
+  void _notifyActivity() => _activity.add(_isSyncing);
+
+  Future<int> syncPage({required int limit, required int offset}) {
+    final key = (limit, offset);
+    return _pages.putIfAbsent(
+      key,
+      () => _syncPage(limit: limit, offset: offset).whenComplete(() {
+        _pages.remove(key);
+      }),
+    );
+  }
+
+  Future<int> _syncPage({required int limit, required int offset}) async {
     final pokemons = await remote.fetchCatalog(limit: limit, offset: offset);
 
     await local.saveCatalogPage(
@@ -28,7 +59,20 @@ class CatalogSyncRepository {
     return pokemons.length;
   }
 
-  Future<void> syncPokemonDetail({required int id}) async {
+  Future<void> syncPokemonDetail({required int id}) {
+    final pending = _details[id];
+    if (pending != null) return pending;
+
+    final sync = _syncDetail(id).whenComplete(() {
+      _details.remove(id);
+      _notifyActivity();
+    });
+    _details[id] = sync;
+    _notifyActivity();
+    return sync;
+  }
+
+  Future<void> _syncDetail(int id) async {
     final detail = await remote.fetchDetail(id: id);
 
     if (detail == null) {
@@ -38,17 +82,43 @@ class CatalogSyncRepository {
     await local.savePokemonDetail(detail);
   }
 
-  Future<void> syncAll({int pageSize = 50, bool restart = false}) async {
-    int currentOffset = restart
-        ? 0
-        : await local.getNextCatalogOffset(pageSize: pageSize);
+  Future<void> syncAll({int pageSize = 50, bool restart = false}) {
+    final pending = _catalogSync;
+    if (pending != null) return pending;
 
+    final sync = _syncAll(pageSize, restart).whenComplete(() {
+      _catalogSync = null;
+      _notifyActivity();
+    });
+    _catalogSync = sync;
+    _notifyActivity();
+    return sync;
+  }
+
+  Future<void> _syncAll(int pageSize, bool restart) async {
     try {
+      var currentOffset = restart
+          ? (_verificationPageSize == pageSize ? _verificationOffset ?? 0 : 0)
+          : await local.getNextCatalogOffset(pageSize: pageSize);
+      if (restart) {
+        _verificationPageSize = pageSize;
+        _verificationOffset = currentOffset;
+      }
+
       // Ya existe una última página incompleta.
       if (currentOffset == -1) {
         await _markCompleted();
         return;
       }
+
+      await syncMetadataDao.save(
+        SyncMetadataCompanion.insert(
+          resourceKey: 'catalog_sync',
+          status: 'syncing',
+          lastAttemptAt: drift.Value(DateTime.now()),
+          lastError: const drift.Value(null),
+        ),
+      );
 
       while (true) {
         final fetchedCount = await syncPage(
@@ -59,18 +129,12 @@ class CatalogSyncRepository {
         // Una página incompleta significa que llegamos al final.
         if (fetchedCount < pageSize) {
           await _markCompleted();
+          if (restart) _verificationOffset = null;
           break;
         }
 
         currentOffset += pageSize;
-
-        await syncMetadataDao.save(
-          SyncMetadataCompanion.insert(
-            resourceKey: 'catalog_sync',
-            status: 'syncing',
-            lastAttemptAt: drift.Value(DateTime.now()),
-          ),
-        );
+        if (restart) _verificationOffset = currentOffset;
       }
     } catch (e) {
       await syncMetadataDao.save(

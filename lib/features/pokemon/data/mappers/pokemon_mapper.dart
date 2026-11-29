@@ -19,6 +19,7 @@ class PokemonMapper {
       speciesId: dto.speciesId,
       name: dto.name,
       imageUrl: dto.imageUrl,
+      isDefault: dto.isDefault,
       types: dto.types
           .map((type) => PokemonType(name: type.name))
           .toList(growable: false),
@@ -30,6 +31,8 @@ class PokemonMapper {
       id: record.pokemon.id,
       name: record.pokemon.name,
       imageUrl: record.imageUrl,
+      isDefault: record.pokemon.isDefault,
+      shinyUrl: record.shinyUrl,
       height: record.pokemon.height,
       weight: record.pokemon.weight,
       speciesId: record.pokemon.speciesId,
@@ -96,6 +99,8 @@ class PokemonMapper {
               name: form.name,
               formName: form.formName,
               imageUrl: form.imageUrl,
+              shinyUrl: form.shinyUrl,
+              types: [for (final name in form.types) PokemonType(name: name)],
               isDefault: form.isDefault,
               isMega: form.isMega,
               isBattleOnly: form.isBattleOnly,
@@ -114,6 +119,7 @@ class PokemonMapper {
       id: record.pokemon.id,
       name: record.pokemon.name,
       imageUrl: record.imageUrl,
+      isDefault: record.pokemon.isDefault,
       speciesId: record.pokemon.speciesId,
       types: record.types
           .map((type) => PokemonType(name: type))

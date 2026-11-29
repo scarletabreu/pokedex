@@ -1,4 +1,7 @@
 class PokemonFormDto {
+  final String? imageUrl;
+  final String? shinyUrl;
+  final List<String> types;
   final int id;
   final int pokemonId;
   final String name;
@@ -10,6 +13,9 @@ class PokemonFormDto {
   final int? versionGroupId;
 
   const PokemonFormDto({
+    this.imageUrl,
+    this.shinyUrl,
+    this.types = const [],
     required this.id,
     required this.pokemonId,
     required this.name,
@@ -47,7 +53,14 @@ class PokemonFormDto {
       throw const FormatException('Datos de forma Pokémon inválidos.');
     }
 
+    final sprites = (json['pokemonformsprites'] as List?) ?? [];
+    final sprite = sprites.firstOrNull as Map?;
+    final types = (json['pokemonformtypes'] as List?) ?? [];
+
     return PokemonFormDto(
+      imageUrl: sprite?['normal'] as String?,
+      shinyUrl: sprite?['shiny'] as String?,
+      types: [for (final row in types) row['type']['name'] as String],
       id: id,
       pokemonId: pokemonId,
       name: name,
