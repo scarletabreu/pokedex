@@ -2,6 +2,7 @@ import 'package:drift/drift.dart';
 import 'package:drift_flutter/drift_flutter.dart';
 
 // Catalogo
+import 'tables/pokemon_forms.dart';
 import 'tables/pokemon_species.dart';
 import 'tables/pokemons.dart';
 import 'tables/types.dart';
@@ -46,6 +47,7 @@ part 'app_database.g.dart';
     Pokemons,
     Types,
     PokemonTypes,
+    PokemonForms,
     PokemonStats,
     Abilities,
     PokemonAbilities,
@@ -75,7 +77,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.defaults() : super(driftDatabase(name: 'pokedex_db'));
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -84,6 +86,14 @@ class AppDatabase extends _$AppDatabase {
     },
     beforeOpen: (details) async {
       await customStatement('PRAGMA foreign_keys = ON');
+    },
+    onUpgrade: (m, from, to) async {
+      if (from < 2) {
+        await m.createTable(pokemonForms);
+      } else if (from < 3) {
+        await m.addColumn(pokemonForms, pokemonForms.shinyUrl);
+        await m.addColumn(pokemonForms, pokemonForms.typesJson);
+      }
     },
   );
 }

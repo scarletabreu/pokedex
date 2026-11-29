@@ -40,6 +40,7 @@ class PokemonDto {
   final int speciesId;
   final String speciesName;
   final String name;
+  final bool isDefault;
   final String? imageUrl;
   final List<PokemonTypeDto> types;
 
@@ -48,6 +49,7 @@ class PokemonDto {
     required this.speciesId,
     required this.speciesName,
     required this.name,
+    required this.isDefault,
     required this.imageUrl,
     required this.types,
   });
@@ -56,6 +58,7 @@ class PokemonDto {
     final id = json['id'];
     final speciesId = json['pokemon_species_id'];
     final name = json['name'];
+    final isDefault = json['is_default'];
 
     if (id is! int || id <= 0) {
       throw const FormatException('El ID del Pokémon es inválido.');
@@ -69,13 +72,18 @@ class PokemonDto {
       throw const FormatException('El nombre del Pokémon es inválido.');
     }
 
+    if (isDefault is! bool) {
+      throw const FormatException(
+        'El indicador de forma predeterminada es inválido.',
+      );
+    }
+
     final rawSpecies = json['pokemonspecy'];
 
     String? speciesName;
 
     if (rawSpecies is Map) {
       final species = Map<String, dynamic>.from(rawSpecies);
-
       final value = species['name'];
 
       if (value is String && value.trim().isNotEmpty) {
@@ -85,7 +93,6 @@ class PokemonDto {
 
     speciesName ??= name;
 
-    // 3. Tipos del Pokémon.
     final rawTypes = json['pokemontypes'];
 
     if (rawTypes is! List) {
@@ -113,15 +120,13 @@ class PokemonDto {
     }
 
     final rawSprites = json['pokemonsprites'];
-
     final sprites = rawSprites is List ? rawSprites : const [];
 
     String? imageUrl;
 
     if (sprites.isNotEmpty && sprites.first is Map) {
       final sprite = Map<String, dynamic>.from(sprites.first as Map);
-
-      final value = sprite['sprites'];
+      final value = sprite['sprites'] ?? sprite['fallback'];
 
       if (value is String &&
           value.trim().isNotEmpty &&
@@ -135,6 +140,7 @@ class PokemonDto {
       speciesId: speciesId,
       speciesName: speciesName,
       name: name,
+      isDefault: isDefault,
       imageUrl: imageUrl,
       types: types,
     );

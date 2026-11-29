@@ -21,6 +21,15 @@ class FavoriteDao extends DatabaseAccessor<AppDatabase>
         .distinct();
   }
 
+  Future<void> toggle(int pokemonId) {
+    return transaction(() async {
+      final removed = await (delete(
+        favorites,
+      )..where((row) => row.pokemonId.equals(pokemonId))).go();
+      if (removed == 0) await add(pokemonId);
+    });
+  }
+
   Future<void> add(int pokemonId) async {
     await into(favorites).insert(
       FavoritesCompanion.insert(

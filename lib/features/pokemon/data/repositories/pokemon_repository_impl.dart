@@ -19,28 +19,27 @@ class PokemonRepositoryImpl implements PokemonRepository {
     );
   }
 
-  /// Observa un Pokémon por su identificador.
+  @override
+  Future<void> resyncCatalog() {
+    return catalogSync.syncAll(pageSize: 50, restart: true);
+  }
+
   @override
   Stream<Pokemon?> watchById(int id) {
-    return watchLocalCatalog().map((pokemons) {
-      for (final pokemon in pokemons) {
-        if (pokemon.id == id) {
-          return pokemon;
-        }
-      }
+    return local.watchDetailById(id).map((record) {
+      if (record == null) return null;
 
-      return null;
+      return PokemonMapper.fromDetail(record);
     });
   }
 
-  /// Actualiza una página del catálogo desde PokeAPI.
-  Future<int> refreshCatalogPage({required int limit, required int offset}) {
-    return catalogSync.syncPage(limit: limit, offset: offset);
+  @override
+  Future<void> refreshPokemonDetail(int id) {
+    return catalogSync.syncPokemonDetail(id: id);
   }
 
-  /// Actualiza la primera página del catálogo.
   @override
-  Future<void> refreshCatalog() async {
-    await refreshCatalogPage(limit: 20, offset: 0);
+  Future<void> refreshCatalog() {
+    return catalogSync.syncAll(pageSize: 50);
   }
 }
