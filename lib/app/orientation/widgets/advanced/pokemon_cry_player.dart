@@ -1,6 +1,10 @@
+import 'dart:async';
+
 import 'package:audioplayers/audioplayers.dart';
+import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../features/pokemon/data/audio/cry_mp3_converter.dart';
 import '../../../../features/pokemon/domain/entities/pokemon_cry.dart';
 import 'empty_advanced_info.dart';
 
@@ -21,6 +25,7 @@ class PokemonCryPlayer extends StatefulWidget {
 class _PokemonCryPlayerState extends State<PokemonCryPlayer> {
   late final AudioPlayer _player;
   String? _activeUrl;
+  ConvertedCry? _convertedCry;
   bool _loading = false;
 
   @override
@@ -39,7 +44,22 @@ class _PokemonCryPlayerState extends State<PokemonCryPlayer> {
 
     try {
       await _player.stop();
-      await _player.play(UrlSource(url));
+      await _releaseConvertedCry();
+      if (!mounted) return;
+      final uri = Uri.parse(url);
+      Source source = UrlSource(url);
+      if (!kIsWeb &&
+          defaultTargetPlatform == TargetPlatform.iOS &&
+          uri.path.toLowerCase().endsWith('.ogg')) {
+        final converted = await convertCryToMp3(uri);
+        if (!mounted) {
+          await converted.dispose();
+          return;
+        }
+        _convertedCry = converted;
+        source = DeviceFileSource(converted.path, mimeType: 'audio/mpeg');
+      }
+      await _player.play(source);
     } catch (_) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -54,15 +74,34 @@ class _PokemonCryPlayerState extends State<PokemonCryPlayer> {
   }
 
   Future<void> _stop() async {
-    await _player.stop();
-    if (mounted) {
-      setState(() => _activeUrl = null);
+    if (_loading) return;
+    setState(() => _loading = true);
+    try {
+      await _player.stop();
+      await _releaseConvertedCry();
+      if (mounted) setState(() => _activeUrl = null);
+    } finally {
+      if (mounted) setState(() => _loading = false);
+    }
+  }
+
+  Future<void> _releaseConvertedCry() async {
+    final converted = _convertedCry;
+    _convertedCry = null;
+    await converted?.dispose();
+  }
+
+  Future<void> _disposePlayer() async {
+    try {
+      await _player.dispose();
+    } finally {
+      await _releaseConvertedCry();
     }
   }
 
   @override
   void dispose() {
-    _player.dispose();
+    unawaited(_disposePlayer());
     super.dispose();
   }
 
