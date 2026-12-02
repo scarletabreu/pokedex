@@ -1,14 +1,14 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../core/widgets/connectivity_banner.dart';
+import '../features/settings/di/settings_dependencies.dart';
 import '../features/settings/domain/entities/app_settings.dart';
-import '../features/settings/presentation/widgets/settings_notifier.dart';
 import 'orientation/landscape_pokedex_screen.dart';
 import 'orientation/orientation_pokeball_shell.dart';
 import 'router/app_router.dart';
 import 'startup/startup_sync_gate.dart';
 import 'theme/app_theme.dart';
+import 'widgets/connectivity_banner.dart';
 
 class MainApp extends ConsumerWidget {
   const MainApp({super.key});

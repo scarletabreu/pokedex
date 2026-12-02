@@ -58,6 +58,9 @@ class _TriviaPageState extends ConsumerState<TriviaPage> {
                   Center(child: PokeballMark(size: result == null ? 76 : 56)),
                   const SizedBox(height: 16),
                   SegmentedButton<bool>(
+                    direction: MediaQuery.textScalerOf(context).scale(14) > 21
+                        ? Axis.vertical
+                        : Axis.horizontal,
                     segments: const [
                       ButtonSegment(value: false, label: Text('Español')),
                       ButtonSegment(value: true, label: Text('English')),
@@ -150,8 +153,10 @@ class _TriviaPageState extends ConsumerState<TriviaPage> {
                     ),
                   ),
                 ] else ...[
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  Wrap(
+                    alignment: WrapAlignment.spaceBetween,
+                    spacing: 8,
+                    runSpacing: 4,
                     children: [
                       Text(
                         _t(
@@ -165,6 +170,11 @@ class _TriviaPageState extends ConsumerState<TriviaPage> {
                   const SizedBox(height: 10),
                   LinearProgressIndicator(
                     value: state.secondsLeft / TriviaGameNotifier.timeLimit,
+                    semanticsLabel: _t('Tiempo restante', 'Time remaining'),
+                    semanticsValue: _t(
+                      '${state.secondsLeft} segundos',
+                      '${state.secondsLeft} seconds',
+                    ),
                   ),
                   const SizedBox(height: 18),
                   _QuestionClue(
@@ -204,14 +214,10 @@ class _QuestionClue extends StatelessWidget {
   Widget build(BuildContext context) {
     final pokemon = question.pokemon;
     final types = pokemon.types.map((type) => type.name).join(' / ');
-    final fallback = Center(
-      child: Text(
-        english
-            ? 'Pokédex #${pokemon.id} · Type: $types'
-            : 'Pokédex #${pokemon.id} · Tipo: $types',
-        textAlign: TextAlign.center,
-      ),
-    );
+    final clue = english
+        ? 'Pokédex #${pokemon.id} · Type: $types'
+        : 'Pokédex #${pokemon.id} · Tipo: $types';
+    final fallback = Center(child: Text(clue, textAlign: TextAlign.center));
     final url = pokemon.imageUrl;
     return SizedBox(
       height: 200,
@@ -226,8 +232,8 @@ class _QuestionClue extends StatelessWidget {
                 colorBlendMode: BlendMode.srcIn,
                 fit: BoxFit.contain,
                 semanticLabel: english
-                    ? 'Pokémon silhouette'
-                    : 'Silueta de Pokémon',
+                    ? 'Pokémon silhouette. $clue'
+                    : 'Silueta de Pokémon. $clue',
               ),
               placeholder: (_, _) => fallback,
               errorWidget: (_, _, _) => fallback,

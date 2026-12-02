@@ -1,10 +1,11 @@
 import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:http/src/client.dart';
+import 'package:http/http.dart' as http;
 
 import 'package:pokedex/core/database/app_database.dart';
 import 'package:pokedex/core/network/graphql_client_factory.dart';
+import 'package:pokedex/core/sync/sync_coordinator.dart';
 import 'package:pokedex/features/pokemon/data/datasources/pokemon_local_datasource.dart';
 import 'package:pokedex/features/pokemon/data/datasources/pokemon_remote_datasource.dart';
 import 'package:pokedex/features/pokemon/data/datasources/pokemon_supplement_remote_datasource.dart';
@@ -17,14 +18,18 @@ void main() {
     () async {
       final database = AppDatabase(NativeDatabase.memory());
 
+      final supplementClient = http.Client();
+      final coordinator = SyncCoordinator();
       try {
         final client = GraphQLClientFactory.create();
+        addTearDown(client.link.dispose);
 
         final repository = CatalogSyncRepository(
           remote: GraphQLPokemonRemoteDataSource(client),
           local: DriftPokemonLocalDataSource(database),
           syncMetadataDao: SyncMetadataDao(database),
-          supplementRemote: PokeApiSupplementRemoteDataSource(client as Client),
+          supplementRemote: PokeApiSupplementRemoteDataSource(supplementClient),
+          coordinator: coordinator,
         );
 
         final firstCount = await repository.syncPage(limit: 10, offset: 0);
@@ -91,6 +96,8 @@ void main() {
         expect(bug.types, contains('bug'));
         expect(bug.imageUrl, startsWith('https://'));
       } finally {
+        coordinator.dispose();
+        supplementClient.close();
         await database.close();
       }
     },

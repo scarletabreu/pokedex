@@ -22,7 +22,7 @@ class PokedexScaffold extends StatelessWidget {
 
     return Scaffold(
       backgroundColor: dark ? const Color(0xFF3B0D0D) : PokedexColors.redDark,
-      appBar: PokedexAppBar(title: title, actions: actions),
+      appBar: PokedexAppBar(context, title: title, actions: actions),
       body: SafeArea(
         top: false,
         child: Padding(

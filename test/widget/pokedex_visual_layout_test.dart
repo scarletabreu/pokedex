@@ -5,7 +5,7 @@ import 'package:pokedex/app/theme/app_theme.dart';
 import 'package:pokedex/core/connectivity/connection_status.dart';
 import 'package:pokedex/core/di/core_providers.dart';
 import 'package:pokedex/core/widgets/pokedex_panel.dart';
-import 'package:pokedex/features/favorites/presentation/providers/favorites_providers.dart';
+import 'package:pokedex/features/favorites/di/favorites_dependencies.dart';
 import 'package:pokedex/features/pokemon/domain/entities/pokemon.dart';
 import 'package:pokedex/features/pokemon/domain/entities/pokemon_type.dart';
 import 'package:pokedex/features/pokemon/presentation/pages/pokemon_detail_page.dart';

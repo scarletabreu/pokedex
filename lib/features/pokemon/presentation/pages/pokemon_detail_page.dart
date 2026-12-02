@@ -124,6 +124,7 @@ class _PokemonDetailPageState extends ConsumerState<PokemonDetailPage> {
 
     return Scaffold(
       appBar: PokedexAppBar(
+        context,
         title: 'Detalle',
         actions: [
           if (pokemonAsync.asData?.value != null)

@@ -1,6 +1,9 @@
+import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:pokedex/features/favorites/presentation/providers/favorites_providers.dart';
+import 'package:pokedex/core/database/app_database.dart' show AppDatabase;
+import 'package:pokedex/core/di/database_providers.dart';
+import 'package:pokedex/features/favorites/di/favorites_dependencies.dart';
 import 'package:pokedex/features/pokemon/domain/entities/pokemon.dart';
 import 'package:pokedex/features/pokemon/domain/entities/pokemon_matchup.dart';
 import 'package:pokedex/features/pokemon/domain/entities/pokemon_type.dart';
@@ -20,8 +23,11 @@ void main() {
   test(
     'combina búsqueda, variantes, varios tipos y favoritos locales',
     () async {
+      final database = AppDatabase(NativeDatabase.memory());
+      addTearDown(database.close);
       final container = ProviderContainer(
         overrides: [
+          appDatabaseProvider.overrideWithValue(database),
           pokemonCatalogProvider.overrideWith(
             (ref) => Stream.value(const [
               Pokemon(

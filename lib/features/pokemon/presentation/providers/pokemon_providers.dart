@@ -2,7 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../domain/entities/pokemon.dart';
 import '../../domain/entities/pokemon_type.dart';
-import '../../../favorites/presentation/providers/favorites_providers.dart';
+import '../../../favorites/di/favorites_dependencies.dart';
 import 'pokemon_filters_notifier.dart';
 import '../../di/pokemon_dependencies.dart';
 
@@ -103,10 +103,7 @@ String normalizePokemonSearch(String query) {
 /// Catálogo local ordenado según los filtros activos.
 
 int? _statValue(Pokemon pokemon, PokemonStatSort sort) {
-  final stats = {
-    for (final stat in pokemon.stats)
-      stat.name: stat.baseValue,
-  };
+  final stats = {for (final stat in pokemon.stats) stat.name: stat.baseValue};
 
   if (sort == PokemonStatSort.total) {
     const requiredStats = [
@@ -120,10 +117,7 @@ int? _statValue(Pokemon pokemon, PokemonStatSort sort) {
 
     if (!requiredStats.every(stats.containsKey)) return null;
 
-    return requiredStats.fold<int>(
-      0,
-          (total, name) => total + stats[name]!,
-    );
+    return requiredStats.fold<int>(0, (total, name) => total + stats[name]!);
   }
 
   const statNames = {
@@ -140,8 +134,7 @@ int? _statValue(Pokemon pokemon, PokemonStatSort sort) {
   return name == null ? null : stats[name];
 }
 
-final sortedPokemonCatalogProvider =
-Provider<AsyncValue<List<Pokemon>>>((ref) {
+final sortedPokemonCatalogProvider = Provider<AsyncValue<List<Pokemon>>>((ref) {
   final filtered = ref.watch(filteredPokemonCatalogProvider);
   final filters = ref.watch(pokemonFiltersProvider);
 
@@ -179,16 +172,13 @@ Provider<AsyncValue<List<Pokemon>>>((ref) {
             return a.id.compareTo(b.id);
           }
 
-          return filters.statDescending
-              ? -comparison
-              : comparison;
+          return filters.statDescending ? -comparison : comparison;
         });
     }
 
     return List.unmodifiable(sorted);
   });
 });
-
 
 /// Detalle de un Pokémon observado desde la base de datos local.
 final pokemonDetailProvider = StreamProvider.autoDispose.family<Pokemon?, int>((

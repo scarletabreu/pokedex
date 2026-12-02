@@ -8,7 +8,6 @@ import '../../../../core/sync/sync_policy.dart';
 
 import '../models/pokemon_dto.dart';
 import '../models/pokemon_detail_dto.dart';
-import '../models/pokemon_game_appearance_dto.dart';
 
 abstract interface class PokemonRemoteDataSource {
   Future<List<PokemonDto>> fetchCatalog({

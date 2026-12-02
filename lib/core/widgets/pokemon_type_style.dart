@@ -26,10 +26,12 @@ class PokemonTypeStyle {
       _colors[type.toLowerCase()] ?? Colors.blueGrey;
 
   /// Texto legible (blanco o negro) sobre el color del tipo.
-  static Color onColor(Color color) =>
-      ThemeData.estimateBrightnessForColor(color) == Brightness.dark
-      ? Colors.white
-      : const Color(0xFF1B1B1B);
+  static Color onColor(Color color) {
+    final luminance = color.computeLuminance() + 0.05;
+    final whiteContrast = 1.05 / luminance;
+    final blackContrast = luminance / 0.05;
+    return whiteContrast > blackContrast ? Colors.white : Colors.black;
+  }
 
   static String capitalize(String value) =>
       value.isEmpty ? value : value[0].toUpperCase() + value.substring(1);

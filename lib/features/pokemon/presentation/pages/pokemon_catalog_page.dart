@@ -11,6 +11,7 @@ import '../../../../app/theme/app_theme.dart';
 import '../../../../core/widgets/pokeball_mark.dart';
 import '../../../../core/widgets/pokedex_app_bar.dart';
 import '../../../../core/widgets/pokedex_scaffold.dart';
+import '../../di/pokemon_dependencies.dart';
 import '../providers/pokemon_providers.dart';
 
 import '../widgets/pokemon_card.dart';
@@ -156,10 +157,11 @@ class PokemonCatalogGrid extends ConsumerWidget {
 
         return LayoutBuilder(
           builder: (context, constraints) {
-            final columns = (constraints.maxWidth / 180)
-                .floor()
-                .clamp(2, 6)
-                .toInt();
+            final columns =
+                (constraints.maxWidth /
+                        MediaQuery.textScalerOf(context).scale(160))
+                    .floor()
+                    .clamp(1, 6);
 
             return GridView.builder(
               padding: const EdgeInsets.all(14),

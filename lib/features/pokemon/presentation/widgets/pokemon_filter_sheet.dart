@@ -121,7 +121,7 @@ class PokemonFilterSheet extends ConsumerWidget {
                         value: order,
                         title: Text(_sortLabels[order]!),
                         contentPadding: EdgeInsets.zero,
-                        dense: true,
+                        minTileHeight: 48,
                       ),
                   ],
                 ),
@@ -130,11 +130,12 @@ class PokemonFilterSheet extends ConsumerWidget {
               const SizedBox(height: 12),
 
               DropdownButtonFormField<int>(
+                isExpanded: true,
+                isDense: false,
+                itemHeight: null,
                 initialValue: filters.generationId ?? 0,
                 key: ValueKey(filters.generationId),
-                decoration: const InputDecoration(
-                  labelText: 'Generación',
-                ),
+                decoration: const InputDecoration(labelText: 'Generación'),
                 items: [
                   const DropdownMenuItem(
                     value: 0,
@@ -157,11 +158,12 @@ class PokemonFilterSheet extends ConsumerWidget {
                 const SizedBox(height: 18),
 
                 DropdownButtonFormField<PokemonStatSort>(
+                  isExpanded: true,
+                  isDense: false,
+                  itemHeight: null,
                   initialValue: filters.statSort,
                   key: ValueKey(filters.statSort),
-                  decoration: const InputDecoration(
-                    labelText: 'Estadística',
-                  ),
+                  decoration: const InputDecoration(labelText: 'Estadística'),
                   items: [
                     for (final entry in _statLabels.entries)
                       DropdownMenuItem(
@@ -184,6 +186,9 @@ class PokemonFilterSheet extends ConsumerWidget {
 
               const SizedBox(height: 12),
               DropdownButtonFormField<PokemonFormFilter>(
+                isExpanded: true,
+                isDense: false,
+                itemHeight: null,
                 initialValue: filters.formFilter,
                 key: ValueKey(filters.formFilter),
                 decoration: const InputDecoration(labelText: 'Formas'),
@@ -233,13 +238,10 @@ class PokemonFilterSheet extends ConsumerWidget {
 
     return '${value[0].toUpperCase()}${value.substring(1)}';
   }
+
   static String _roman(int number) {
-    const numerals = [
-      'I', 'II', 'III', 'IV', 'V',
-      'VI', 'VII', 'VIII', 'IX',
-    ];
+    const numerals = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX'];
 
     return numerals[number - 1];
   }
 }
-

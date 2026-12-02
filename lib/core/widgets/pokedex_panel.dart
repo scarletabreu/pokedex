@@ -41,7 +41,7 @@ class PokedexPanel extends StatelessWidget {
                   vertical: 10,
                 ),
                 decoration: const BoxDecoration(
-                  color: PokedexColors.red,
+                  color: PokedexColors.redHeader,
                   borderRadius: BorderRadius.vertical(top: Radius.circular(15)),
                   border: Border(
                     bottom: BorderSide(color: PokedexColors.ink, width: 2.5),
@@ -54,6 +54,7 @@ class PokedexPanel extends StatelessWidget {
                     Expanded(
                       child: Text(
                         title.toUpperCase(),
+                        semanticsLabel: title,
                         style: const TextStyle(
                           fontFamily: AppFonts.display,
                           fontSize: 10,
