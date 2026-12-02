@@ -6,11 +6,13 @@ import '../datasources/pokemon_local_datasource.dart';
 import '../datasources/pokemon_remote_datasource.dart';
 import '../../../../core/database/daos/sync_metadata_dao.dart';
 import '../../../../core/database/app_database.dart'; // Para SyncMetadataCompanion
+import '../datasources/pokemon_supplement_remote_datasource.dart';
 
 class CatalogSyncRepository {
   final PokemonRemoteDataSource remote;
   final PokemonLocalDataSource local;
   final SyncMetadataDao syncMetadataDao;
+  final PokemonSupplementRemoteDataSource supplementRemote;
 
   Future<void>? _catalogSync;
   final _pages = <(int, int), Future<int>>{};
@@ -23,6 +25,7 @@ class CatalogSyncRepository {
     required this.remote,
     required this.local,
     required this.syncMetadataDao,
+    required this.supplementRemote,
   });
 
   bool get _isSyncing => _catalogSync != null || _details.isNotEmpty;
@@ -79,7 +82,21 @@ class CatalogSyncRepository {
       throw StateError('No se encontró el Pokémon con ID $id.');
     }
 
-    await local.savePokemonDetail(detail);
+    final speciesId = detail.catalog?.speciesId;
+
+    if (speciesId == null || speciesId <= 0) {
+      throw StateError(
+        'No se pudo determinar la especie del Pokémon ${detail.name}.',
+      );
+    }
+
+
+    final supplement = await supplementRemote.fetchSupplement(
+      pokemonId: detail.id,
+      speciesId: speciesId,
+    );
+
+    await local.savePokemonDetail(detail.withSupplement(supplement));
   }
 
   Future<void> syncAll({int pageSize = 50, bool restart = false}) {

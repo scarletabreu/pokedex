@@ -32,11 +32,17 @@ class PokedexScaffold extends StatelessWidget {
               Expanded(
                 child: Container(
                   decoration: BoxDecoration(
-                    color: dark ? PokedexColors.screenDark : PokedexColors.screenLight,
+                    color: dark
+                        ? PokedexColors.screenDark
+                        : PokedexColors.screenLight,
                     borderRadius: BorderRadius.circular(18),
                     border: Border.all(color: PokedexColors.ink, width: 4),
                     boxShadow: const [
-                      BoxShadow(color: Colors.black38, blurRadius: 10, offset: Offset(0, 4)),
+                      BoxShadow(
+                        color: Colors.black38,
+                        blurRadius: 10,
+                        offset: Offset(0, 4),
+                      ),
                     ],
                   ),
                   child: ClipRRect(

@@ -42,12 +42,13 @@ class _OrientationPokeballShellState extends State<OrientationPokeballShell>
   @override
   void initState() {
     super.initState();
-    _controller = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 2600),
-    )
-      ..addListener(_onTick)
-      ..addStatusListener(_onStatus);
+    _controller =
+        AnimationController(
+            vsync: this,
+            duration: const Duration(milliseconds: 2600),
+          )
+          ..addListener(_onTick)
+          ..addStatusListener(_onStatus);
   }
 
   @override
@@ -147,10 +148,7 @@ class _PokeballCover extends StatelessWidget {
   final Animation<double> animation;
   final bool toLandscape;
 
-  const _PokeballCover({
-    required this.animation,
-    required this.toLandscape,
-  });
+  const _PokeballCover({required this.animation, required this.toLandscape});
 
   static const _close = Interval(0.0, 0.30);
   static const _rotate = Interval(0.34, 0.66);
@@ -165,7 +163,9 @@ class _PokeballCover extends StatelessWidget {
 
         // Cuadrado que circunscribe la pantalla: sigue cubriéndola al rotar.
         final s = math.sqrt(w * w + h * h);
-        final buttonSize = (math.min(w, h) * 0.22).clamp(72.0, 120.0).toDouble();
+        final buttonSize = (math.min(w, h) * 0.22)
+            .clamp(72.0, 120.0)
+            .toDouble();
 
         // Empezamos rotados ±90° para alinearnos con la orientación previa
         // y terminamos en 0° (arriba/abajo en la orientación actual).
@@ -176,12 +176,15 @@ class _PokeballCover extends StatelessWidget {
           builder: (context, _) {
             final v = animation.value;
             final close = Curves.easeOutCubic.transform(_close.transform(v));
-            final rotate = Curves.easeInOutCubic.transform(_rotate.transform(v));
+            final rotate = Curves.easeInOutCubic.transform(
+              _rotate.transform(v),
+            );
             final open = Curves.easeInCubic.transform(_open.transform(v));
 
             final shift = (s / 2) * ((1 - close) + open);
             final pulse = math.sin(rotate * math.pi);
-            final buttonScale = Curves.easeOutBack.transform(close) * (1 - open);
+            final buttonScale =
+                Curves.easeOutBack.transform(close) * (1 - open);
             final currentAngle = startAngle * (1 - rotate);
 
             return OverflowBox(

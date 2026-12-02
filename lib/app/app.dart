@@ -31,6 +31,7 @@ class MainApp extends ConsumerWidget {
           AppAppearance.dark || AppAppearance.ocean => ThemeMode.dark,
         },
         routerConfig: appRouter,
+
         builder: (context, child) {
           return OrientationPokeballShell(
             portrait: Column(
@@ -46,7 +47,13 @@ class MainApp extends ConsumerWidget {
                   ),
               ],
             ),
-            landscape: const LandscapePokedexScreen(),
+            landscape: Navigator(
+              onGenerateRoute: (settings) {
+                return MaterialPageRoute<void>(
+                  builder: (_) => const LandscapePokedexScreen(),
+                );
+              },
+            ),
           );
         },
       ),

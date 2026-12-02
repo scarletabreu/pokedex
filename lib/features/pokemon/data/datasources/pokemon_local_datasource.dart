@@ -168,8 +168,110 @@ class DriftPokemonLocalDataSource implements PokemonLocalDataSource {
               evolutionChainId: Value(species.evolutionChainId),
               isLegendary: Value(species.isLegendary),
               isMythical: Value(species.isMythical),
+              genderRate: Value(species.genderRate),
+              hasGenderDifferences: Value(species.hasGenderDifferences),
+              habitatName: Value(species.habitatName),
             ),
         ]);
+
+        // Grupos huevo de la especie actual.
+        final currentSpecies = detail.species.firstWhere(
+          (species) => species.id == pokemon.speciesId,
+        );
+
+        batch.insertAllOnConflictUpdate(db.eggGroups, [
+          for (final group in currentSpecies.eggGroups)
+            EggGroupsCompanion.insert(id: Value(group.id), name: group.name),
+        ]);
+
+        batch.deleteWhere(
+          db.speciesEggGroups,
+          (row) => row.speciesId.equals(currentSpecies.id),
+        );
+
+        batch.insertAllOnConflictUpdate(db.speciesEggGroups, [
+          for (final group in currentSpecies.eggGroups)
+            SpeciesEggGroupsCompanion.insert(
+              speciesId: currentSpecies.id,
+              eggGroupId: group.id,
+            ),
+        ]);
+
+        // Apariciones en videojuegos.
+        batch.deleteWhere(
+          db.pokemonGameAppearances,
+          (row) => row.pokemonId.equals(detail.id),
+        );
+
+        batch.insertAllOnConflictUpdate(db.pokemonGameAppearances, [
+          for (final appearance in detail.gameAppearances)
+            PokemonGameAppearancesCompanion.insert(
+              pokemonId: detail.id,
+              versionId: appearance.versionId,
+              versionName: appearance.versionName,
+              gameIndex: Value(appearance.gameIndex),
+              generationId: Value(appearance.generationId),
+              generationName: Value(appearance.generationName),
+              versionGroupId: Value(appearance.versionGroupId),
+              versionGroupName: Value(appearance.versionGroupName),
+              regionName: Value(appearance.regionName),
+              flavorTextEs: Value(appearance.flavorTextEs),
+              flavorTextEn: Value(appearance.flavorTextEn),
+            ),
+        ]);
+
+        // Sprites por generación y juego.
+        batch.deleteWhere(
+          db.pokemonGameSprites,
+          (row) => row.pokemonId.equals(detail.id),
+        );
+
+        batch.insertAllOnConflictUpdate(db.pokemonGameSprites, [
+          for (final sprite in detail.supplement.gameSprites)
+            PokemonGameSpritesCompanion.insert(
+              pokemonId: detail.id,
+              generationKey: sprite.generationKey,
+              generationName: sprite.generationName,
+              gameKey: sprite.gameKey,
+              gameName: sprite.gameName,
+              frontDefault: Value(sprite.frontDefault),
+              backDefault: Value(sprite.backDefault),
+              frontShiny: Value(sprite.frontShiny),
+              backShiny: Value(sprite.backShiny),
+              frontFemale: Value(sprite.frontFemale),
+              backFemale: Value(sprite.backFemale),
+              frontShinyFemale: Value(sprite.frontShinyFemale),
+              backShinyFemale: Value(sprite.backShinyFemale),
+            ),
+        ]);
+
+        // Gritos.
+        batch.insertAllOnConflictUpdate(
+          db.pokemonCries,
+          [
+            PokemonCriesCompanion.insert(
+              pokemonId: Value(detail.id),
+              latestUrl: Value(detail.supplement.cries.latestUrl),
+              legacyUrl: Value(detail.supplement.cries.legacyUrl),
+            ),
+          ],
+        );
+
+        // Sprites femeninos generales.
+        // Se reutiliza pokemon_images: no hace falta una tabla adicional.
+        final genderImages = detail.supplement.genderSprites.entries
+            .where((entry) => entry.value != null && entry.value!.isNotEmpty)
+            .toList(growable: false);
+
+        batch.insertAllOnConflictUpdate(db.pokemonImages, [
+          for (final entry in genderImages)
+            PokemonImagesCompanion.insert(
+              pokemonId: detail.id,
+              kind: entry.key,
+              remoteUrl: Value(entry.value),
+            ),
+        ]);
+
         batch.insertAllOnConflictUpdate(db.evolutionLinks, [
           for (final evolution in detail.evolutions)
             EvolutionLinksCompanion.insert(

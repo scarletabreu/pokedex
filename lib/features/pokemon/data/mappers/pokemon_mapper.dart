@@ -7,6 +7,10 @@ import '../../domain/entities/pokemon_ability.dart';
 import '../../domain/entities/pokemon_move.dart';
 import '../../domain/entities/pokemon_evolution.dart';
 import '../../domain/entities/pokemon_form.dart';
+import '../../domain/entities/pokemon_species_info.dart';
+import '../../domain/entities/pokemon_game_appearance.dart';
+import '../../domain/entities/pokemon_game_sprite.dart';
+import '../../domain/entities/pokemon_cry.dart';
 
 class PokemonMapper {
   const PokemonMapper._();
@@ -109,6 +113,65 @@ class PokemonMapper {
             );
           })
           .toList(growable: false),
+      speciesInfo: record.speciesInfo == null
+          ? null
+          : PokemonSpeciesInfo(
+              speciesId: record.speciesInfo!.speciesId,
+              generationId: record.speciesInfo!.generationId,
+              isLegendary: record.speciesInfo!.isLegendary,
+              isMythical: record.speciesInfo!.isMythical,
+              genderRate: record.speciesInfo!.genderRate,
+              hasGenderDifferences: record.speciesInfo!.hasGenderDifferences,
+              habitatName: record.speciesInfo!.habitatName,
+              eggGroups: record.speciesInfo!.eggGroups,
+            ),
+
+      gameAppearances: record.gameAppearances
+          .map(
+            (appearance) => PokemonGameAppearance(
+              versionId: appearance.versionId,
+              versionName: appearance.versionName,
+              gameIndex: appearance.gameIndex,
+              generationId: appearance.generationId,
+              generationName: appearance.generationName,
+              versionGroupId: appearance.versionGroupId,
+              versionGroupName: appearance.versionGroupName,
+              regionName: appearance.regionName,
+              flavorTextEs: appearance.flavorTextEs,
+              flavorTextEn: appearance.flavorTextEn,
+            ),
+          )
+          .toList(growable: false),
+      gameSprites: record.gameSprites
+          .map(
+            (sprite) => PokemonGameSprite(
+              generationKey: sprite.generationKey,
+              generationName: sprite.generationName,
+              gameKey: sprite.gameKey,
+              gameName: sprite.gameName,
+              frontDefault: sprite.frontDefault,
+              backDefault: sprite.backDefault,
+              frontShiny: sprite.frontShiny,
+              backShiny: sprite.backShiny,
+              frontFemale: sprite.frontFemale,
+              backFemale: sprite.backFemale,
+              frontShinyFemale: sprite.frontShinyFemale,
+              backShinyFemale: sprite.backShinyFemale,
+            ),
+          )
+          .toList(growable: false),
+
+      cries: record.cries == null
+          ? null
+          : PokemonCry(
+              latestUrl: record.cries!.latestUrl,
+              legacyUrl: record.cries!.legacyUrl,
+            ),
+
+      femaleFrontDefaultUrl: record.femaleFrontDefaultUrl,
+      femaleBackDefaultUrl: record.femaleBackDefaultUrl,
+      femaleFrontShinyUrl: record.femaleFrontShinyUrl,
+      femaleBackShinyUrl: record.femaleBackShinyUrl,
     );
   }
 

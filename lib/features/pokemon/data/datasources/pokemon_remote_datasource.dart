@@ -2,6 +2,7 @@ import 'package:graphql/client.dart';
 
 import '../models/pokemon_dto.dart';
 import '../models/pokemon_detail_dto.dart';
+import '../models/pokemon_game_appearance_dto.dart';
 
 abstract interface class PokemonRemoteDataSource {
   Future<List<PokemonDto>> fetchCatalog({
@@ -64,6 +65,13 @@ class GraphQLPokemonRemoteDataSource implements PokemonRemoteDataSource {
       r'''
       height
       weight
+      pokemongameindices {
+        game_index
+        version {
+          id
+          name
+        }
+      }
       pokemonforms {
         id
         pokemon_id
@@ -135,6 +143,19 @@ class GraphQLPokemonRemoteDataSource implements PokemonRemoteDataSource {
         evolution_chain_id
         is_legendary
         is_mythical
+        gender_rate
+        has_gender_differences
+
+        pokemonhabitat {
+          name
+        }
+
+        pokemonegggroups {
+          egggroup {
+            id
+            name
+          }
+        }
         evolutionchain {
           id
           pokemonspecies {
@@ -197,21 +218,36 @@ class GraphQLPokemonRemoteDataSource implements PokemonRemoteDataSource {
       throw ArgumentError.value(id, 'id');
     }
 
-    final result = await client
-        .query(
-          QueryOptions(
-            document: gql(_detailQuery),
-            variables: {'id': id},
-            fetchPolicy: FetchPolicy.noCache,
-            errorPolicy: ErrorPolicy.none,
-          ),
-        )
-        .timeout(const Duration(seconds: 15));
+    final QueryResult result;
 
-    if (result.hasException) {
-      throw StateError('GraphQL detail request failed: ${result.exception}');
+    try {
+      result = await client
+          .query(
+            QueryOptions(
+              document: gql(_detailQuery),
+              variables: {'id': id},
+              fetchPolicy: FetchPolicy.noCache,
+              errorPolicy: ErrorPolicy.none,
+            ),
+          )
+          .timeout(const Duration(seconds: 30));
+    } catch (error, stackTrace) {
+      print('========== POKEAPI DETAIL EXCEPTION ==========');
+      print(error);
+      print(stackTrace);
+      print('==============================================');
+      rethrow;
     }
 
+    if (result.hasException) {
+      print('========== POKEAPI GRAPHQL ERROR =============');
+      print('Exception: ${result.exception}');
+      print('GraphQL errors: ${result.exception?.graphqlErrors}');
+      print('Link exception: ${result.exception?.linkException}');
+      print('==============================================');
+
+      throw StateError('GraphQL detail request failed: ${result.exception}');
+    }
     final response = result.data;
 
     if (response == null || response['pokemon'] is! List) {

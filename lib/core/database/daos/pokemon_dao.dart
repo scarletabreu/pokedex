@@ -13,12 +13,18 @@ import '../tables/abilities.dart';
 import '../tables/pokemon_abilities.dart';
 import '../tables/moves.dart';
 import '../tables/pokemon_moves.dart';
+import '../tables/pokemon_game_sprites.dart';
+import '../tables/pokemon_cries.dart';
 
 import 'dart:convert';
 
 import '../tables/pokemon_species.dart';
 import '../tables/evolution_links.dart';
 import '../tables/pokemon_forms.dart';
+
+import '../tables/egg_groups.dart';
+import '../tables/species_egg_groups.dart';
+import '../tables/pokemon_game_appearances.dart';
 
 part 'pokemon_dao.g.dart';
 
@@ -142,6 +148,91 @@ class PokemonFormRecord {
   });
 }
 
+class PokemonSpeciesInfoRecord {
+  final int speciesId;
+  final int? generationId;
+  final bool isLegendary;
+  final bool isMythical;
+  final int? genderRate;
+  final bool? hasGenderDifferences;
+  final String? habitatName;
+  final List<String> eggGroups;
+
+  const PokemonSpeciesInfoRecord({
+    required this.speciesId,
+    this.generationId,
+    required this.isLegendary,
+    required this.isMythical,
+    this.genderRate,
+    this.hasGenderDifferences,
+    this.habitatName,
+    this.eggGroups = const [],
+  });
+}
+
+class PokemonGameAppearanceRecord {
+  final int versionId;
+  final String versionName;
+  final int? gameIndex;
+  final int? generationId;
+  final String? generationName;
+  final int? versionGroupId;
+  final String? versionGroupName;
+  final String? regionName;
+  final String? flavorTextEs;
+  final String? flavorTextEn;
+
+  const PokemonGameAppearanceRecord({
+    required this.versionId,
+    required this.versionName,
+    this.gameIndex,
+    this.generationId,
+    this.generationName,
+    this.versionGroupId,
+    this.versionGroupName,
+    this.regionName,
+    this.flavorTextEs,
+    this.flavorTextEn,
+  });
+}
+
+class PokemonGameSpriteRecord {
+  final String generationKey;
+  final String generationName;
+  final String gameKey;
+  final String gameName;
+  final String? frontDefault;
+  final String? backDefault;
+  final String? frontShiny;
+  final String? backShiny;
+  final String? frontFemale;
+  final String? backFemale;
+  final String? frontShinyFemale;
+  final String? backShinyFemale;
+
+  const PokemonGameSpriteRecord({
+    required this.generationKey,
+    required this.generationName,
+    required this.gameKey,
+    required this.gameName,
+    this.frontDefault,
+    this.backDefault,
+    this.frontShiny,
+    this.backShiny,
+    this.frontFemale,
+    this.backFemale,
+    this.frontShinyFemale,
+    this.backShinyFemale,
+  });
+}
+
+class PokemonCryRecord {
+  final String? latestUrl;
+  final String? legacyUrl;
+
+  const PokemonCryRecord({this.latestUrl, this.legacyUrl});
+}
+
 class PokemonDetailRecord {
   final String? shinyUrl;
   final PokemonRow pokemon;
@@ -152,6 +243,14 @@ class PokemonDetailRecord {
   final List<PokemonMoveRecord> moves;
   final List<PokemonEvolutionRecord> evolutions;
   final List<PokemonFormRecord> forms;
+  final PokemonSpeciesInfoRecord? speciesInfo;
+  final List<PokemonGameAppearanceRecord> gameAppearances;
+  final List<PokemonGameSpriteRecord> gameSprites;
+  final PokemonCryRecord? cries;
+  final String? femaleFrontDefaultUrl;
+  final String? femaleBackDefaultUrl;
+  final String? femaleFrontShinyUrl;
+  final String? femaleBackShinyUrl;
 
   const PokemonDetailRecord({
     this.shinyUrl,
@@ -163,6 +262,14 @@ class PokemonDetailRecord {
     required this.abilities,
     required this.evolutions,
     required this.forms,
+    this.speciesInfo,
+    this.gameAppearances = const [],
+    this.gameSprites = const [],
+    this.cries,
+    this.femaleFrontDefaultUrl,
+    this.femaleBackDefaultUrl,
+    this.femaleFrontShinyUrl,
+    this.femaleBackShinyUrl,
   });
 }
 
@@ -181,6 +288,11 @@ class PokemonDetailRecord {
     PokemonSpecies,
     PokemonForms,
     EvolutionLinks,
+    EggGroups,
+    SpeciesEggGroups,
+    PokemonGameAppearances,
+    PokemonGameSprites,
+    PokemonCries,
   ],
 )
 class PokemonDao extends DatabaseAccessor<AppDatabase> with _$PokemonDaoMixin {
@@ -198,6 +310,45 @@ class PokemonDao extends DatabaseAccessor<AppDatabase> with _$PokemonDaoMixin {
     )..where((p) => p.id.equals(id))).watchSingleOrNull();
   }
 
+  Future<List<PokemonGameSpriteRecord>> _loadGameSprites(int pokemonId) async {
+    final rows =
+        await (select(pokemonGameSprites)
+              ..where((row) => row.pokemonId.equals(pokemonId))
+              ..orderBy([
+                (row) => OrderingTerm.asc(row.generationKey),
+                (row) => OrderingTerm.asc(row.gameKey),
+              ]))
+            .get();
+
+    return [
+      for (final row in rows)
+        PokemonGameSpriteRecord(
+          generationKey: row.generationKey,
+          generationName: row.generationName,
+          gameKey: row.gameKey,
+          gameName: row.gameName,
+          frontDefault: row.frontDefault,
+          backDefault: row.backDefault,
+          frontShiny: row.frontShiny,
+          backShiny: row.backShiny,
+          frontFemale: row.frontFemale,
+          backFemale: row.backFemale,
+          frontShinyFemale: row.frontShinyFemale,
+          backShinyFemale: row.backShinyFemale,
+        ),
+    ];
+  }
+
+  Future<PokemonCryRecord?> _loadCries(int pokemonId) async {
+    final row = await (select(
+      pokemonCries,
+    )..where((item) => item.pokemonId.equals(pokemonId))).getSingleOrNull();
+
+    if (row == null) return null;
+
+    return PokemonCryRecord(latestUrl: row.latestUrl, legacyUrl: row.legacyUrl);
+  }
+
   /// Tablas cuyo cambio puede alterar el detalle de un Pokémon.
   List<ResultSetImplementation<dynamic, dynamic>> get _detailTables => [
     pokemons,
@@ -212,6 +363,9 @@ class PokemonDao extends DatabaseAccessor<AppDatabase> with _$PokemonDaoMixin {
     pokemonMoves,
     pokemonSpecies,
     evolutionLinks,
+    eggGroups,
+    speciesEggGroups,
+    pokemonGameAppearances,
   ];
 
   /// Observa el detalle de un Pokémon.
@@ -272,28 +426,44 @@ class PokemonDao extends DatabaseAccessor<AppDatabase> with _$PokemonDaoMixin {
 
     if (pokemon == null) return null;
 
-    final (
-      typeNames,
-      imageUrl,
-      shinyUrl,
-      stats,
-      abilityRecords,
-      moveRecords,
-      formRows,
-      evolutions,
-    ) = await (
+    final results = await Future.wait([
       _loadTypeNames(id),
       _loadImageUrl(id, 'official'),
       _loadImageUrl(id, 'shiny'),
       _loadStats(id),
       _loadAbilities(id),
       _loadMoves(id),
+      _loadSpeciesInfo(pokemon.speciesId),
+      _loadGameAppearances(id),
+      _loadGameSprites(id),
+      _loadCries(id),
+      _loadImageUrl(id, 'female_front_default'),
+      _loadImageUrl(id, 'female_back_default'),
+      _loadImageUrl(id, 'female_front_shiny'),
+      _loadImageUrl(id, 'female_back_shiny'),
       (select(pokemonForms)
             ..where((form) => form.pokemonId.equals(id))
             ..orderBy([(form) => OrderingTerm.asc(form.formOrder)]))
           .get(),
       _loadEvolutions(pokemon.speciesId),
-    ).wait;
+    ]);
+
+    final typeNames = results[0] as List<String>;
+    final imageUrl = results[1] as String?;
+    final shinyUrl = results[2] as String?;
+    final stats = results[3] as List<PokemonStatRecord>;
+    final abilityRecords = results[4] as List<PokemonAbilityRecord>;
+    final moveRecords = results[5] as List<PokemonMoveRecord>;
+    final speciesInfo = results[6] as PokemonSpeciesInfoRecord?;
+    final gameAppearances = results[7] as List<PokemonGameAppearanceRecord>;
+    final gameSprites = results[8] as List<PokemonGameSpriteRecord>;
+    final cries = results[9] as PokemonCryRecord?;
+    final femaleFrontDefaultUrl = results[10] as String?;
+    final femaleBackDefaultUrl = results[11] as String?;
+    final femaleFrontShinyUrl = results[12] as String?;
+    final femaleBackShinyUrl = results[13] as String?;
+    final formRows = results[14] as List<PokemonForm>;
+    final evolutions = results[15] as List<PokemonEvolutionRecord>;
 
     return PokemonDetailRecord(
       pokemon: pokemon,
@@ -304,6 +474,14 @@ class PokemonDao extends DatabaseAccessor<AppDatabase> with _$PokemonDaoMixin {
       abilities: abilityRecords,
       moves: moveRecords,
       evolutions: evolutions,
+      speciesInfo: speciesInfo,
+      gameAppearances: gameAppearances,
+      gameSprites: gameSprites,
+      cries: cries,
+      femaleFrontDefaultUrl: femaleFrontDefaultUrl,
+      femaleBackDefaultUrl: femaleBackDefaultUrl,
+      femaleFrontShinyUrl: femaleFrontShinyUrl,
+      femaleBackShinyUrl: femaleBackShinyUrl,
       forms: [
         for (final form in formRows)
           PokemonFormRecord(
@@ -528,6 +706,69 @@ class PokemonDao extends DatabaseAccessor<AppDatabase> with _$PokemonDaoMixin {
     }
 
     return evolutions.values.toList(growable: false);
+  }
+
+  Future<PokemonSpeciesInfoRecord?> _loadSpeciesInfo(int? speciesId) async {
+    if (speciesId == null) return null;
+
+    final species = await (select(
+      pokemonSpecies,
+    )..where((row) => row.id.equals(speciesId))).getSingleOrNull();
+
+    if (species == null) return null;
+
+    final query =
+        select(speciesEggGroups).join([
+            innerJoin(
+              eggGroups,
+              eggGroups.id.equalsExp(speciesEggGroups.eggGroupId),
+            ),
+          ])
+          ..where(speciesEggGroups.speciesId.equals(speciesId))
+          ..orderBy([OrderingTerm.asc(eggGroups.name)]);
+
+    final rows = await query.get();
+
+    return PokemonSpeciesInfoRecord(
+      speciesId: species.id,
+      generationId: species.generationId,
+      isLegendary: species.isLegendary,
+      isMythical: species.isMythical,
+      genderRate: species.genderRate,
+      hasGenderDifferences: species.hasGenderDifferences,
+      habitatName: species.habitatName,
+      eggGroups: [for (final row in rows) row.readTable(eggGroups).name],
+    );
+  }
+
+  Future<List<PokemonGameAppearanceRecord>> _loadGameAppearances(
+    int pokemonId,
+  ) async {
+    final rows =
+        await (select(pokemonGameAppearances)
+              ..where((row) => row.pokemonId.equals(pokemonId))
+              ..orderBy([
+                (row) => OrderingTerm.asc(row.generationId),
+                (row) => OrderingTerm.asc(row.versionGroupName),
+                (row) => OrderingTerm.asc(row.versionName),
+              ]))
+            .get();
+
+    return [
+      for (final row in rows)
+        PokemonGameAppearanceRecord(
+          versionId: row.versionId,
+          versionName: row.versionName,
+          gameIndex: row.gameIndex,
+          generationId: row.generationId,
+          generationName: row.generationName,
+          versionGroupId: row.versionGroupId,
+          versionGroupName: row.versionGroupName,
+          regionName: row.regionName,
+          flavorTextEs: row.flavorTextEs,
+          flavorTextEn: row.flavorTextEn,
+        ),
+    ];
   }
 
   static Map<String, dynamic> _decodeConditions(String? raw) {

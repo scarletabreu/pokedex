@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:pokedex/core/database/app_database.dart';
 import 'package:pokedex/core/database/daos/sync_metadata_dao.dart';
 import 'package:pokedex/features/pokemon/data/datasources/pokemon_local_datasource.dart';
+import 'package:pokedex/features/pokemon/data/datasources/pokemon_supplement_remote_datasource.dart';
 import 'package:pokedex/features/pokemon/data/models/pokemon_detail_dto.dart';
 import 'package:pokedex/features/pokemon/data/models/pokemon_dto.dart';
 import 'package:pokedex/features/pokemon/data/repositories/pokemon_repository_impl.dart';
@@ -42,7 +43,8 @@ void main() {
       catalogSync: CatalogSyncRepository(
         local: local,
         remote: FakePokemonRemoteDataSource(),
-        syncMetadataDao: SyncMetadataDao(database)
+        syncMetadataDao: SyncMetadataDao(database),
+        supplementRemote: PokeApiSupplementRemoteDataSource(client as Client),
       ),
     );
   });

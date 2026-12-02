@@ -79,6 +79,41 @@ class $PokemonSpeciesTable extends PokemonSpecies
     ),
     defaultValue: const Constant(false),
   );
+  static const VerificationMeta _genderRateMeta = const VerificationMeta(
+    'genderRate',
+  );
+  @override
+  late final GeneratedColumn<int> genderRate = GeneratedColumn<int>(
+    'gender_rate',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _hasGenderDifferencesMeta =
+      const VerificationMeta('hasGenderDifferences');
+  @override
+  late final GeneratedColumn<bool> hasGenderDifferences = GeneratedColumn<bool>(
+    'has_gender_differences',
+    aliasedName,
+    true,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("has_gender_differences" IN (0, 1))',
+    ),
+  );
+  static const VerificationMeta _habitatNameMeta = const VerificationMeta(
+    'habitatName',
+  );
+  @override
+  late final GeneratedColumn<String> habitatName = GeneratedColumn<String>(
+    'habitat_name',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -87,6 +122,9 @@ class $PokemonSpeciesTable extends PokemonSpecies
     evolutionChainId,
     isLegendary,
     isMythical,
+    genderRate,
+    hasGenderDifferences,
+    habitatName,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -144,6 +182,30 @@ class $PokemonSpeciesTable extends PokemonSpecies
         isMythical.isAcceptableOrUnknown(data['is_mythical']!, _isMythicalMeta),
       );
     }
+    if (data.containsKey('gender_rate')) {
+      context.handle(
+        _genderRateMeta,
+        genderRate.isAcceptableOrUnknown(data['gender_rate']!, _genderRateMeta),
+      );
+    }
+    if (data.containsKey('has_gender_differences')) {
+      context.handle(
+        _hasGenderDifferencesMeta,
+        hasGenderDifferences.isAcceptableOrUnknown(
+          data['has_gender_differences']!,
+          _hasGenderDifferencesMeta,
+        ),
+      );
+    }
+    if (data.containsKey('habitat_name')) {
+      context.handle(
+        _habitatNameMeta,
+        habitatName.isAcceptableOrUnknown(
+          data['habitat_name']!,
+          _habitatNameMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -177,6 +239,18 @@ class $PokemonSpeciesTable extends PokemonSpecies
         DriftSqlType.bool,
         data['${effectivePrefix}is_mythical'],
       )!,
+      genderRate: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}gender_rate'],
+      ),
+      hasGenderDifferences: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}has_gender_differences'],
+      ),
+      habitatName: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}habitat_name'],
+      ),
     );
   }
 
@@ -193,6 +267,9 @@ class PokemonSpecy extends DataClass implements Insertable<PokemonSpecy> {
   final int? evolutionChainId;
   final bool isLegendary;
   final bool isMythical;
+  final int? genderRate;
+  final bool? hasGenderDifferences;
+  final String? habitatName;
   const PokemonSpecy({
     required this.id,
     required this.name,
@@ -200,6 +277,9 @@ class PokemonSpecy extends DataClass implements Insertable<PokemonSpecy> {
     this.evolutionChainId,
     required this.isLegendary,
     required this.isMythical,
+    this.genderRate,
+    this.hasGenderDifferences,
+    this.habitatName,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -214,6 +294,15 @@ class PokemonSpecy extends DataClass implements Insertable<PokemonSpecy> {
     }
     map['is_legendary'] = Variable<bool>(isLegendary);
     map['is_mythical'] = Variable<bool>(isMythical);
+    if (!nullToAbsent || genderRate != null) {
+      map['gender_rate'] = Variable<int>(genderRate);
+    }
+    if (!nullToAbsent || hasGenderDifferences != null) {
+      map['has_gender_differences'] = Variable<bool>(hasGenderDifferences);
+    }
+    if (!nullToAbsent || habitatName != null) {
+      map['habitat_name'] = Variable<String>(habitatName);
+    }
     return map;
   }
 
@@ -229,6 +318,15 @@ class PokemonSpecy extends DataClass implements Insertable<PokemonSpecy> {
           : Value(evolutionChainId),
       isLegendary: Value(isLegendary),
       isMythical: Value(isMythical),
+      genderRate: genderRate == null && nullToAbsent
+          ? const Value.absent()
+          : Value(genderRate),
+      hasGenderDifferences: hasGenderDifferences == null && nullToAbsent
+          ? const Value.absent()
+          : Value(hasGenderDifferences),
+      habitatName: habitatName == null && nullToAbsent
+          ? const Value.absent()
+          : Value(habitatName),
     );
   }
 
@@ -244,6 +342,11 @@ class PokemonSpecy extends DataClass implements Insertable<PokemonSpecy> {
       evolutionChainId: serializer.fromJson<int?>(json['evolutionChainId']),
       isLegendary: serializer.fromJson<bool>(json['isLegendary']),
       isMythical: serializer.fromJson<bool>(json['isMythical']),
+      genderRate: serializer.fromJson<int?>(json['genderRate']),
+      hasGenderDifferences: serializer.fromJson<bool?>(
+        json['hasGenderDifferences'],
+      ),
+      habitatName: serializer.fromJson<String?>(json['habitatName']),
     );
   }
   @override
@@ -256,6 +359,9 @@ class PokemonSpecy extends DataClass implements Insertable<PokemonSpecy> {
       'evolutionChainId': serializer.toJson<int?>(evolutionChainId),
       'isLegendary': serializer.toJson<bool>(isLegendary),
       'isMythical': serializer.toJson<bool>(isMythical),
+      'genderRate': serializer.toJson<int?>(genderRate),
+      'hasGenderDifferences': serializer.toJson<bool?>(hasGenderDifferences),
+      'habitatName': serializer.toJson<String?>(habitatName),
     };
   }
 
@@ -266,6 +372,9 @@ class PokemonSpecy extends DataClass implements Insertable<PokemonSpecy> {
     Value<int?> evolutionChainId = const Value.absent(),
     bool? isLegendary,
     bool? isMythical,
+    Value<int?> genderRate = const Value.absent(),
+    Value<bool?> hasGenderDifferences = const Value.absent(),
+    Value<String?> habitatName = const Value.absent(),
   }) => PokemonSpecy(
     id: id ?? this.id,
     name: name ?? this.name,
@@ -275,6 +384,11 @@ class PokemonSpecy extends DataClass implements Insertable<PokemonSpecy> {
         : this.evolutionChainId,
     isLegendary: isLegendary ?? this.isLegendary,
     isMythical: isMythical ?? this.isMythical,
+    genderRate: genderRate.present ? genderRate.value : this.genderRate,
+    hasGenderDifferences: hasGenderDifferences.present
+        ? hasGenderDifferences.value
+        : this.hasGenderDifferences,
+    habitatName: habitatName.present ? habitatName.value : this.habitatName,
   );
   PokemonSpecy copyWithCompanion(PokemonSpeciesCompanion data) {
     return PokemonSpecy(
@@ -292,6 +406,15 @@ class PokemonSpecy extends DataClass implements Insertable<PokemonSpecy> {
       isMythical: data.isMythical.present
           ? data.isMythical.value
           : this.isMythical,
+      genderRate: data.genderRate.present
+          ? data.genderRate.value
+          : this.genderRate,
+      hasGenderDifferences: data.hasGenderDifferences.present
+          ? data.hasGenderDifferences.value
+          : this.hasGenderDifferences,
+      habitatName: data.habitatName.present
+          ? data.habitatName.value
+          : this.habitatName,
     );
   }
 
@@ -303,7 +426,10 @@ class PokemonSpecy extends DataClass implements Insertable<PokemonSpecy> {
           ..write('generationId: $generationId, ')
           ..write('evolutionChainId: $evolutionChainId, ')
           ..write('isLegendary: $isLegendary, ')
-          ..write('isMythical: $isMythical')
+          ..write('isMythical: $isMythical, ')
+          ..write('genderRate: $genderRate, ')
+          ..write('hasGenderDifferences: $hasGenderDifferences, ')
+          ..write('habitatName: $habitatName')
           ..write(')'))
         .toString();
   }
@@ -316,6 +442,9 @@ class PokemonSpecy extends DataClass implements Insertable<PokemonSpecy> {
     evolutionChainId,
     isLegendary,
     isMythical,
+    genderRate,
+    hasGenderDifferences,
+    habitatName,
   );
   @override
   bool operator ==(Object other) =>
@@ -326,7 +455,10 @@ class PokemonSpecy extends DataClass implements Insertable<PokemonSpecy> {
           other.generationId == this.generationId &&
           other.evolutionChainId == this.evolutionChainId &&
           other.isLegendary == this.isLegendary &&
-          other.isMythical == this.isMythical);
+          other.isMythical == this.isMythical &&
+          other.genderRate == this.genderRate &&
+          other.hasGenderDifferences == this.hasGenderDifferences &&
+          other.habitatName == this.habitatName);
 }
 
 class PokemonSpeciesCompanion extends UpdateCompanion<PokemonSpecy> {
@@ -336,6 +468,9 @@ class PokemonSpeciesCompanion extends UpdateCompanion<PokemonSpecy> {
   final Value<int?> evolutionChainId;
   final Value<bool> isLegendary;
   final Value<bool> isMythical;
+  final Value<int?> genderRate;
+  final Value<bool?> hasGenderDifferences;
+  final Value<String?> habitatName;
   const PokemonSpeciesCompanion({
     this.id = const Value.absent(),
     this.name = const Value.absent(),
@@ -343,6 +478,9 @@ class PokemonSpeciesCompanion extends UpdateCompanion<PokemonSpecy> {
     this.evolutionChainId = const Value.absent(),
     this.isLegendary = const Value.absent(),
     this.isMythical = const Value.absent(),
+    this.genderRate = const Value.absent(),
+    this.hasGenderDifferences = const Value.absent(),
+    this.habitatName = const Value.absent(),
   });
   PokemonSpeciesCompanion.insert({
     this.id = const Value.absent(),
@@ -351,6 +489,9 @@ class PokemonSpeciesCompanion extends UpdateCompanion<PokemonSpecy> {
     this.evolutionChainId = const Value.absent(),
     this.isLegendary = const Value.absent(),
     this.isMythical = const Value.absent(),
+    this.genderRate = const Value.absent(),
+    this.hasGenderDifferences = const Value.absent(),
+    this.habitatName = const Value.absent(),
   }) : name = Value(name);
   static Insertable<PokemonSpecy> custom({
     Expression<int>? id,
@@ -359,6 +500,9 @@ class PokemonSpeciesCompanion extends UpdateCompanion<PokemonSpecy> {
     Expression<int>? evolutionChainId,
     Expression<bool>? isLegendary,
     Expression<bool>? isMythical,
+    Expression<int>? genderRate,
+    Expression<bool>? hasGenderDifferences,
+    Expression<String>? habitatName,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -367,6 +511,10 @@ class PokemonSpeciesCompanion extends UpdateCompanion<PokemonSpecy> {
       if (evolutionChainId != null) 'evolution_chain_id': evolutionChainId,
       if (isLegendary != null) 'is_legendary': isLegendary,
       if (isMythical != null) 'is_mythical': isMythical,
+      if (genderRate != null) 'gender_rate': genderRate,
+      if (hasGenderDifferences != null)
+        'has_gender_differences': hasGenderDifferences,
+      if (habitatName != null) 'habitat_name': habitatName,
     });
   }
 
@@ -377,6 +525,9 @@ class PokemonSpeciesCompanion extends UpdateCompanion<PokemonSpecy> {
     Value<int?>? evolutionChainId,
     Value<bool>? isLegendary,
     Value<bool>? isMythical,
+    Value<int?>? genderRate,
+    Value<bool?>? hasGenderDifferences,
+    Value<String?>? habitatName,
   }) {
     return PokemonSpeciesCompanion(
       id: id ?? this.id,
@@ -385,6 +536,9 @@ class PokemonSpeciesCompanion extends UpdateCompanion<PokemonSpecy> {
       evolutionChainId: evolutionChainId ?? this.evolutionChainId,
       isLegendary: isLegendary ?? this.isLegendary,
       isMythical: isMythical ?? this.isMythical,
+      genderRate: genderRate ?? this.genderRate,
+      hasGenderDifferences: hasGenderDifferences ?? this.hasGenderDifferences,
+      habitatName: habitatName ?? this.habitatName,
     );
   }
 
@@ -409,6 +563,17 @@ class PokemonSpeciesCompanion extends UpdateCompanion<PokemonSpecy> {
     if (isMythical.present) {
       map['is_mythical'] = Variable<bool>(isMythical.value);
     }
+    if (genderRate.present) {
+      map['gender_rate'] = Variable<int>(genderRate.value);
+    }
+    if (hasGenderDifferences.present) {
+      map['has_gender_differences'] = Variable<bool>(
+        hasGenderDifferences.value,
+      );
+    }
+    if (habitatName.present) {
+      map['habitat_name'] = Variable<String>(habitatName.value);
+    }
     return map;
   }
 
@@ -420,7 +585,10 @@ class PokemonSpeciesCompanion extends UpdateCompanion<PokemonSpecy> {
           ..write('generationId: $generationId, ')
           ..write('evolutionChainId: $evolutionChainId, ')
           ..write('isLegendary: $isLegendary, ')
-          ..write('isMythical: $isMythical')
+          ..write('isMythical: $isMythical, ')
+          ..write('genderRate: $genderRate, ')
+          ..write('hasGenderDifferences: $hasGenderDifferences, ')
+          ..write('habitatName: $habitatName')
           ..write(')'))
         .toString();
   }
@@ -5410,6 +5578,61 @@ class $PokemonGameAppearancesTable extends PokemonGameAppearances
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _gameIndexMeta = const VerificationMeta(
+    'gameIndex',
+  );
+  @override
+  late final GeneratedColumn<int> gameIndex = GeneratedColumn<int>(
+    'game_index',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _generationIdMeta = const VerificationMeta(
+    'generationId',
+  );
+  @override
+  late final GeneratedColumn<int> generationId = GeneratedColumn<int>(
+    'generation_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _generationNameMeta = const VerificationMeta(
+    'generationName',
+  );
+  @override
+  late final GeneratedColumn<String> generationName = GeneratedColumn<String>(
+    'generation_name',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _versionGroupIdMeta = const VerificationMeta(
+    'versionGroupId',
+  );
+  @override
+  late final GeneratedColumn<int> versionGroupId = GeneratedColumn<int>(
+    'version_group_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _versionGroupNameMeta = const VerificationMeta(
+    'versionGroupName',
+  );
+  @override
+  late final GeneratedColumn<String> versionGroupName = GeneratedColumn<String>(
+    'version_group_name',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _regionNameMeta = const VerificationMeta(
     'regionName',
   );
@@ -5421,12 +5644,41 @@ class $PokemonGameAppearancesTable extends PokemonGameAppearances
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _flavorTextEsMeta = const VerificationMeta(
+    'flavorTextEs',
+  );
+  @override
+  late final GeneratedColumn<String> flavorTextEs = GeneratedColumn<String>(
+    'flavor_text_es',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _flavorTextEnMeta = const VerificationMeta(
+    'flavorTextEn',
+  );
+  @override
+  late final GeneratedColumn<String> flavorTextEn = GeneratedColumn<String>(
+    'flavor_text_en',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     pokemonId,
     versionId,
     versionName,
+    gameIndex,
+    generationId,
+    generationName,
+    versionGroupId,
+    versionGroupName,
     regionName,
+    flavorTextEs,
+    flavorTextEn,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -5467,10 +5719,70 @@ class $PokemonGameAppearancesTable extends PokemonGameAppearances
     } else if (isInserting) {
       context.missing(_versionNameMeta);
     }
+    if (data.containsKey('game_index')) {
+      context.handle(
+        _gameIndexMeta,
+        gameIndex.isAcceptableOrUnknown(data['game_index']!, _gameIndexMeta),
+      );
+    }
+    if (data.containsKey('generation_id')) {
+      context.handle(
+        _generationIdMeta,
+        generationId.isAcceptableOrUnknown(
+          data['generation_id']!,
+          _generationIdMeta,
+        ),
+      );
+    }
+    if (data.containsKey('generation_name')) {
+      context.handle(
+        _generationNameMeta,
+        generationName.isAcceptableOrUnknown(
+          data['generation_name']!,
+          _generationNameMeta,
+        ),
+      );
+    }
+    if (data.containsKey('version_group_id')) {
+      context.handle(
+        _versionGroupIdMeta,
+        versionGroupId.isAcceptableOrUnknown(
+          data['version_group_id']!,
+          _versionGroupIdMeta,
+        ),
+      );
+    }
+    if (data.containsKey('version_group_name')) {
+      context.handle(
+        _versionGroupNameMeta,
+        versionGroupName.isAcceptableOrUnknown(
+          data['version_group_name']!,
+          _versionGroupNameMeta,
+        ),
+      );
+    }
     if (data.containsKey('region_name')) {
       context.handle(
         _regionNameMeta,
         regionName.isAcceptableOrUnknown(data['region_name']!, _regionNameMeta),
+      );
+    }
+    if (data.containsKey('flavor_text_es')) {
+      context.handle(
+        _flavorTextEsMeta,
+        flavorTextEs.isAcceptableOrUnknown(
+          data['flavor_text_es']!,
+          _flavorTextEsMeta,
+        ),
+      );
+    }
+    if (data.containsKey('flavor_text_en')) {
+      context.handle(
+        _flavorTextEnMeta,
+        flavorTextEn.isAcceptableOrUnknown(
+          data['flavor_text_en']!,
+          _flavorTextEnMeta,
+        ),
       );
     }
     return context;
@@ -5494,9 +5806,37 @@ class $PokemonGameAppearancesTable extends PokemonGameAppearances
         DriftSqlType.string,
         data['${effectivePrefix}version_name'],
       )!,
+      gameIndex: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}game_index'],
+      ),
+      generationId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}generation_id'],
+      ),
+      generationName: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}generation_name'],
+      ),
+      versionGroupId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}version_group_id'],
+      ),
+      versionGroupName: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}version_group_name'],
+      ),
       regionName: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}region_name'],
+      ),
+      flavorTextEs: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}flavor_text_es'],
+      ),
+      flavorTextEn: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}flavor_text_en'],
       ),
     );
   }
@@ -5512,12 +5852,26 @@ class PokemonGameAppearance extends DataClass
   final int pokemonId;
   final int versionId;
   final String versionName;
+  final int? gameIndex;
+  final int? generationId;
+  final String? generationName;
+  final int? versionGroupId;
+  final String? versionGroupName;
   final String? regionName;
+  final String? flavorTextEs;
+  final String? flavorTextEn;
   const PokemonGameAppearance({
     required this.pokemonId,
     required this.versionId,
     required this.versionName,
+    this.gameIndex,
+    this.generationId,
+    this.generationName,
+    this.versionGroupId,
+    this.versionGroupName,
     this.regionName,
+    this.flavorTextEs,
+    this.flavorTextEn,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -5525,8 +5879,29 @@ class PokemonGameAppearance extends DataClass
     map['pokemon_id'] = Variable<int>(pokemonId);
     map['version_id'] = Variable<int>(versionId);
     map['version_name'] = Variable<String>(versionName);
+    if (!nullToAbsent || gameIndex != null) {
+      map['game_index'] = Variable<int>(gameIndex);
+    }
+    if (!nullToAbsent || generationId != null) {
+      map['generation_id'] = Variable<int>(generationId);
+    }
+    if (!nullToAbsent || generationName != null) {
+      map['generation_name'] = Variable<String>(generationName);
+    }
+    if (!nullToAbsent || versionGroupId != null) {
+      map['version_group_id'] = Variable<int>(versionGroupId);
+    }
+    if (!nullToAbsent || versionGroupName != null) {
+      map['version_group_name'] = Variable<String>(versionGroupName);
+    }
     if (!nullToAbsent || regionName != null) {
       map['region_name'] = Variable<String>(regionName);
+    }
+    if (!nullToAbsent || flavorTextEs != null) {
+      map['flavor_text_es'] = Variable<String>(flavorTextEs);
+    }
+    if (!nullToAbsent || flavorTextEn != null) {
+      map['flavor_text_en'] = Variable<String>(flavorTextEn);
     }
     return map;
   }
@@ -5536,9 +5911,30 @@ class PokemonGameAppearance extends DataClass
       pokemonId: Value(pokemonId),
       versionId: Value(versionId),
       versionName: Value(versionName),
+      gameIndex: gameIndex == null && nullToAbsent
+          ? const Value.absent()
+          : Value(gameIndex),
+      generationId: generationId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(generationId),
+      generationName: generationName == null && nullToAbsent
+          ? const Value.absent()
+          : Value(generationName),
+      versionGroupId: versionGroupId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(versionGroupId),
+      versionGroupName: versionGroupName == null && nullToAbsent
+          ? const Value.absent()
+          : Value(versionGroupName),
       regionName: regionName == null && nullToAbsent
           ? const Value.absent()
           : Value(regionName),
+      flavorTextEs: flavorTextEs == null && nullToAbsent
+          ? const Value.absent()
+          : Value(flavorTextEs),
+      flavorTextEn: flavorTextEn == null && nullToAbsent
+          ? const Value.absent()
+          : Value(flavorTextEn),
     );
   }
 
@@ -5551,7 +5947,14 @@ class PokemonGameAppearance extends DataClass
       pokemonId: serializer.fromJson<int>(json['pokemonId']),
       versionId: serializer.fromJson<int>(json['versionId']),
       versionName: serializer.fromJson<String>(json['versionName']),
+      gameIndex: serializer.fromJson<int?>(json['gameIndex']),
+      generationId: serializer.fromJson<int?>(json['generationId']),
+      generationName: serializer.fromJson<String?>(json['generationName']),
+      versionGroupId: serializer.fromJson<int?>(json['versionGroupId']),
+      versionGroupName: serializer.fromJson<String?>(json['versionGroupName']),
       regionName: serializer.fromJson<String?>(json['regionName']),
+      flavorTextEs: serializer.fromJson<String?>(json['flavorTextEs']),
+      flavorTextEn: serializer.fromJson<String?>(json['flavorTextEn']),
     );
   }
   @override
@@ -5561,7 +5964,14 @@ class PokemonGameAppearance extends DataClass
       'pokemonId': serializer.toJson<int>(pokemonId),
       'versionId': serializer.toJson<int>(versionId),
       'versionName': serializer.toJson<String>(versionName),
+      'gameIndex': serializer.toJson<int?>(gameIndex),
+      'generationId': serializer.toJson<int?>(generationId),
+      'generationName': serializer.toJson<String?>(generationName),
+      'versionGroupId': serializer.toJson<int?>(versionGroupId),
+      'versionGroupName': serializer.toJson<String?>(versionGroupName),
       'regionName': serializer.toJson<String?>(regionName),
+      'flavorTextEs': serializer.toJson<String?>(flavorTextEs),
+      'flavorTextEn': serializer.toJson<String?>(flavorTextEn),
     };
   }
 
@@ -5569,12 +5979,32 @@ class PokemonGameAppearance extends DataClass
     int? pokemonId,
     int? versionId,
     String? versionName,
+    Value<int?> gameIndex = const Value.absent(),
+    Value<int?> generationId = const Value.absent(),
+    Value<String?> generationName = const Value.absent(),
+    Value<int?> versionGroupId = const Value.absent(),
+    Value<String?> versionGroupName = const Value.absent(),
     Value<String?> regionName = const Value.absent(),
+    Value<String?> flavorTextEs = const Value.absent(),
+    Value<String?> flavorTextEn = const Value.absent(),
   }) => PokemonGameAppearance(
     pokemonId: pokemonId ?? this.pokemonId,
     versionId: versionId ?? this.versionId,
     versionName: versionName ?? this.versionName,
+    gameIndex: gameIndex.present ? gameIndex.value : this.gameIndex,
+    generationId: generationId.present ? generationId.value : this.generationId,
+    generationName: generationName.present
+        ? generationName.value
+        : this.generationName,
+    versionGroupId: versionGroupId.present
+        ? versionGroupId.value
+        : this.versionGroupId,
+    versionGroupName: versionGroupName.present
+        ? versionGroupName.value
+        : this.versionGroupName,
     regionName: regionName.present ? regionName.value : this.regionName,
+    flavorTextEs: flavorTextEs.present ? flavorTextEs.value : this.flavorTextEs,
+    flavorTextEn: flavorTextEn.present ? flavorTextEn.value : this.flavorTextEn,
   );
   PokemonGameAppearance copyWithCompanion(
     PokemonGameAppearancesCompanion data,
@@ -5585,9 +6015,28 @@ class PokemonGameAppearance extends DataClass
       versionName: data.versionName.present
           ? data.versionName.value
           : this.versionName,
+      gameIndex: data.gameIndex.present ? data.gameIndex.value : this.gameIndex,
+      generationId: data.generationId.present
+          ? data.generationId.value
+          : this.generationId,
+      generationName: data.generationName.present
+          ? data.generationName.value
+          : this.generationName,
+      versionGroupId: data.versionGroupId.present
+          ? data.versionGroupId.value
+          : this.versionGroupId,
+      versionGroupName: data.versionGroupName.present
+          ? data.versionGroupName.value
+          : this.versionGroupName,
       regionName: data.regionName.present
           ? data.regionName.value
           : this.regionName,
+      flavorTextEs: data.flavorTextEs.present
+          ? data.flavorTextEs.value
+          : this.flavorTextEs,
+      flavorTextEn: data.flavorTextEn.present
+          ? data.flavorTextEn.value
+          : this.flavorTextEn,
     );
   }
 
@@ -5597,14 +6046,32 @@ class PokemonGameAppearance extends DataClass
           ..write('pokemonId: $pokemonId, ')
           ..write('versionId: $versionId, ')
           ..write('versionName: $versionName, ')
-          ..write('regionName: $regionName')
+          ..write('gameIndex: $gameIndex, ')
+          ..write('generationId: $generationId, ')
+          ..write('generationName: $generationName, ')
+          ..write('versionGroupId: $versionGroupId, ')
+          ..write('versionGroupName: $versionGroupName, ')
+          ..write('regionName: $regionName, ')
+          ..write('flavorTextEs: $flavorTextEs, ')
+          ..write('flavorTextEn: $flavorTextEn')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode =>
-      Object.hash(pokemonId, versionId, versionName, regionName);
+  int get hashCode => Object.hash(
+    pokemonId,
+    versionId,
+    versionName,
+    gameIndex,
+    generationId,
+    generationName,
+    versionGroupId,
+    versionGroupName,
+    regionName,
+    flavorTextEs,
+    flavorTextEn,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -5612,7 +6079,14 @@ class PokemonGameAppearance extends DataClass
           other.pokemonId == this.pokemonId &&
           other.versionId == this.versionId &&
           other.versionName == this.versionName &&
-          other.regionName == this.regionName);
+          other.gameIndex == this.gameIndex &&
+          other.generationId == this.generationId &&
+          other.generationName == this.generationName &&
+          other.versionGroupId == this.versionGroupId &&
+          other.versionGroupName == this.versionGroupName &&
+          other.regionName == this.regionName &&
+          other.flavorTextEs == this.flavorTextEs &&
+          other.flavorTextEn == this.flavorTextEn);
 }
 
 class PokemonGameAppearancesCompanion
@@ -5620,20 +6094,41 @@ class PokemonGameAppearancesCompanion
   final Value<int> pokemonId;
   final Value<int> versionId;
   final Value<String> versionName;
+  final Value<int?> gameIndex;
+  final Value<int?> generationId;
+  final Value<String?> generationName;
+  final Value<int?> versionGroupId;
+  final Value<String?> versionGroupName;
   final Value<String?> regionName;
+  final Value<String?> flavorTextEs;
+  final Value<String?> flavorTextEn;
   final Value<int> rowid;
   const PokemonGameAppearancesCompanion({
     this.pokemonId = const Value.absent(),
     this.versionId = const Value.absent(),
     this.versionName = const Value.absent(),
+    this.gameIndex = const Value.absent(),
+    this.generationId = const Value.absent(),
+    this.generationName = const Value.absent(),
+    this.versionGroupId = const Value.absent(),
+    this.versionGroupName = const Value.absent(),
     this.regionName = const Value.absent(),
+    this.flavorTextEs = const Value.absent(),
+    this.flavorTextEn = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   PokemonGameAppearancesCompanion.insert({
     required int pokemonId,
     required int versionId,
     required String versionName,
+    this.gameIndex = const Value.absent(),
+    this.generationId = const Value.absent(),
+    this.generationName = const Value.absent(),
+    this.versionGroupId = const Value.absent(),
+    this.versionGroupName = const Value.absent(),
     this.regionName = const Value.absent(),
+    this.flavorTextEs = const Value.absent(),
+    this.flavorTextEn = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : pokemonId = Value(pokemonId),
        versionId = Value(versionId),
@@ -5642,14 +6137,28 @@ class PokemonGameAppearancesCompanion
     Expression<int>? pokemonId,
     Expression<int>? versionId,
     Expression<String>? versionName,
+    Expression<int>? gameIndex,
+    Expression<int>? generationId,
+    Expression<String>? generationName,
+    Expression<int>? versionGroupId,
+    Expression<String>? versionGroupName,
     Expression<String>? regionName,
+    Expression<String>? flavorTextEs,
+    Expression<String>? flavorTextEn,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
       if (pokemonId != null) 'pokemon_id': pokemonId,
       if (versionId != null) 'version_id': versionId,
       if (versionName != null) 'version_name': versionName,
+      if (gameIndex != null) 'game_index': gameIndex,
+      if (generationId != null) 'generation_id': generationId,
+      if (generationName != null) 'generation_name': generationName,
+      if (versionGroupId != null) 'version_group_id': versionGroupId,
+      if (versionGroupName != null) 'version_group_name': versionGroupName,
       if (regionName != null) 'region_name': regionName,
+      if (flavorTextEs != null) 'flavor_text_es': flavorTextEs,
+      if (flavorTextEn != null) 'flavor_text_en': flavorTextEn,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -5658,14 +6167,28 @@ class PokemonGameAppearancesCompanion
     Value<int>? pokemonId,
     Value<int>? versionId,
     Value<String>? versionName,
+    Value<int?>? gameIndex,
+    Value<int?>? generationId,
+    Value<String?>? generationName,
+    Value<int?>? versionGroupId,
+    Value<String?>? versionGroupName,
     Value<String?>? regionName,
+    Value<String?>? flavorTextEs,
+    Value<String?>? flavorTextEn,
     Value<int>? rowid,
   }) {
     return PokemonGameAppearancesCompanion(
       pokemonId: pokemonId ?? this.pokemonId,
       versionId: versionId ?? this.versionId,
       versionName: versionName ?? this.versionName,
+      gameIndex: gameIndex ?? this.gameIndex,
+      generationId: generationId ?? this.generationId,
+      generationName: generationName ?? this.generationName,
+      versionGroupId: versionGroupId ?? this.versionGroupId,
+      versionGroupName: versionGroupName ?? this.versionGroupName,
       regionName: regionName ?? this.regionName,
+      flavorTextEs: flavorTextEs ?? this.flavorTextEs,
+      flavorTextEn: flavorTextEn ?? this.flavorTextEn,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -5682,8 +6205,29 @@ class PokemonGameAppearancesCompanion
     if (versionName.present) {
       map['version_name'] = Variable<String>(versionName.value);
     }
+    if (gameIndex.present) {
+      map['game_index'] = Variable<int>(gameIndex.value);
+    }
+    if (generationId.present) {
+      map['generation_id'] = Variable<int>(generationId.value);
+    }
+    if (generationName.present) {
+      map['generation_name'] = Variable<String>(generationName.value);
+    }
+    if (versionGroupId.present) {
+      map['version_group_id'] = Variable<int>(versionGroupId.value);
+    }
+    if (versionGroupName.present) {
+      map['version_group_name'] = Variable<String>(versionGroupName.value);
+    }
     if (regionName.present) {
       map['region_name'] = Variable<String>(regionName.value);
+    }
+    if (flavorTextEs.present) {
+      map['flavor_text_es'] = Variable<String>(flavorTextEs.value);
+    }
+    if (flavorTextEn.present) {
+      map['flavor_text_en'] = Variable<String>(flavorTextEn.value);
     }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
@@ -5697,7 +6241,14 @@ class PokemonGameAppearancesCompanion
           ..write('pokemonId: $pokemonId, ')
           ..write('versionId: $versionId, ')
           ..write('versionName: $versionName, ')
+          ..write('gameIndex: $gameIndex, ')
+          ..write('generationId: $generationId, ')
+          ..write('generationName: $generationName, ')
+          ..write('versionGroupId: $versionGroupId, ')
+          ..write('versionGroupName: $versionGroupName, ')
           ..write('regionName: $regionName, ')
+          ..write('flavorTextEs: $flavorTextEs, ')
+          ..write('flavorTextEn: $flavorTextEn, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -7902,6 +8453,1075 @@ class CatalogPagesCompanion extends UpdateCompanion<CatalogPage> {
   }
 }
 
+class $PokemonGameSpritesTable extends PokemonGameSprites
+    with TableInfo<$PokemonGameSpritesTable, PokemonGameSprite> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $PokemonGameSpritesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _pokemonIdMeta = const VerificationMeta(
+    'pokemonId',
+  );
+  @override
+  late final GeneratedColumn<int> pokemonId = GeneratedColumn<int>(
+    'pokemon_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES pokemons (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _generationKeyMeta = const VerificationMeta(
+    'generationKey',
+  );
+  @override
+  late final GeneratedColumn<String> generationKey = GeneratedColumn<String>(
+    'generation_key',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _generationNameMeta = const VerificationMeta(
+    'generationName',
+  );
+  @override
+  late final GeneratedColumn<String> generationName = GeneratedColumn<String>(
+    'generation_name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _gameKeyMeta = const VerificationMeta(
+    'gameKey',
+  );
+  @override
+  late final GeneratedColumn<String> gameKey = GeneratedColumn<String>(
+    'game_key',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _gameNameMeta = const VerificationMeta(
+    'gameName',
+  );
+  @override
+  late final GeneratedColumn<String> gameName = GeneratedColumn<String>(
+    'game_name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _frontDefaultMeta = const VerificationMeta(
+    'frontDefault',
+  );
+  @override
+  late final GeneratedColumn<String> frontDefault = GeneratedColumn<String>(
+    'front_default',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _backDefaultMeta = const VerificationMeta(
+    'backDefault',
+  );
+  @override
+  late final GeneratedColumn<String> backDefault = GeneratedColumn<String>(
+    'back_default',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _frontShinyMeta = const VerificationMeta(
+    'frontShiny',
+  );
+  @override
+  late final GeneratedColumn<String> frontShiny = GeneratedColumn<String>(
+    'front_shiny',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _backShinyMeta = const VerificationMeta(
+    'backShiny',
+  );
+  @override
+  late final GeneratedColumn<String> backShiny = GeneratedColumn<String>(
+    'back_shiny',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _frontFemaleMeta = const VerificationMeta(
+    'frontFemale',
+  );
+  @override
+  late final GeneratedColumn<String> frontFemale = GeneratedColumn<String>(
+    'front_female',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _backFemaleMeta = const VerificationMeta(
+    'backFemale',
+  );
+  @override
+  late final GeneratedColumn<String> backFemale = GeneratedColumn<String>(
+    'back_female',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _frontShinyFemaleMeta = const VerificationMeta(
+    'frontShinyFemale',
+  );
+  @override
+  late final GeneratedColumn<String> frontShinyFemale = GeneratedColumn<String>(
+    'front_shiny_female',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _backShinyFemaleMeta = const VerificationMeta(
+    'backShinyFemale',
+  );
+  @override
+  late final GeneratedColumn<String> backShinyFemale = GeneratedColumn<String>(
+    'back_shiny_female',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    pokemonId,
+    generationKey,
+    generationName,
+    gameKey,
+    gameName,
+    frontDefault,
+    backDefault,
+    frontShiny,
+    backShiny,
+    frontFemale,
+    backFemale,
+    frontShinyFemale,
+    backShinyFemale,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'pokemon_game_sprites';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<PokemonGameSprite> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('pokemon_id')) {
+      context.handle(
+        _pokemonIdMeta,
+        pokemonId.isAcceptableOrUnknown(data['pokemon_id']!, _pokemonIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_pokemonIdMeta);
+    }
+    if (data.containsKey('generation_key')) {
+      context.handle(
+        _generationKeyMeta,
+        generationKey.isAcceptableOrUnknown(
+          data['generation_key']!,
+          _generationKeyMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_generationKeyMeta);
+    }
+    if (data.containsKey('generation_name')) {
+      context.handle(
+        _generationNameMeta,
+        generationName.isAcceptableOrUnknown(
+          data['generation_name']!,
+          _generationNameMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_generationNameMeta);
+    }
+    if (data.containsKey('game_key')) {
+      context.handle(
+        _gameKeyMeta,
+        gameKey.isAcceptableOrUnknown(data['game_key']!, _gameKeyMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_gameKeyMeta);
+    }
+    if (data.containsKey('game_name')) {
+      context.handle(
+        _gameNameMeta,
+        gameName.isAcceptableOrUnknown(data['game_name']!, _gameNameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_gameNameMeta);
+    }
+    if (data.containsKey('front_default')) {
+      context.handle(
+        _frontDefaultMeta,
+        frontDefault.isAcceptableOrUnknown(
+          data['front_default']!,
+          _frontDefaultMeta,
+        ),
+      );
+    }
+    if (data.containsKey('back_default')) {
+      context.handle(
+        _backDefaultMeta,
+        backDefault.isAcceptableOrUnknown(
+          data['back_default']!,
+          _backDefaultMeta,
+        ),
+      );
+    }
+    if (data.containsKey('front_shiny')) {
+      context.handle(
+        _frontShinyMeta,
+        frontShiny.isAcceptableOrUnknown(data['front_shiny']!, _frontShinyMeta),
+      );
+    }
+    if (data.containsKey('back_shiny')) {
+      context.handle(
+        _backShinyMeta,
+        backShiny.isAcceptableOrUnknown(data['back_shiny']!, _backShinyMeta),
+      );
+    }
+    if (data.containsKey('front_female')) {
+      context.handle(
+        _frontFemaleMeta,
+        frontFemale.isAcceptableOrUnknown(
+          data['front_female']!,
+          _frontFemaleMeta,
+        ),
+      );
+    }
+    if (data.containsKey('back_female')) {
+      context.handle(
+        _backFemaleMeta,
+        backFemale.isAcceptableOrUnknown(data['back_female']!, _backFemaleMeta),
+      );
+    }
+    if (data.containsKey('front_shiny_female')) {
+      context.handle(
+        _frontShinyFemaleMeta,
+        frontShinyFemale.isAcceptableOrUnknown(
+          data['front_shiny_female']!,
+          _frontShinyFemaleMeta,
+        ),
+      );
+    }
+    if (data.containsKey('back_shiny_female')) {
+      context.handle(
+        _backShinyFemaleMeta,
+        backShinyFemale.isAcceptableOrUnknown(
+          data['back_shiny_female']!,
+          _backShinyFemaleMeta,
+        ),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {pokemonId, generationKey, gameKey};
+  @override
+  PokemonGameSprite map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return PokemonGameSprite(
+      pokemonId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}pokemon_id'],
+      )!,
+      generationKey: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}generation_key'],
+      )!,
+      generationName: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}generation_name'],
+      )!,
+      gameKey: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}game_key'],
+      )!,
+      gameName: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}game_name'],
+      )!,
+      frontDefault: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}front_default'],
+      ),
+      backDefault: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}back_default'],
+      ),
+      frontShiny: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}front_shiny'],
+      ),
+      backShiny: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}back_shiny'],
+      ),
+      frontFemale: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}front_female'],
+      ),
+      backFemale: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}back_female'],
+      ),
+      frontShinyFemale: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}front_shiny_female'],
+      ),
+      backShinyFemale: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}back_shiny_female'],
+      ),
+    );
+  }
+
+  @override
+  $PokemonGameSpritesTable createAlias(String alias) {
+    return $PokemonGameSpritesTable(attachedDatabase, alias);
+  }
+}
+
+class PokemonGameSprite extends DataClass
+    implements Insertable<PokemonGameSprite> {
+  final int pokemonId;
+  final String generationKey;
+  final String generationName;
+  final String gameKey;
+  final String gameName;
+  final String? frontDefault;
+  final String? backDefault;
+  final String? frontShiny;
+  final String? backShiny;
+  final String? frontFemale;
+  final String? backFemale;
+  final String? frontShinyFemale;
+  final String? backShinyFemale;
+  const PokemonGameSprite({
+    required this.pokemonId,
+    required this.generationKey,
+    required this.generationName,
+    required this.gameKey,
+    required this.gameName,
+    this.frontDefault,
+    this.backDefault,
+    this.frontShiny,
+    this.backShiny,
+    this.frontFemale,
+    this.backFemale,
+    this.frontShinyFemale,
+    this.backShinyFemale,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['pokemon_id'] = Variable<int>(pokemonId);
+    map['generation_key'] = Variable<String>(generationKey);
+    map['generation_name'] = Variable<String>(generationName);
+    map['game_key'] = Variable<String>(gameKey);
+    map['game_name'] = Variable<String>(gameName);
+    if (!nullToAbsent || frontDefault != null) {
+      map['front_default'] = Variable<String>(frontDefault);
+    }
+    if (!nullToAbsent || backDefault != null) {
+      map['back_default'] = Variable<String>(backDefault);
+    }
+    if (!nullToAbsent || frontShiny != null) {
+      map['front_shiny'] = Variable<String>(frontShiny);
+    }
+    if (!nullToAbsent || backShiny != null) {
+      map['back_shiny'] = Variable<String>(backShiny);
+    }
+    if (!nullToAbsent || frontFemale != null) {
+      map['front_female'] = Variable<String>(frontFemale);
+    }
+    if (!nullToAbsent || backFemale != null) {
+      map['back_female'] = Variable<String>(backFemale);
+    }
+    if (!nullToAbsent || frontShinyFemale != null) {
+      map['front_shiny_female'] = Variable<String>(frontShinyFemale);
+    }
+    if (!nullToAbsent || backShinyFemale != null) {
+      map['back_shiny_female'] = Variable<String>(backShinyFemale);
+    }
+    return map;
+  }
+
+  PokemonGameSpritesCompanion toCompanion(bool nullToAbsent) {
+    return PokemonGameSpritesCompanion(
+      pokemonId: Value(pokemonId),
+      generationKey: Value(generationKey),
+      generationName: Value(generationName),
+      gameKey: Value(gameKey),
+      gameName: Value(gameName),
+      frontDefault: frontDefault == null && nullToAbsent
+          ? const Value.absent()
+          : Value(frontDefault),
+      backDefault: backDefault == null && nullToAbsent
+          ? const Value.absent()
+          : Value(backDefault),
+      frontShiny: frontShiny == null && nullToAbsent
+          ? const Value.absent()
+          : Value(frontShiny),
+      backShiny: backShiny == null && nullToAbsent
+          ? const Value.absent()
+          : Value(backShiny),
+      frontFemale: frontFemale == null && nullToAbsent
+          ? const Value.absent()
+          : Value(frontFemale),
+      backFemale: backFemale == null && nullToAbsent
+          ? const Value.absent()
+          : Value(backFemale),
+      frontShinyFemale: frontShinyFemale == null && nullToAbsent
+          ? const Value.absent()
+          : Value(frontShinyFemale),
+      backShinyFemale: backShinyFemale == null && nullToAbsent
+          ? const Value.absent()
+          : Value(backShinyFemale),
+    );
+  }
+
+  factory PokemonGameSprite.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return PokemonGameSprite(
+      pokemonId: serializer.fromJson<int>(json['pokemonId']),
+      generationKey: serializer.fromJson<String>(json['generationKey']),
+      generationName: serializer.fromJson<String>(json['generationName']),
+      gameKey: serializer.fromJson<String>(json['gameKey']),
+      gameName: serializer.fromJson<String>(json['gameName']),
+      frontDefault: serializer.fromJson<String?>(json['frontDefault']),
+      backDefault: serializer.fromJson<String?>(json['backDefault']),
+      frontShiny: serializer.fromJson<String?>(json['frontShiny']),
+      backShiny: serializer.fromJson<String?>(json['backShiny']),
+      frontFemale: serializer.fromJson<String?>(json['frontFemale']),
+      backFemale: serializer.fromJson<String?>(json['backFemale']),
+      frontShinyFemale: serializer.fromJson<String?>(json['frontShinyFemale']),
+      backShinyFemale: serializer.fromJson<String?>(json['backShinyFemale']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'pokemonId': serializer.toJson<int>(pokemonId),
+      'generationKey': serializer.toJson<String>(generationKey),
+      'generationName': serializer.toJson<String>(generationName),
+      'gameKey': serializer.toJson<String>(gameKey),
+      'gameName': serializer.toJson<String>(gameName),
+      'frontDefault': serializer.toJson<String?>(frontDefault),
+      'backDefault': serializer.toJson<String?>(backDefault),
+      'frontShiny': serializer.toJson<String?>(frontShiny),
+      'backShiny': serializer.toJson<String?>(backShiny),
+      'frontFemale': serializer.toJson<String?>(frontFemale),
+      'backFemale': serializer.toJson<String?>(backFemale),
+      'frontShinyFemale': serializer.toJson<String?>(frontShinyFemale),
+      'backShinyFemale': serializer.toJson<String?>(backShinyFemale),
+    };
+  }
+
+  PokemonGameSprite copyWith({
+    int? pokemonId,
+    String? generationKey,
+    String? generationName,
+    String? gameKey,
+    String? gameName,
+    Value<String?> frontDefault = const Value.absent(),
+    Value<String?> backDefault = const Value.absent(),
+    Value<String?> frontShiny = const Value.absent(),
+    Value<String?> backShiny = const Value.absent(),
+    Value<String?> frontFemale = const Value.absent(),
+    Value<String?> backFemale = const Value.absent(),
+    Value<String?> frontShinyFemale = const Value.absent(),
+    Value<String?> backShinyFemale = const Value.absent(),
+  }) => PokemonGameSprite(
+    pokemonId: pokemonId ?? this.pokemonId,
+    generationKey: generationKey ?? this.generationKey,
+    generationName: generationName ?? this.generationName,
+    gameKey: gameKey ?? this.gameKey,
+    gameName: gameName ?? this.gameName,
+    frontDefault: frontDefault.present ? frontDefault.value : this.frontDefault,
+    backDefault: backDefault.present ? backDefault.value : this.backDefault,
+    frontShiny: frontShiny.present ? frontShiny.value : this.frontShiny,
+    backShiny: backShiny.present ? backShiny.value : this.backShiny,
+    frontFemale: frontFemale.present ? frontFemale.value : this.frontFemale,
+    backFemale: backFemale.present ? backFemale.value : this.backFemale,
+    frontShinyFemale: frontShinyFemale.present
+        ? frontShinyFemale.value
+        : this.frontShinyFemale,
+    backShinyFemale: backShinyFemale.present
+        ? backShinyFemale.value
+        : this.backShinyFemale,
+  );
+  PokemonGameSprite copyWithCompanion(PokemonGameSpritesCompanion data) {
+    return PokemonGameSprite(
+      pokemonId: data.pokemonId.present ? data.pokemonId.value : this.pokemonId,
+      generationKey: data.generationKey.present
+          ? data.generationKey.value
+          : this.generationKey,
+      generationName: data.generationName.present
+          ? data.generationName.value
+          : this.generationName,
+      gameKey: data.gameKey.present ? data.gameKey.value : this.gameKey,
+      gameName: data.gameName.present ? data.gameName.value : this.gameName,
+      frontDefault: data.frontDefault.present
+          ? data.frontDefault.value
+          : this.frontDefault,
+      backDefault: data.backDefault.present
+          ? data.backDefault.value
+          : this.backDefault,
+      frontShiny: data.frontShiny.present
+          ? data.frontShiny.value
+          : this.frontShiny,
+      backShiny: data.backShiny.present ? data.backShiny.value : this.backShiny,
+      frontFemale: data.frontFemale.present
+          ? data.frontFemale.value
+          : this.frontFemale,
+      backFemale: data.backFemale.present
+          ? data.backFemale.value
+          : this.backFemale,
+      frontShinyFemale: data.frontShinyFemale.present
+          ? data.frontShinyFemale.value
+          : this.frontShinyFemale,
+      backShinyFemale: data.backShinyFemale.present
+          ? data.backShinyFemale.value
+          : this.backShinyFemale,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PokemonGameSprite(')
+          ..write('pokemonId: $pokemonId, ')
+          ..write('generationKey: $generationKey, ')
+          ..write('generationName: $generationName, ')
+          ..write('gameKey: $gameKey, ')
+          ..write('gameName: $gameName, ')
+          ..write('frontDefault: $frontDefault, ')
+          ..write('backDefault: $backDefault, ')
+          ..write('frontShiny: $frontShiny, ')
+          ..write('backShiny: $backShiny, ')
+          ..write('frontFemale: $frontFemale, ')
+          ..write('backFemale: $backFemale, ')
+          ..write('frontShinyFemale: $frontShinyFemale, ')
+          ..write('backShinyFemale: $backShinyFemale')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    pokemonId,
+    generationKey,
+    generationName,
+    gameKey,
+    gameName,
+    frontDefault,
+    backDefault,
+    frontShiny,
+    backShiny,
+    frontFemale,
+    backFemale,
+    frontShinyFemale,
+    backShinyFemale,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is PokemonGameSprite &&
+          other.pokemonId == this.pokemonId &&
+          other.generationKey == this.generationKey &&
+          other.generationName == this.generationName &&
+          other.gameKey == this.gameKey &&
+          other.gameName == this.gameName &&
+          other.frontDefault == this.frontDefault &&
+          other.backDefault == this.backDefault &&
+          other.frontShiny == this.frontShiny &&
+          other.backShiny == this.backShiny &&
+          other.frontFemale == this.frontFemale &&
+          other.backFemale == this.backFemale &&
+          other.frontShinyFemale == this.frontShinyFemale &&
+          other.backShinyFemale == this.backShinyFemale);
+}
+
+class PokemonGameSpritesCompanion extends UpdateCompanion<PokemonGameSprite> {
+  final Value<int> pokemonId;
+  final Value<String> generationKey;
+  final Value<String> generationName;
+  final Value<String> gameKey;
+  final Value<String> gameName;
+  final Value<String?> frontDefault;
+  final Value<String?> backDefault;
+  final Value<String?> frontShiny;
+  final Value<String?> backShiny;
+  final Value<String?> frontFemale;
+  final Value<String?> backFemale;
+  final Value<String?> frontShinyFemale;
+  final Value<String?> backShinyFemale;
+  final Value<int> rowid;
+  const PokemonGameSpritesCompanion({
+    this.pokemonId = const Value.absent(),
+    this.generationKey = const Value.absent(),
+    this.generationName = const Value.absent(),
+    this.gameKey = const Value.absent(),
+    this.gameName = const Value.absent(),
+    this.frontDefault = const Value.absent(),
+    this.backDefault = const Value.absent(),
+    this.frontShiny = const Value.absent(),
+    this.backShiny = const Value.absent(),
+    this.frontFemale = const Value.absent(),
+    this.backFemale = const Value.absent(),
+    this.frontShinyFemale = const Value.absent(),
+    this.backShinyFemale = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  PokemonGameSpritesCompanion.insert({
+    required int pokemonId,
+    required String generationKey,
+    required String generationName,
+    required String gameKey,
+    required String gameName,
+    this.frontDefault = const Value.absent(),
+    this.backDefault = const Value.absent(),
+    this.frontShiny = const Value.absent(),
+    this.backShiny = const Value.absent(),
+    this.frontFemale = const Value.absent(),
+    this.backFemale = const Value.absent(),
+    this.frontShinyFemale = const Value.absent(),
+    this.backShinyFemale = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : pokemonId = Value(pokemonId),
+       generationKey = Value(generationKey),
+       generationName = Value(generationName),
+       gameKey = Value(gameKey),
+       gameName = Value(gameName);
+  static Insertable<PokemonGameSprite> custom({
+    Expression<int>? pokemonId,
+    Expression<String>? generationKey,
+    Expression<String>? generationName,
+    Expression<String>? gameKey,
+    Expression<String>? gameName,
+    Expression<String>? frontDefault,
+    Expression<String>? backDefault,
+    Expression<String>? frontShiny,
+    Expression<String>? backShiny,
+    Expression<String>? frontFemale,
+    Expression<String>? backFemale,
+    Expression<String>? frontShinyFemale,
+    Expression<String>? backShinyFemale,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (pokemonId != null) 'pokemon_id': pokemonId,
+      if (generationKey != null) 'generation_key': generationKey,
+      if (generationName != null) 'generation_name': generationName,
+      if (gameKey != null) 'game_key': gameKey,
+      if (gameName != null) 'game_name': gameName,
+      if (frontDefault != null) 'front_default': frontDefault,
+      if (backDefault != null) 'back_default': backDefault,
+      if (frontShiny != null) 'front_shiny': frontShiny,
+      if (backShiny != null) 'back_shiny': backShiny,
+      if (frontFemale != null) 'front_female': frontFemale,
+      if (backFemale != null) 'back_female': backFemale,
+      if (frontShinyFemale != null) 'front_shiny_female': frontShinyFemale,
+      if (backShinyFemale != null) 'back_shiny_female': backShinyFemale,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  PokemonGameSpritesCompanion copyWith({
+    Value<int>? pokemonId,
+    Value<String>? generationKey,
+    Value<String>? generationName,
+    Value<String>? gameKey,
+    Value<String>? gameName,
+    Value<String?>? frontDefault,
+    Value<String?>? backDefault,
+    Value<String?>? frontShiny,
+    Value<String?>? backShiny,
+    Value<String?>? frontFemale,
+    Value<String?>? backFemale,
+    Value<String?>? frontShinyFemale,
+    Value<String?>? backShinyFemale,
+    Value<int>? rowid,
+  }) {
+    return PokemonGameSpritesCompanion(
+      pokemonId: pokemonId ?? this.pokemonId,
+      generationKey: generationKey ?? this.generationKey,
+      generationName: generationName ?? this.generationName,
+      gameKey: gameKey ?? this.gameKey,
+      gameName: gameName ?? this.gameName,
+      frontDefault: frontDefault ?? this.frontDefault,
+      backDefault: backDefault ?? this.backDefault,
+      frontShiny: frontShiny ?? this.frontShiny,
+      backShiny: backShiny ?? this.backShiny,
+      frontFemale: frontFemale ?? this.frontFemale,
+      backFemale: backFemale ?? this.backFemale,
+      frontShinyFemale: frontShinyFemale ?? this.frontShinyFemale,
+      backShinyFemale: backShinyFemale ?? this.backShinyFemale,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (pokemonId.present) {
+      map['pokemon_id'] = Variable<int>(pokemonId.value);
+    }
+    if (generationKey.present) {
+      map['generation_key'] = Variable<String>(generationKey.value);
+    }
+    if (generationName.present) {
+      map['generation_name'] = Variable<String>(generationName.value);
+    }
+    if (gameKey.present) {
+      map['game_key'] = Variable<String>(gameKey.value);
+    }
+    if (gameName.present) {
+      map['game_name'] = Variable<String>(gameName.value);
+    }
+    if (frontDefault.present) {
+      map['front_default'] = Variable<String>(frontDefault.value);
+    }
+    if (backDefault.present) {
+      map['back_default'] = Variable<String>(backDefault.value);
+    }
+    if (frontShiny.present) {
+      map['front_shiny'] = Variable<String>(frontShiny.value);
+    }
+    if (backShiny.present) {
+      map['back_shiny'] = Variable<String>(backShiny.value);
+    }
+    if (frontFemale.present) {
+      map['front_female'] = Variable<String>(frontFemale.value);
+    }
+    if (backFemale.present) {
+      map['back_female'] = Variable<String>(backFemale.value);
+    }
+    if (frontShinyFemale.present) {
+      map['front_shiny_female'] = Variable<String>(frontShinyFemale.value);
+    }
+    if (backShinyFemale.present) {
+      map['back_shiny_female'] = Variable<String>(backShinyFemale.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PokemonGameSpritesCompanion(')
+          ..write('pokemonId: $pokemonId, ')
+          ..write('generationKey: $generationKey, ')
+          ..write('generationName: $generationName, ')
+          ..write('gameKey: $gameKey, ')
+          ..write('gameName: $gameName, ')
+          ..write('frontDefault: $frontDefault, ')
+          ..write('backDefault: $backDefault, ')
+          ..write('frontShiny: $frontShiny, ')
+          ..write('backShiny: $backShiny, ')
+          ..write('frontFemale: $frontFemale, ')
+          ..write('backFemale: $backFemale, ')
+          ..write('frontShinyFemale: $frontShinyFemale, ')
+          ..write('backShinyFemale: $backShinyFemale, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $PokemonCriesTable extends PokemonCries
+    with TableInfo<$PokemonCriesTable, PokemonCry> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $PokemonCriesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _pokemonIdMeta = const VerificationMeta(
+    'pokemonId',
+  );
+  @override
+  late final GeneratedColumn<int> pokemonId = GeneratedColumn<int>(
+    'pokemon_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES pokemons (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _latestUrlMeta = const VerificationMeta(
+    'latestUrl',
+  );
+  @override
+  late final GeneratedColumn<String> latestUrl = GeneratedColumn<String>(
+    'latest_url',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _legacyUrlMeta = const VerificationMeta(
+    'legacyUrl',
+  );
+  @override
+  late final GeneratedColumn<String> legacyUrl = GeneratedColumn<String>(
+    'legacy_url',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [pokemonId, latestUrl, legacyUrl];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'pokemon_cries';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<PokemonCry> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('pokemon_id')) {
+      context.handle(
+        _pokemonIdMeta,
+        pokemonId.isAcceptableOrUnknown(data['pokemon_id']!, _pokemonIdMeta),
+      );
+    }
+    if (data.containsKey('latest_url')) {
+      context.handle(
+        _latestUrlMeta,
+        latestUrl.isAcceptableOrUnknown(data['latest_url']!, _latestUrlMeta),
+      );
+    }
+    if (data.containsKey('legacy_url')) {
+      context.handle(
+        _legacyUrlMeta,
+        legacyUrl.isAcceptableOrUnknown(data['legacy_url']!, _legacyUrlMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {pokemonId};
+  @override
+  PokemonCry map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return PokemonCry(
+      pokemonId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}pokemon_id'],
+      )!,
+      latestUrl: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}latest_url'],
+      ),
+      legacyUrl: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}legacy_url'],
+      ),
+    );
+  }
+
+  @override
+  $PokemonCriesTable createAlias(String alias) {
+    return $PokemonCriesTable(attachedDatabase, alias);
+  }
+}
+
+class PokemonCry extends DataClass implements Insertable<PokemonCry> {
+  final int pokemonId;
+  final String? latestUrl;
+  final String? legacyUrl;
+  const PokemonCry({required this.pokemonId, this.latestUrl, this.legacyUrl});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['pokemon_id'] = Variable<int>(pokemonId);
+    if (!nullToAbsent || latestUrl != null) {
+      map['latest_url'] = Variable<String>(latestUrl);
+    }
+    if (!nullToAbsent || legacyUrl != null) {
+      map['legacy_url'] = Variable<String>(legacyUrl);
+    }
+    return map;
+  }
+
+  PokemonCriesCompanion toCompanion(bool nullToAbsent) {
+    return PokemonCriesCompanion(
+      pokemonId: Value(pokemonId),
+      latestUrl: latestUrl == null && nullToAbsent
+          ? const Value.absent()
+          : Value(latestUrl),
+      legacyUrl: legacyUrl == null && nullToAbsent
+          ? const Value.absent()
+          : Value(legacyUrl),
+    );
+  }
+
+  factory PokemonCry.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return PokemonCry(
+      pokemonId: serializer.fromJson<int>(json['pokemonId']),
+      latestUrl: serializer.fromJson<String?>(json['latestUrl']),
+      legacyUrl: serializer.fromJson<String?>(json['legacyUrl']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'pokemonId': serializer.toJson<int>(pokemonId),
+      'latestUrl': serializer.toJson<String?>(latestUrl),
+      'legacyUrl': serializer.toJson<String?>(legacyUrl),
+    };
+  }
+
+  PokemonCry copyWith({
+    int? pokemonId,
+    Value<String?> latestUrl = const Value.absent(),
+    Value<String?> legacyUrl = const Value.absent(),
+  }) => PokemonCry(
+    pokemonId: pokemonId ?? this.pokemonId,
+    latestUrl: latestUrl.present ? latestUrl.value : this.latestUrl,
+    legacyUrl: legacyUrl.present ? legacyUrl.value : this.legacyUrl,
+  );
+  PokemonCry copyWithCompanion(PokemonCriesCompanion data) {
+    return PokemonCry(
+      pokemonId: data.pokemonId.present ? data.pokemonId.value : this.pokemonId,
+      latestUrl: data.latestUrl.present ? data.latestUrl.value : this.latestUrl,
+      legacyUrl: data.legacyUrl.present ? data.legacyUrl.value : this.legacyUrl,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PokemonCry(')
+          ..write('pokemonId: $pokemonId, ')
+          ..write('latestUrl: $latestUrl, ')
+          ..write('legacyUrl: $legacyUrl')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(pokemonId, latestUrl, legacyUrl);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is PokemonCry &&
+          other.pokemonId == this.pokemonId &&
+          other.latestUrl == this.latestUrl &&
+          other.legacyUrl == this.legacyUrl);
+}
+
+class PokemonCriesCompanion extends UpdateCompanion<PokemonCry> {
+  final Value<int> pokemonId;
+  final Value<String?> latestUrl;
+  final Value<String?> legacyUrl;
+  const PokemonCriesCompanion({
+    this.pokemonId = const Value.absent(),
+    this.latestUrl = const Value.absent(),
+    this.legacyUrl = const Value.absent(),
+  });
+  PokemonCriesCompanion.insert({
+    this.pokemonId = const Value.absent(),
+    this.latestUrl = const Value.absent(),
+    this.legacyUrl = const Value.absent(),
+  });
+  static Insertable<PokemonCry> custom({
+    Expression<int>? pokemonId,
+    Expression<String>? latestUrl,
+    Expression<String>? legacyUrl,
+  }) {
+    return RawValuesInsertable({
+      if (pokemonId != null) 'pokemon_id': pokemonId,
+      if (latestUrl != null) 'latest_url': latestUrl,
+      if (legacyUrl != null) 'legacy_url': legacyUrl,
+    });
+  }
+
+  PokemonCriesCompanion copyWith({
+    Value<int>? pokemonId,
+    Value<String?>? latestUrl,
+    Value<String?>? legacyUrl,
+  }) {
+    return PokemonCriesCompanion(
+      pokemonId: pokemonId ?? this.pokemonId,
+      latestUrl: latestUrl ?? this.latestUrl,
+      legacyUrl: legacyUrl ?? this.legacyUrl,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (pokemonId.present) {
+      map['pokemon_id'] = Variable<int>(pokemonId.value);
+    }
+    if (latestUrl.present) {
+      map['latest_url'] = Variable<String>(latestUrl.value);
+    }
+    if (legacyUrl.present) {
+      map['legacy_url'] = Variable<String>(legacyUrl.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PokemonCriesCompanion(')
+          ..write('pokemonId: $pokemonId, ')
+          ..write('latestUrl: $latestUrl, ')
+          ..write('legacyUrl: $legacyUrl')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -7936,6 +9556,9 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   );
   late final $SyncMetadataTable syncMetadata = $SyncMetadataTable(this);
   late final $CatalogPagesTable catalogPages = $CatalogPagesTable(this);
+  late final $PokemonGameSpritesTable pokemonGameSprites =
+      $PokemonGameSpritesTable(this);
+  late final $PokemonCriesTable pokemonCries = $PokemonCriesTable(this);
   late final Index idxPokemonName = Index(
     'idx_pokemon_name',
     'CREATE INDEX idx_pokemon_name ON pokemons (name)',
@@ -7985,6 +9608,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     userPreferences,
     syncMetadata,
     catalogPages,
+    pokemonGameSprites,
+    pokemonCries,
     idxPokemonName,
     idxPokemonSpecies,
     idxPokemonTotal,
@@ -7999,6 +9624,20 @@ abstract class _$AppDatabase extends GeneratedDatabase {
       ),
       result: [TableUpdate('pokemon_forms', kind: UpdateKind.delete)],
     ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'pokemons',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('pokemon_game_sprites', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'pokemons',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('pokemon_cries', kind: UpdateKind.delete)],
+    ),
   ]);
 }
 
@@ -8010,6 +9649,9 @@ typedef $$PokemonSpeciesTableCreateCompanionBuilder =
       Value<int?> evolutionChainId,
       Value<bool> isLegendary,
       Value<bool> isMythical,
+      Value<int?> genderRate,
+      Value<bool?> hasGenderDifferences,
+      Value<String?> habitatName,
     });
 typedef $$PokemonSpeciesTableUpdateCompanionBuilder =
     PokemonSpeciesCompanion Function({
@@ -8019,6 +9661,9 @@ typedef $$PokemonSpeciesTableUpdateCompanionBuilder =
       Value<int?> evolutionChainId,
       Value<bool> isLegendary,
       Value<bool> isMythical,
+      Value<int?> genderRate,
+      Value<bool?> hasGenderDifferences,
+      Value<String?> habitatName,
     });
 
 final class $$PokemonSpeciesTableReferences
@@ -8104,6 +9749,21 @@ class $$PokemonSpeciesTableFilterComposer
 
   ColumnFilters<bool> get isMythical => $composableBuilder(
     column: $table.isMythical,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get genderRate => $composableBuilder(
+    column: $table.genderRate,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get hasGenderDifferences => $composableBuilder(
+    column: $table.hasGenderDifferences,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get habitatName => $composableBuilder(
+    column: $table.habitatName,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -8196,6 +9856,21 @@ class $$PokemonSpeciesTableOrderingComposer
     column: $table.isMythical,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<int> get genderRate => $composableBuilder(
+    column: $table.genderRate,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get hasGenderDifferences => $composableBuilder(
+    column: $table.hasGenderDifferences,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get habitatName => $composableBuilder(
+    column: $table.habitatName,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$PokemonSpeciesTableAnnotationComposer
@@ -8230,6 +9905,21 @@ class $$PokemonSpeciesTableAnnotationComposer
 
   GeneratedColumn<bool> get isMythical => $composableBuilder(
     column: $table.isMythical,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get genderRate => $composableBuilder(
+    column: $table.genderRate,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get hasGenderDifferences => $composableBuilder(
+    column: $table.hasGenderDifferences,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get habitatName => $composableBuilder(
+    column: $table.habitatName,
     builder: (column) => column,
   );
 
@@ -8320,6 +10010,9 @@ class $$PokemonSpeciesTableTableManager
                 Value<int?> evolutionChainId = const Value.absent(),
                 Value<bool> isLegendary = const Value.absent(),
                 Value<bool> isMythical = const Value.absent(),
+                Value<int?> genderRate = const Value.absent(),
+                Value<bool?> hasGenderDifferences = const Value.absent(),
+                Value<String?> habitatName = const Value.absent(),
               }) => PokemonSpeciesCompanion(
                 id: id,
                 name: name,
@@ -8327,6 +10020,9 @@ class $$PokemonSpeciesTableTableManager
                 evolutionChainId: evolutionChainId,
                 isLegendary: isLegendary,
                 isMythical: isMythical,
+                genderRate: genderRate,
+                hasGenderDifferences: hasGenderDifferences,
+                habitatName: habitatName,
               ),
           createCompanionCallback:
               ({
@@ -8336,6 +10032,9 @@ class $$PokemonSpeciesTableTableManager
                 Value<int?> evolutionChainId = const Value.absent(),
                 Value<bool> isLegendary = const Value.absent(),
                 Value<bool> isMythical = const Value.absent(),
+                Value<int?> genderRate = const Value.absent(),
+                Value<bool?> hasGenderDifferences = const Value.absent(),
+                Value<String?> habitatName = const Value.absent(),
               }) => PokemonSpeciesCompanion.insert(
                 id: id,
                 name: name,
@@ -8343,6 +10042,9 @@ class $$PokemonSpeciesTableTableManager
                 evolutionChainId: evolutionChainId,
                 isLegendary: isLegendary,
                 isMythical: isMythical,
+                genderRate: genderRate,
+                hasGenderDifferences: hasGenderDifferences,
+                habitatName: habitatName,
               ),
           withReferenceMapper: (p0) => p0
               .map(
@@ -8620,6 +10322,45 @@ final class $$PokemonsTableReferences
       manager.$state.copyWith(prefetchedData: cache),
     );
   }
+
+  static MultiTypedResultKey<$PokemonGameSpritesTable, List<PokemonGameSprite>>
+  _pokemonGameSpritesRefsTable(_$AppDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.pokemonGameSprites,
+        aliasName: 'pokemons__id__pokemon_game_sprites__pokemon_id',
+      );
+
+  $$PokemonGameSpritesTableProcessedTableManager get pokemonGameSpritesRefs {
+    final manager = $$PokemonGameSpritesTableTableManager(
+      $_db,
+      $_db.pokemonGameSprites,
+    ).filter((f) => f.pokemonId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _pokemonGameSpritesRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$PokemonCriesTable, List<PokemonCry>>
+  _pokemonCriesRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.pokemonCries,
+    aliasName: 'pokemons__id__pokemon_cries__pokemon_id',
+  );
+
+  $$PokemonCriesTableProcessedTableManager get pokemonCriesRefs {
+    final manager = $$PokemonCriesTableTableManager(
+      $_db,
+      $_db.pokemonCries,
+    ).filter((f) => f.pokemonId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_pokemonCriesRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
 }
 
 class $$PokemonsTableFilterComposer
@@ -8881,6 +10622,56 @@ class $$PokemonsTableFilterComposer
           }) => $$FavoritesTableFilterComposer(
             $db: $db,
             $table: $db.favorites,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> pokemonGameSpritesRefs(
+    Expression<bool> Function($$PokemonGameSpritesTableFilterComposer f) f,
+  ) {
+    final $$PokemonGameSpritesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.pokemonGameSprites,
+      getReferencedColumn: (t) => t.pokemonId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PokemonGameSpritesTableFilterComposer(
+            $db: $db,
+            $table: $db.pokemonGameSprites,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> pokemonCriesRefs(
+    Expression<bool> Function($$PokemonCriesTableFilterComposer f) f,
+  ) {
+    final $$PokemonCriesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.pokemonCries,
+      getReferencedColumn: (t) => t.pokemonId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PokemonCriesTableFilterComposer(
+            $db: $db,
+            $table: $db.pokemonCries,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -9214,6 +11005,57 @@ class $$PokemonsTableAnnotationComposer
     );
     return f(composer);
   }
+
+  Expression<T> pokemonGameSpritesRefs<T extends Object>(
+    Expression<T> Function($$PokemonGameSpritesTableAnnotationComposer a) f,
+  ) {
+    final $$PokemonGameSpritesTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.pokemonGameSprites,
+          getReferencedColumn: (t) => t.pokemonId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$PokemonGameSpritesTableAnnotationComposer(
+                $db: $db,
+                $table: $db.pokemonGameSprites,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
+
+  Expression<T> pokemonCriesRefs<T extends Object>(
+    Expression<T> Function($$PokemonCriesTableAnnotationComposer a) f,
+  ) {
+    final $$PokemonCriesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.pokemonCries,
+      getReferencedColumn: (t) => t.pokemonId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PokemonCriesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.pokemonCries,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$PokemonsTableTableManager
@@ -9239,6 +11081,8 @@ class $$PokemonsTableTableManager
             bool pokemonImagesRefs,
             bool pokemonGameAppearancesRefs,
             bool favoritesRefs,
+            bool pokemonGameSpritesRefs,
+            bool pokemonCriesRefs,
           })
         > {
   $$PokemonsTableTableManager(_$AppDatabase db, $PokemonsTable table)
@@ -9311,6 +11155,8 @@ class $$PokemonsTableTableManager
                 pokemonImagesRefs = false,
                 pokemonGameAppearancesRefs = false,
                 favoritesRefs = false,
+                pokemonGameSpritesRefs = false,
+                pokemonCriesRefs = false,
               }) {
                 return PrefetchHooks(
                   db: db,
@@ -9323,6 +11169,8 @@ class $$PokemonsTableTableManager
                     if (pokemonImagesRefs) db.pokemonImages,
                     if (pokemonGameAppearancesRefs) db.pokemonGameAppearances,
                     if (favoritesRefs) db.favorites,
+                    if (pokemonGameSpritesRefs) db.pokemonGameSprites,
+                    if (pokemonCriesRefs) db.pokemonCries,
                   ],
                   addJoins:
                       <
@@ -9516,6 +11364,46 @@ class $$PokemonsTableTableManager
                           referencedColumn: 'pokemon_id',
                           typedResults: items,
                         ),
+                      if (pokemonGameSpritesRefs)
+                        await $_getPrefetchedDataByColumns<
+                          PokemonRow,
+                          $PokemonsTable,
+                          PokemonGameSprite,
+                          $PokemonGameSpritesTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$PokemonsTableReferences
+                              ._pokemonGameSpritesRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$PokemonsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).pokemonGameSpritesRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'pokemon_id',
+                          typedResults: items,
+                        ),
+                      if (pokemonCriesRefs)
+                        await $_getPrefetchedDataByColumns<
+                          PokemonRow,
+                          $PokemonsTable,
+                          PokemonCry,
+                          $PokemonCriesTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$PokemonsTableReferences
+                              ._pokemonCriesRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$PokemonsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).pokemonCriesRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'pokemon_id',
+                          typedResults: items,
+                        ),
                     ];
                   },
                 );
@@ -9546,6 +11434,8 @@ typedef $$PokemonsTableProcessedTableManager =
         bool pokemonImagesRefs,
         bool pokemonGameAppearancesRefs,
         bool favoritesRefs,
+        bool pokemonGameSpritesRefs,
+        bool pokemonCriesRefs,
       })
     >;
 typedef $$TypesTableCreateCompanionBuilder = TypesCompanion Function({
@@ -13980,7 +15870,14 @@ typedef $$PokemonGameAppearancesTableCreateCompanionBuilder =
       required int pokemonId,
       required int versionId,
       required String versionName,
+      Value<int?> gameIndex,
+      Value<int?> generationId,
+      Value<String?> generationName,
+      Value<int?> versionGroupId,
+      Value<String?> versionGroupName,
       Value<String?> regionName,
+      Value<String?> flavorTextEs,
+      Value<String?> flavorTextEn,
       Value<int> rowid,
     });
 typedef $$PokemonGameAppearancesTableUpdateCompanionBuilder =
@@ -13988,7 +15885,14 @@ typedef $$PokemonGameAppearancesTableUpdateCompanionBuilder =
       Value<int> pokemonId,
       Value<int> versionId,
       Value<String> versionName,
+      Value<int?> gameIndex,
+      Value<int?> generationId,
+      Value<String?> generationName,
+      Value<int?> versionGroupId,
+      Value<String?> versionGroupName,
       Value<String?> regionName,
+      Value<String?> flavorTextEs,
+      Value<String?> flavorTextEn,
       Value<int> rowid,
     });
 
@@ -14042,8 +15946,43 @@ class $$PokemonGameAppearancesTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
+  ColumnFilters<int> get gameIndex => $composableBuilder(
+    column: $table.gameIndex,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get generationId => $composableBuilder(
+    column: $table.generationId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get generationName => $composableBuilder(
+    column: $table.generationName,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get versionGroupId => $composableBuilder(
+    column: $table.versionGroupId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get versionGroupName => $composableBuilder(
+    column: $table.versionGroupName,
+    builder: (column) => ColumnFilters(column),
+  );
+
   ColumnFilters<String> get regionName => $composableBuilder(
     column: $table.regionName,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get flavorTextEs => $composableBuilder(
+    column: $table.flavorTextEs,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get flavorTextEn => $composableBuilder(
+    column: $table.flavorTextEn,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -14090,8 +16029,43 @@ class $$PokemonGameAppearancesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<int> get gameIndex => $composableBuilder(
+    column: $table.gameIndex,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get generationId => $composableBuilder(
+    column: $table.generationId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get generationName => $composableBuilder(
+    column: $table.generationName,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get versionGroupId => $composableBuilder(
+    column: $table.versionGroupId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get versionGroupName => $composableBuilder(
+    column: $table.versionGroupName,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get regionName => $composableBuilder(
     column: $table.regionName,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get flavorTextEs => $composableBuilder(
+    column: $table.flavorTextEs,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get flavorTextEn => $composableBuilder(
+    column: $table.flavorTextEn,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -14136,8 +16110,41 @@ class $$PokemonGameAppearancesTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumn<int> get gameIndex =>
+      $composableBuilder(column: $table.gameIndex, builder: (column) => column);
+
+  GeneratedColumn<int> get generationId => $composableBuilder(
+    column: $table.generationId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get generationName => $composableBuilder(
+    column: $table.generationName,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get versionGroupId => $composableBuilder(
+    column: $table.versionGroupId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get versionGroupName => $composableBuilder(
+    column: $table.versionGroupName,
+    builder: (column) => column,
+  );
+
   GeneratedColumn<String> get regionName => $composableBuilder(
     column: $table.regionName,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get flavorTextEs => $composableBuilder(
+    column: $table.flavorTextEs,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get flavorTextEn => $composableBuilder(
+    column: $table.flavorTextEn,
     builder: (column) => column,
   );
 
@@ -14207,13 +16214,27 @@ class $$PokemonGameAppearancesTableTableManager
                 Value<int> pokemonId = const Value.absent(),
                 Value<int> versionId = const Value.absent(),
                 Value<String> versionName = const Value.absent(),
+                Value<int?> gameIndex = const Value.absent(),
+                Value<int?> generationId = const Value.absent(),
+                Value<String?> generationName = const Value.absent(),
+                Value<int?> versionGroupId = const Value.absent(),
+                Value<String?> versionGroupName = const Value.absent(),
                 Value<String?> regionName = const Value.absent(),
+                Value<String?> flavorTextEs = const Value.absent(),
+                Value<String?> flavorTextEn = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => PokemonGameAppearancesCompanion(
                 pokemonId: pokemonId,
                 versionId: versionId,
                 versionName: versionName,
+                gameIndex: gameIndex,
+                generationId: generationId,
+                generationName: generationName,
+                versionGroupId: versionGroupId,
+                versionGroupName: versionGroupName,
                 regionName: regionName,
+                flavorTextEs: flavorTextEs,
+                flavorTextEn: flavorTextEn,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -14221,13 +16242,27 @@ class $$PokemonGameAppearancesTableTableManager
                 required int pokemonId,
                 required int versionId,
                 required String versionName,
+                Value<int?> gameIndex = const Value.absent(),
+                Value<int?> generationId = const Value.absent(),
+                Value<String?> generationName = const Value.absent(),
+                Value<int?> versionGroupId = const Value.absent(),
+                Value<String?> versionGroupName = const Value.absent(),
                 Value<String?> regionName = const Value.absent(),
+                Value<String?> flavorTextEs = const Value.absent(),
+                Value<String?> flavorTextEn = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => PokemonGameAppearancesCompanion.insert(
                 pokemonId: pokemonId,
                 versionId: versionId,
                 versionName: versionName,
+                gameIndex: gameIndex,
+                generationId: generationId,
+                generationName: generationName,
+                versionGroupId: versionGroupId,
+                versionGroupName: versionGroupName,
                 regionName: regionName,
+                flavorTextEs: flavorTextEs,
+                flavorTextEn: flavorTextEn,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -15948,6 +17983,778 @@ typedef $$CatalogPagesTableProcessedTableManager =
       CatalogPage,
       PrefetchHooks Function()
     >;
+typedef $$PokemonGameSpritesTableCreateCompanionBuilder =
+    PokemonGameSpritesCompanion Function({
+      required int pokemonId,
+      required String generationKey,
+      required String generationName,
+      required String gameKey,
+      required String gameName,
+      Value<String?> frontDefault,
+      Value<String?> backDefault,
+      Value<String?> frontShiny,
+      Value<String?> backShiny,
+      Value<String?> frontFemale,
+      Value<String?> backFemale,
+      Value<String?> frontShinyFemale,
+      Value<String?> backShinyFemale,
+      Value<int> rowid,
+    });
+typedef $$PokemonGameSpritesTableUpdateCompanionBuilder =
+    PokemonGameSpritesCompanion Function({
+      Value<int> pokemonId,
+      Value<String> generationKey,
+      Value<String> generationName,
+      Value<String> gameKey,
+      Value<String> gameName,
+      Value<String?> frontDefault,
+      Value<String?> backDefault,
+      Value<String?> frontShiny,
+      Value<String?> backShiny,
+      Value<String?> frontFemale,
+      Value<String?> backFemale,
+      Value<String?> frontShinyFemale,
+      Value<String?> backShinyFemale,
+      Value<int> rowid,
+    });
+
+final class $$PokemonGameSpritesTableReferences
+    extends
+        BaseReferences<
+          _$AppDatabase,
+          $PokemonGameSpritesTable,
+          PokemonGameSprite
+        > {
+  $$PokemonGameSpritesTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $PokemonsTable _pokemonIdTable(_$AppDatabase db) =>
+      db.pokemons.createAlias('pokemon_game_sprites__pokemon_id__pokemons__id');
+
+  $$PokemonsTableProcessedTableManager get pokemonId {
+    final $_column = $_itemColumn<int>('pokemon_id')!;
+
+    final manager = $$PokemonsTableTableManager(
+      $_db,
+      $_db.pokemons,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_pokemonIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$PokemonGameSpritesTableFilterComposer
+    extends Composer<_$AppDatabase, $PokemonGameSpritesTable> {
+  $$PokemonGameSpritesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get generationKey => $composableBuilder(
+    column: $table.generationKey,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get generationName => $composableBuilder(
+    column: $table.generationName,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get gameKey => $composableBuilder(
+    column: $table.gameKey,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get gameName => $composableBuilder(
+    column: $table.gameName,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get frontDefault => $composableBuilder(
+    column: $table.frontDefault,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get backDefault => $composableBuilder(
+    column: $table.backDefault,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get frontShiny => $composableBuilder(
+    column: $table.frontShiny,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get backShiny => $composableBuilder(
+    column: $table.backShiny,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get frontFemale => $composableBuilder(
+    column: $table.frontFemale,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get backFemale => $composableBuilder(
+    column: $table.backFemale,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get frontShinyFemale => $composableBuilder(
+    column: $table.frontShinyFemale,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get backShinyFemale => $composableBuilder(
+    column: $table.backShinyFemale,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$PokemonsTableFilterComposer get pokemonId {
+    final $$PokemonsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.pokemonId,
+      referencedTable: $db.pokemons,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PokemonsTableFilterComposer(
+            $db: $db,
+            $table: $db.pokemons,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$PokemonGameSpritesTableOrderingComposer
+    extends Composer<_$AppDatabase, $PokemonGameSpritesTable> {
+  $$PokemonGameSpritesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get generationKey => $composableBuilder(
+    column: $table.generationKey,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get generationName => $composableBuilder(
+    column: $table.generationName,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get gameKey => $composableBuilder(
+    column: $table.gameKey,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get gameName => $composableBuilder(
+    column: $table.gameName,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get frontDefault => $composableBuilder(
+    column: $table.frontDefault,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get backDefault => $composableBuilder(
+    column: $table.backDefault,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get frontShiny => $composableBuilder(
+    column: $table.frontShiny,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get backShiny => $composableBuilder(
+    column: $table.backShiny,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get frontFemale => $composableBuilder(
+    column: $table.frontFemale,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get backFemale => $composableBuilder(
+    column: $table.backFemale,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get frontShinyFemale => $composableBuilder(
+    column: $table.frontShinyFemale,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get backShinyFemale => $composableBuilder(
+    column: $table.backShinyFemale,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$PokemonsTableOrderingComposer get pokemonId {
+    final $$PokemonsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.pokemonId,
+      referencedTable: $db.pokemons,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PokemonsTableOrderingComposer(
+            $db: $db,
+            $table: $db.pokemons,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$PokemonGameSpritesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $PokemonGameSpritesTable> {
+  $$PokemonGameSpritesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get generationKey => $composableBuilder(
+    column: $table.generationKey,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get generationName => $composableBuilder(
+    column: $table.generationName,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get gameKey =>
+      $composableBuilder(column: $table.gameKey, builder: (column) => column);
+
+  GeneratedColumn<String> get gameName =>
+      $composableBuilder(column: $table.gameName, builder: (column) => column);
+
+  GeneratedColumn<String> get frontDefault => $composableBuilder(
+    column: $table.frontDefault,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get backDefault => $composableBuilder(
+    column: $table.backDefault,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get frontShiny => $composableBuilder(
+    column: $table.frontShiny,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get backShiny =>
+      $composableBuilder(column: $table.backShiny, builder: (column) => column);
+
+  GeneratedColumn<String> get frontFemale => $composableBuilder(
+    column: $table.frontFemale,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get backFemale => $composableBuilder(
+    column: $table.backFemale,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get frontShinyFemale => $composableBuilder(
+    column: $table.frontShinyFemale,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get backShinyFemale => $composableBuilder(
+    column: $table.backShinyFemale,
+    builder: (column) => column,
+  );
+
+  $$PokemonsTableAnnotationComposer get pokemonId {
+    final $$PokemonsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.pokemonId,
+      referencedTable: $db.pokemons,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PokemonsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.pokemons,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$PokemonGameSpritesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $PokemonGameSpritesTable,
+          PokemonGameSprite,
+          $$PokemonGameSpritesTableFilterComposer,
+          $$PokemonGameSpritesTableOrderingComposer,
+          $$PokemonGameSpritesTableAnnotationComposer,
+          $$PokemonGameSpritesTableCreateCompanionBuilder,
+          $$PokemonGameSpritesTableUpdateCompanionBuilder,
+          (PokemonGameSprite, $$PokemonGameSpritesTableReferences),
+          PokemonGameSprite,
+          PrefetchHooks Function({bool pokemonId})
+        > {
+  $$PokemonGameSpritesTableTableManager(
+    _$AppDatabase db,
+    $PokemonGameSpritesTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$PokemonGameSpritesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$PokemonGameSpritesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$PokemonGameSpritesTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<int> pokemonId = const Value.absent(),
+                Value<String> generationKey = const Value.absent(),
+                Value<String> generationName = const Value.absent(),
+                Value<String> gameKey = const Value.absent(),
+                Value<String> gameName = const Value.absent(),
+                Value<String?> frontDefault = const Value.absent(),
+                Value<String?> backDefault = const Value.absent(),
+                Value<String?> frontShiny = const Value.absent(),
+                Value<String?> backShiny = const Value.absent(),
+                Value<String?> frontFemale = const Value.absent(),
+                Value<String?> backFemale = const Value.absent(),
+                Value<String?> frontShinyFemale = const Value.absent(),
+                Value<String?> backShinyFemale = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => PokemonGameSpritesCompanion(
+                pokemonId: pokemonId,
+                generationKey: generationKey,
+                generationName: generationName,
+                gameKey: gameKey,
+                gameName: gameName,
+                frontDefault: frontDefault,
+                backDefault: backDefault,
+                frontShiny: frontShiny,
+                backShiny: backShiny,
+                frontFemale: frontFemale,
+                backFemale: backFemale,
+                frontShinyFemale: frontShinyFemale,
+                backShinyFemale: backShinyFemale,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required int pokemonId,
+                required String generationKey,
+                required String generationName,
+                required String gameKey,
+                required String gameName,
+                Value<String?> frontDefault = const Value.absent(),
+                Value<String?> backDefault = const Value.absent(),
+                Value<String?> frontShiny = const Value.absent(),
+                Value<String?> backShiny = const Value.absent(),
+                Value<String?> frontFemale = const Value.absent(),
+                Value<String?> backFemale = const Value.absent(),
+                Value<String?> frontShinyFemale = const Value.absent(),
+                Value<String?> backShinyFemale = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => PokemonGameSpritesCompanion.insert(
+                pokemonId: pokemonId,
+                generationKey: generationKey,
+                generationName: generationName,
+                gameKey: gameKey,
+                gameName: gameName,
+                frontDefault: frontDefault,
+                backDefault: backDefault,
+                frontShiny: frontShiny,
+                backShiny: backShiny,
+                frontFemale: frontFemale,
+                backFemale: backFemale,
+                frontShinyFemale: frontShinyFemale,
+                backShinyFemale: backShinyFemale,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$PokemonGameSpritesTable, PokemonGameSprite>(
+                    table,
+                  ),
+                  $$PokemonGameSpritesTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({pokemonId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (pokemonId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.pokemonId,
+                        referencedTable: $$PokemonGameSpritesTableReferences
+                            ._pokemonIdTable(db),
+                        referencedColumn: $$PokemonGameSpritesTableReferences
+                            ._pokemonIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$PokemonGameSpritesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $PokemonGameSpritesTable,
+      PokemonGameSprite,
+      $$PokemonGameSpritesTableFilterComposer,
+      $$PokemonGameSpritesTableOrderingComposer,
+      $$PokemonGameSpritesTableAnnotationComposer,
+      $$PokemonGameSpritesTableCreateCompanionBuilder,
+      $$PokemonGameSpritesTableUpdateCompanionBuilder,
+      (PokemonGameSprite, $$PokemonGameSpritesTableReferences),
+      PokemonGameSprite,
+      PrefetchHooks Function({bool pokemonId})
+    >;
+typedef $$PokemonCriesTableCreateCompanionBuilder =
+    PokemonCriesCompanion Function({
+      Value<int> pokemonId,
+      Value<String?> latestUrl,
+      Value<String?> legacyUrl,
+    });
+typedef $$PokemonCriesTableUpdateCompanionBuilder =
+    PokemonCriesCompanion Function({
+      Value<int> pokemonId,
+      Value<String?> latestUrl,
+      Value<String?> legacyUrl,
+    });
+
+final class $$PokemonCriesTableReferences
+    extends BaseReferences<_$AppDatabase, $PokemonCriesTable, PokemonCry> {
+  $$PokemonCriesTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $PokemonsTable _pokemonIdTable(_$AppDatabase db) =>
+      db.pokemons.createAlias('pokemon_cries__pokemon_id__pokemons__id');
+
+  $$PokemonsTableProcessedTableManager get pokemonId {
+    final $_column = $_itemColumn<int>('pokemon_id')!;
+
+    final manager = $$PokemonsTableTableManager(
+      $_db,
+      $_db.pokemons,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_pokemonIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$PokemonCriesTableFilterComposer
+    extends Composer<_$AppDatabase, $PokemonCriesTable> {
+  $$PokemonCriesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get latestUrl => $composableBuilder(
+    column: $table.latestUrl,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get legacyUrl => $composableBuilder(
+    column: $table.legacyUrl,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$PokemonsTableFilterComposer get pokemonId {
+    final $$PokemonsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.pokemonId,
+      referencedTable: $db.pokemons,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PokemonsTableFilterComposer(
+            $db: $db,
+            $table: $db.pokemons,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$PokemonCriesTableOrderingComposer
+    extends Composer<_$AppDatabase, $PokemonCriesTable> {
+  $$PokemonCriesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get latestUrl => $composableBuilder(
+    column: $table.latestUrl,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get legacyUrl => $composableBuilder(
+    column: $table.legacyUrl,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$PokemonsTableOrderingComposer get pokemonId {
+    final $$PokemonsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.pokemonId,
+      referencedTable: $db.pokemons,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PokemonsTableOrderingComposer(
+            $db: $db,
+            $table: $db.pokemons,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$PokemonCriesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $PokemonCriesTable> {
+  $$PokemonCriesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get latestUrl =>
+      $composableBuilder(column: $table.latestUrl, builder: (column) => column);
+
+  GeneratedColumn<String> get legacyUrl =>
+      $composableBuilder(column: $table.legacyUrl, builder: (column) => column);
+
+  $$PokemonsTableAnnotationComposer get pokemonId {
+    final $$PokemonsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.pokemonId,
+      referencedTable: $db.pokemons,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PokemonsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.pokemons,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$PokemonCriesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $PokemonCriesTable,
+          PokemonCry,
+          $$PokemonCriesTableFilterComposer,
+          $$PokemonCriesTableOrderingComposer,
+          $$PokemonCriesTableAnnotationComposer,
+          $$PokemonCriesTableCreateCompanionBuilder,
+          $$PokemonCriesTableUpdateCompanionBuilder,
+          (PokemonCry, $$PokemonCriesTableReferences),
+          PokemonCry,
+          PrefetchHooks Function({bool pokemonId})
+        > {
+  $$PokemonCriesTableTableManager(_$AppDatabase db, $PokemonCriesTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$PokemonCriesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$PokemonCriesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$PokemonCriesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> pokemonId = const Value.absent(),
+                Value<String?> latestUrl = const Value.absent(),
+                Value<String?> legacyUrl = const Value.absent(),
+              }) => PokemonCriesCompanion(
+                pokemonId: pokemonId,
+                latestUrl: latestUrl,
+                legacyUrl: legacyUrl,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> pokemonId = const Value.absent(),
+                Value<String?> latestUrl = const Value.absent(),
+                Value<String?> legacyUrl = const Value.absent(),
+              }) => PokemonCriesCompanion.insert(
+                pokemonId: pokemonId,
+                latestUrl: latestUrl,
+                legacyUrl: legacyUrl,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$PokemonCriesTable, PokemonCry>(table),
+                  $$PokemonCriesTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({pokemonId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (pokemonId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.pokemonId,
+                        referencedTable: $$PokemonCriesTableReferences
+                            ._pokemonIdTable(db),
+                        referencedColumn: $$PokemonCriesTableReferences
+                            ._pokemonIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$PokemonCriesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $PokemonCriesTable,
+      PokemonCry,
+      $$PokemonCriesTableFilterComposer,
+      $$PokemonCriesTableOrderingComposer,
+      $$PokemonCriesTableAnnotationComposer,
+      $$PokemonCriesTableCreateCompanionBuilder,
+      $$PokemonCriesTableUpdateCompanionBuilder,
+      (PokemonCry, $$PokemonCriesTableReferences),
+      PokemonCry,
+      PrefetchHooks Function({bool pokemonId})
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -16001,4 +18808,8 @@ class $AppDatabaseManager {
       $$SyncMetadataTableTableManager(_db, _db.syncMetadata);
   $$CatalogPagesTableTableManager get catalogPages =>
       $$CatalogPagesTableTableManager(_db, _db.catalogPages);
+  $$PokemonGameSpritesTableTableManager get pokemonGameSprites =>
+      $$PokemonGameSpritesTableTableManager(_db, _db.pokemonGameSprites);
+  $$PokemonCriesTableTableManager get pokemonCries =>
+      $$PokemonCriesTableTableManager(_db, _db.pokemonCries);
 }

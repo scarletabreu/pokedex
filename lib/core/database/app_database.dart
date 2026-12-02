@@ -22,6 +22,8 @@ import 'tables/egg_groups.dart';
 import 'tables/species_egg_groups.dart';
 import 'tables/type_efficacy.dart';
 import 'tables/pokemon_game_appearances.dart';
+import 'tables/pokemon_game_sprites.dart';
+import 'tables/pokemon_cries.dart';
 
 // Usuario
 import 'tables/favorites.dart';
@@ -66,6 +68,8 @@ part 'app_database.g.dart';
     UserPreferences,
     SyncMetadata,
     CatalogPages,
+    PokemonGameSprites,
+    PokemonCries,
   ],
   daos: [PokemonDao, FavoriteDao, SyncMetadataDao],
 )
@@ -76,23 +80,181 @@ class AppDatabase extends _$AppDatabase {
   // Base persistente en el dispositivo.
   AppDatabase.defaults() : super(driftDatabase(name: 'pokedex_db'));
 
+
+
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 5;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
     onCreate: (m) async {
       await m.createAll();
     },
+
     beforeOpen: (details) async {
       await customStatement('PRAGMA foreign_keys = ON');
     },
+
     onUpgrade: (m, from, to) async {
+      // Devuelve las columnas que existen actualmente en una tabla.
+      Future<Set<String>> getColumns(String tableName) async {
+        final rows = await customSelect(
+          'PRAGMA table_info("$tableName")',
+        ).get();
+
+        return rows
+            .map((row) => row.read<String>('name'))
+            .toSet();
+      }
+
+      // Agrega una columna solamente si todavía no existe.
+      Future<void> addColumnIfMissing(
+          String tableName,
+          String columnName,
+          Future<void> Function() addColumn,
+          ) async {
+        final columns = await getColumns(tableName);
+
+        if (!columns.contains(columnName)) {
+          await addColumn();
+        }
+      }
+
+      // Comprueba si una tabla existe.
+      Future<bool> tableExists(String tableName) async {
+        return (await getColumns(tableName)).isNotEmpty;
+      }
+
+      // Migración histórica: versión 1 -> 2.
       if (from < 2) {
-        await m.createTable(pokemonForms);
-      } else if (from < 3) {
-        await m.addColumn(pokemonForms, pokemonForms.shinyUrl);
-        await m.addColumn(pokemonForms, pokemonForms.typesJson);
+        if (!await tableExists('pokemon_forms')) {
+          await m.createTable(pokemonForms);
+        }
+      }
+
+      // Migración histórica: versión 2 -> 3.
+      if (from < 3) {
+        await addColumnIfMissing(
+          'pokemon_forms',
+          'shiny_url',
+              () => m.addColumn(
+            pokemonForms,
+            pokemonForms.shinyUrl,
+          ),
+        );
+
+        await addColumnIfMissing(
+          'pokemon_forms',
+          'types_json',
+              () => m.addColumn(
+            pokemonForms,
+            pokemonForms.typesJson,
+          ),
+        );
+      }
+
+      // Migración: versión 3 -> 4.
+      if (from < 4) {
+        await addColumnIfMissing(
+          'pokemon_species',
+          'gender_rate',
+              () => m.addColumn(
+            pokemonSpecies,
+            pokemonSpecies.genderRate,
+          ),
+        );
+
+        await addColumnIfMissing(
+          'pokemon_species',
+          'has_gender_differences',
+              () => m.addColumn(
+            pokemonSpecies,
+            pokemonSpecies.hasGenderDifferences,
+          ),
+        );
+
+        await addColumnIfMissing(
+          'pokemon_species',
+          'habitat_name',
+              () => m.addColumn(
+            pokemonSpecies,
+            pokemonSpecies.habitatName,
+          ),
+        );
+      }
+
+      // Migración: versión 4 -> 5.
+      if (from < 5) {
+        await addColumnIfMissing(
+          'pokemon_game_appearances',
+          'game_index',
+              () => m.addColumn(
+            pokemonGameAppearances,
+            pokemonGameAppearances.gameIndex,
+          ),
+        );
+
+        await addColumnIfMissing(
+          'pokemon_game_appearances',
+          'generation_id',
+              () => m.addColumn(
+            pokemonGameAppearances,
+            pokemonGameAppearances.generationId,
+          ),
+        );
+
+        await addColumnIfMissing(
+          'pokemon_game_appearances',
+          'generation_name',
+              () => m.addColumn(
+            pokemonGameAppearances,
+            pokemonGameAppearances.generationName,
+          ),
+        );
+
+        await addColumnIfMissing(
+          'pokemon_game_appearances',
+          'version_group_id',
+              () => m.addColumn(
+            pokemonGameAppearances,
+            pokemonGameAppearances.versionGroupId,
+          ),
+        );
+
+        await addColumnIfMissing(
+          'pokemon_game_appearances',
+          'version_group_name',
+              () => m.addColumn(
+            pokemonGameAppearances,
+            pokemonGameAppearances.versionGroupName,
+          ),
+        );
+
+        await addColumnIfMissing(
+          'pokemon_game_appearances',
+          'flavor_text_es',
+              () => m.addColumn(
+            pokemonGameAppearances,
+            pokemonGameAppearances.flavorTextEs,
+          ),
+        );
+
+        await addColumnIfMissing(
+          'pokemon_game_appearances',
+          'flavor_text_en',
+              () => m.addColumn(
+            pokemonGameAppearances,
+            pokemonGameAppearances.flavorTextEn,
+          ),
+        );
+
+        if (!await tableExists('pokemon_game_sprites')) {
+          await m.createTable(pokemonGameSprites);
+        }
+
+        if (!await tableExists('pokemon_cries')) {
+          await m.createTable(pokemonCries);
+        }
       }
     },
   );

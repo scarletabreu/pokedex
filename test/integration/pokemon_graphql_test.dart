@@ -1,11 +1,13 @@
 import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/src/client.dart';
 
 import 'package:pokedex/core/database/app_database.dart';
 import 'package:pokedex/core/network/graphql_client_factory.dart';
 import 'package:pokedex/features/pokemon/data/datasources/pokemon_local_datasource.dart';
 import 'package:pokedex/features/pokemon/data/datasources/pokemon_remote_datasource.dart';
+import 'package:pokedex/features/pokemon/data/datasources/pokemon_supplement_remote_datasource.dart';
 import 'package:pokedex/features/pokemon/data/repositories/catalog_sync_repository.dart';
 import 'package:pokedex/core/database/daos/sync_metadata_dao.dart';
 
@@ -22,6 +24,7 @@ void main() {
           remote: GraphQLPokemonRemoteDataSource(client),
           local: DriftPokemonLocalDataSource(database),
           syncMetadataDao: SyncMetadataDao(database),
+          supplementRemote: PokeApiSupplementRemoteDataSource(client as Client),
         );
 
         final firstCount = await repository.syncPage(limit: 10, offset: 0);

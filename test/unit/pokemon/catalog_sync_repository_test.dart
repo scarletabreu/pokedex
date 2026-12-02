@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:pokedex/core/database/app_database.dart';
 import 'package:pokedex/features/pokemon/data/datasources/pokemon_local_datasource.dart';
 import 'package:pokedex/features/pokemon/data/datasources/pokemon_remote_datasource.dart';
+import 'package:pokedex/features/pokemon/data/datasources/pokemon_supplement_remote_datasource.dart';
 import 'package:pokedex/features/pokemon/data/models/pokemon_detail_dto.dart';
 import 'package:pokedex/features/pokemon/data/models/pokemon_dto.dart';
 import 'package:pokedex/features/pokemon/data/repositories/catalog_sync_repository.dart';
@@ -64,6 +65,7 @@ void main() {
         remote: remote,
         local: DriftPokemonLocalDataSource(database),
         syncMetadataDao: SyncMetadataDao(database),
+        supplementRemote: PokeApiSupplementRemoteDataSource(client as Client),
       );
     });
 
