@@ -5,7 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../core/widgets/pokedex_scaffold.dart';
 import '../../../pokemon/presentation/providers/pokemon_providers.dart';
 import '../../../pokemon/presentation/widgets/pokemon_card.dart';
-import '../providers/favorites_providers.dart';
+import '../../di/favorites_dependencies.dart';
 
 class FavoritesPage extends ConsumerWidget {
   const FavoritesPage({super.key});
@@ -31,7 +31,7 @@ class FavoritesPage extends ConsumerWidget {
                 .toList();
             if (favorites.isEmpty) {
               return Center(
-                child: Padding(
+                child: SingleChildScrollView(
                   padding: const EdgeInsets.all(24),
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
@@ -53,10 +53,11 @@ class FavoritesPage extends ConsumerWidget {
               builder: (context, constraints) => GridView.builder(
                 padding: const EdgeInsets.all(14),
                 gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: (constraints.maxWidth / 180).floor().clamp(
-                    2,
-                    6,
-                  ),
+                  crossAxisCount:
+                      (constraints.maxWidth /
+                              MediaQuery.textScalerOf(context).scale(160))
+                          .floor()
+                          .clamp(1, 6),
                   crossAxisSpacing: 12,
                   mainAxisSpacing: 12,
                   childAspectRatio: 0.74,

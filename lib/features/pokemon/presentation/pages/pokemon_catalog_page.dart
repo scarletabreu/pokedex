@@ -11,6 +11,7 @@ import '../../../../app/theme/app_theme.dart';
 import '../../../../core/widgets/pokeball_mark.dart';
 import '../../../../core/widgets/pokedex_app_bar.dart';
 import '../../../../core/widgets/pokedex_scaffold.dart';
+import '../../di/pokemon_dependencies.dart';
 import '../providers/pokemon_providers.dart';
 
 import '../widgets/pokemon_card.dart';
@@ -156,7 +157,11 @@ class PokemonCatalogGrid extends ConsumerWidget {
 
         return LayoutBuilder(
           builder: (context, constraints) {
-            final columns = (constraints.maxWidth / 180).floor().clamp(2, 6).toInt();
+            final columns =
+                (constraints.maxWidth /
+                        MediaQuery.textScalerOf(context).scale(160))
+                    .floor()
+                    .clamp(1, 6);
 
             return GridView.builder(
               padding: const EdgeInsets.all(14),
@@ -171,14 +176,14 @@ class PokemonCatalogGrid extends ConsumerWidget {
                 final pokemon = pokemonList[index];
 
                 return PokemonCard(
-                  pokemon: pokemon,
-                  onTap: () {
-                    context.pushNamed(
-                      'pokemon-detail',
-                      pathParameters: {'id': pokemon.id.toString()},
-                    );
-                  },
-                )
+                      pokemon: pokemon,
+                      onTap: () {
+                        context.pushNamed(
+                          'pokemon-detail',
+                          pathParameters: {'id': pokemon.id.toString()},
+                        );
+                      },
+                    )
                     .animate(delay: ((index % 6) * 45).ms)
                     .fadeIn(duration: 320.ms)
                     .slideY(begin: 0.12, curve: Curves.easeOutCubic);
@@ -209,7 +214,10 @@ class _CatalogLoadingState extends StatelessWidget {
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        final columns = (constraints.maxWidth / 180).floor().clamp(2, 6).toInt();
+        final columns = (constraints.maxWidth / 180)
+            .floor()
+            .clamp(2, 6)
+            .toInt();
 
         return GridView.builder(
           padding: const EdgeInsets.all(14),
@@ -223,28 +231,25 @@ class _CatalogLoadingState extends StatelessWidget {
           ),
           itemBuilder: (context, index) {
             return Container(
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(20),
-                border: Border.all(color: base, width: 2),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  block(44, 12, 6),
-                  const SizedBox(height: 10),
-                  Expanded(child: block(double.infinity, 0, 14)),
-                  const SizedBox(height: 10),
-                  block(90, 14, 6),
-                  const SizedBox(height: 8),
-                  block(60, 18, 9),
-                ],
-              ),
-            )
-                .animate(
-                  onPlay: (c) => c.repeat(),
-                  delay: (index * 80).ms,
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(color: base, width: 2),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      block(44, 12, 6),
+                      const SizedBox(height: 10),
+                      Expanded(child: block(double.infinity, 0, 14)),
+                      const SizedBox(height: 10),
+                      block(90, 14, 6),
+                      const SizedBox(height: 8),
+                      block(60, 18, 9),
+                    ],
+                  ),
                 )
+                .animate(onPlay: (c) => c.repeat(), delay: (index * 80).ms)
                 .shimmer(duration: 1300.ms, color: Colors.white54);
           },
         );
@@ -301,12 +306,21 @@ class _CatalogEmptyState extends StatelessWidget {
           children: [
             Icon(icon, size: 64, color: colors.onSurfaceVariant)
                 .animate(onPlay: (c) => c.repeat(reverse: true))
-                .moveY(begin: -4, end: 4, duration: 1200.ms, curve: Curves.easeInOut),
+                .moveY(
+                  begin: -4,
+                  end: 4,
+                  duration: 1200.ms,
+                  curve: Curves.easeInOut,
+                ),
             const SizedBox(height: 16),
             Text(
               title,
               textAlign: TextAlign.center,
-              style: const TextStyle(fontFamily: AppFonts.display, fontSize: 12, height: 1.6),
+              style: const TextStyle(
+                fontFamily: AppFonts.display,
+                fontSize: 12,
+                height: 1.6,
+              ),
             ),
             const SizedBox(height: 8),
             Text(
@@ -342,7 +356,11 @@ class _CatalogErrorState extends StatelessWidget {
             const SizedBox(height: 16),
             Text(
               'No se pudo cargar el catálogo',
-              style: const TextStyle(fontFamily: AppFonts.display, fontSize: 12, height: 1.6),
+              style: const TextStyle(
+                fontFamily: AppFonts.display,
+                fontSize: 12,
+                height: 1.6,
+              ),
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 8),
@@ -385,7 +403,11 @@ class _CatalogNoResultsState extends StatelessWidget {
             Text(
               'No se encontraron Pokémon',
               textAlign: TextAlign.center,
-              style: const TextStyle(fontFamily: AppFonts.display, fontSize: 12, height: 1.6),
+              style: const TextStyle(
+                fontFamily: AppFonts.display,
+                fontSize: 12,
+                height: 1.6,
+              ),
             ),
             const SizedBox(height: 8),
             Text(

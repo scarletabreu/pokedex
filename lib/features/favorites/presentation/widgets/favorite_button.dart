@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../app/theme/app_theme.dart';
 import '../../../../core/widgets/pokedex_app_bar.dart';
-import '../providers/favorites_providers.dart';
+import '../../di/favorites_dependencies.dart';
 
 class FavoriteButton extends ConsumerWidget {
   final int pokemonId;
@@ -39,7 +39,12 @@ class FavoriteButton extends ConsumerWidget {
     }
 
     if (inAppBar) {
-      return PokedexIconButton(icon: icon, tooltip: tooltip, onPressed: toggle);
+      return PokedexIconButton(
+        icon: icon,
+        tooltip: tooltip,
+        onPressed: toggle,
+        selected: selected,
+      );
     }
     return IconButton(
       tooltip: tooltip,
@@ -51,7 +56,7 @@ class FavoriteButton extends ConsumerWidget {
         child: Icon(icon, key: ValueKey(selected), size: 19),
       ),
       style: IconButton.styleFrom(
-        minimumSize: const Size(40, 40),
+        minimumSize: const Size(48, 48),
         padding: EdgeInsets.zero,
         foregroundColor: selected
             ? Theme.of(context).colorScheme.onPrimary

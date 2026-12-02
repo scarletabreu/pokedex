@@ -3,6 +3,8 @@ import 'pokemon_dto.dart';
 import 'pokemon_evolution_dto.dart';
 import 'pokemon_species_dto.dart';
 import 'pokemon_form_dto.dart';
+import 'pokemon_game_appearance_dto.dart';
+import 'pokemon_detail_supplement_dto.dart';
 
 class PokemonStatDto {
   final String name;
@@ -204,6 +206,8 @@ class PokemonDetailDto {
   final List<PokemonEvolutionDto> evolutions;
   final List<PokemonSpeciesDto> species;
   final List<PokemonFormDto> forms;
+  final List<PokemonGameAppearanceDto> gameAppearances;
+  final PokemonDetailSupplementDto supplement;
 
   const PokemonDetailDto({
     this.catalog,
@@ -218,6 +222,8 @@ class PokemonDetailDto {
     required this.evolutions,
     required this.species,
     required this.forms,
+    required this.gameAppearances,
+    this.supplement = const PokemonDetailSupplementDto(),
   });
 
   factory PokemonDetailDto.fromJson(
@@ -323,6 +329,19 @@ class PokemonDetailDto {
         })
         .toList(growable: false);
 
+    final currentSpecies = PokemonSpeciesDto.fromJson(
+      species,
+      evolutionChainId: chainId,
+    );
+
+    final currentSpeciesIndex = speciesList.indexWhere(
+      (item) => item.id == currentSpecies.id,
+    );
+
+    if (currentSpeciesIndex >= 0) {
+      speciesList[currentSpeciesIndex] = currentSpecies;
+    }
+
     final evolutions = <PokemonEvolutionDto>[];
 
     for (final rawEvolutionSpecies in rawSpeciesList) {
@@ -365,6 +384,25 @@ class PokemonDetailDto {
     }
 
     final sprites = (json['pokemonsprites'] as List?)?.firstOrNull as Map?;
+
+    final rawGameAppearances = json['pokemongameindices'];
+
+    if (rawGameAppearances is! List) {
+      throw const FormatException('Apariciones en videojuegos inválidas.');
+    }
+
+    final gameAppearances = rawGameAppearances
+        .map((item) {
+          if (item is! Map) {
+            throw const FormatException('Registro de aparición inválido.');
+          }
+
+          return PokemonGameAppearanceDto.fromJson(
+            Map<String, dynamic>.from(item),
+          );
+        })
+        .toList(growable: false);
+
     return PokemonDetailDto(
       shinyUrl: (sprites?['shiny'] ?? sprites?['shinyFallback']) as String?,
       catalog: catalog,
@@ -378,6 +416,28 @@ class PokemonDetailDto {
       evolutions: evolutions,
       forms: forms,
       species: speciesList,
+      gameAppearances: gameAppearances,
+    );
+  }
+
+  PokemonDetailDto withSupplement(PokemonDetailSupplementDto value) {
+    return PokemonDetailDto(
+      catalog: catalog,
+      shinyUrl: shinyUrl,
+      id: id,
+      name: name,
+      height: height,
+      weight: weight,
+      stats: stats,
+      abilities: abilities,
+      moves: moves,
+      evolutions: evolutions,
+      species: species,
+      forms: forms,
+      gameAppearances: value.gameAppearances.isEmpty
+          ? gameAppearances
+          : value.gameAppearances,
+      supplement: value,
     );
   }
 }

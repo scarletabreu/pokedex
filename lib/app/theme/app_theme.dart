@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 /// Paleta inspirada en la Pokédex clásica.
 class PokedexColors {
   static const red = Color(0xFFE53935);
+  static const redHeader = Color(0xFFD32F2F);
   static const redDark = Color(0xFFB71C1C);
   static const orange = Color(0xFFFF6A2B);
   static const lensBlue = Color(0xFF29B6F6);
@@ -40,9 +41,15 @@ class AppTheme {
 
     return ThemeData(
       useMaterial3: true,
+      materialTapTargetSize: MaterialTapTargetSize.padded,
+      visualDensity: VisualDensity.standard,
+      textButtonTheme: TextButtonThemeData(
+        style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
+      ),
       colorScheme: scheme,
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
+          minimumSize: const Size(48, 48),
           shape: controlShape,
           side: BorderSide(color: scheme.outline, width: 1.5),
           backgroundColor: scheme.surfaceContainerLow,
@@ -55,6 +62,7 @@ class AppTheme {
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
+          minimumSize: const Size(48, 48),
           shape: controlShape,
           textStyle: const TextStyle(
             fontFamily: AppFonts.display,

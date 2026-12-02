@@ -69,7 +69,7 @@ class _PokemonSearchBarState extends ConsumerState<PokemonSearchBar> {
                   },
                   textInputAction: TextInputAction.search,
                   decoration: InputDecoration(
-                    hintText: 'Nombre, #número o tipo',
+                    labelText: 'Buscar Pokémon',
                     prefixIcon: const Icon(Icons.search),
                     suffixIcon: filters.searchQuery.isNotEmpty
                         ? IconButton(
@@ -112,7 +112,9 @@ class _PokemonSearchBarState extends ConsumerState<PokemonSearchBar> {
                 clipBehavior: Clip.none,
                 children: [
                   IconButton.filled(
-                    tooltip: 'Filtros y ordenamiento',
+                    tooltip: activeFilterCount == 0
+                        ? 'Filtros y ordenamiento'
+                        : 'Filtros y ordenamiento, $activeFilterCount activos',
                     onPressed: () {
                       showModalBottomSheet<void>(
                         context: context,
@@ -146,6 +148,7 @@ class _PokemonSearchBarState extends ConsumerState<PokemonSearchBar> {
                         ),
                         child: Text(
                           '$activeFilterCount',
+                          semanticsLabel: '',
                           style: TextStyle(
                             color: Theme.of(context).colorScheme.onPrimary,
                             fontSize: 10,
@@ -165,29 +168,39 @@ class _PokemonSearchBarState extends ConsumerState<PokemonSearchBar> {
                 spacing: 6,
                 children: [
                   for (final type in filters.selectedTypes)
-                    InputChip(
-                      label: Text(pokemonTypeNamesEs[type] ?? type),
-                      onDeleted: () => notifier.toggleType(type),
+                    _ActiveFilterChip(
+                      label: pokemonTypeNamesEs[type] ?? type,
+                      onRemove: () => notifier.toggleType(type),
                     ),
                   if (filters.favoritesOnly)
-                    InputChip(
-                      label: const Text('Favoritos'),
-                      onDeleted: () => notifier.setFavoritesOnly(false),
+                    _ActiveFilterChip(
+                      label: 'Favoritos',
+                      onRemove: () => notifier.setFavoritesOnly(false),
                     ),
                   if (filters.formFilter != PokemonFormFilter.all)
-                    InputChip(
-                      label: Text(
-                        filters.formFilter == PokemonFormFilter.base
-                            ? 'Formas base'
-                            : 'Variantes',
-                      ),
-                      onDeleted: () =>
+                    _ActiveFilterChip(
+                      label: filters.formFilter == PokemonFormFilter.base
+                          ? 'Formas base'
+                          : 'Variantes',
+                      onRemove: () =>
                           notifier.setFormFilter(PokemonFormFilter.all),
                     ),
                   if (filters.sortOrder != PokemonSortOrder.numberAscending)
-                    InputChip(
-                      label: const Text('Orden personalizado'),
-                      onDeleted: () => notifier.setSortOrder(
+                    _ActiveFilterChip(
+                      label: 'Orden personalizado',
+                      onRemove: () => notifier.setSortOrder(
+                        PokemonSortOrder.numberAscending,
+                      ),
+                    ),
+                  if (filters.generationId != null)
+                    _ActiveFilterChip(
+                      label: 'Generación ${filters.generationId}',
+                      onRemove: () => notifier.setGeneration(null),
+                    ),
+                  if (filters.sortOrder == PokemonSortOrder.stat)
+                    _ActiveFilterChip(
+                      label: _statSortLabel(filters.statSort),
+                      onRemove: () => notifier.setSortOrder(
                         PokemonSortOrder.numberAscending,
                       ),
                     ),
@@ -205,6 +218,41 @@ class _PokemonSearchBarState extends ConsumerState<PokemonSearchBar> {
             ),
         ],
       ),
+    );
+  }
+
+  String _statSortLabel(PokemonStatSort sort) {
+    return switch (sort) {
+      PokemonStatSort.total => 'Total',
+      PokemonStatSort.hp => 'HP',
+      PokemonStatSort.attack => 'Ataque',
+      PokemonStatSort.defense => 'Defensa',
+      PokemonStatSort.specialAttack => 'At. Esp.',
+      PokemonStatSort.specialDefense => 'Def. Esp.',
+      PokemonStatSort.speed => 'Velocidad',
+    };
+  }
+}
+
+class _ActiveFilterChip extends StatelessWidget {
+  final String label;
+  final VoidCallback onRemove;
+
+  const _ActiveFilterChip({required this.label, required this.onRemove});
+
+  @override
+  Widget build(BuildContext context) {
+    return ActionChip(
+      label: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(label),
+          const SizedBox(width: 6),
+          const Icon(Icons.close, size: 18),
+        ],
+      ),
+      tooltip: 'Quitar filtro $label',
+      onPressed: onRemove,
     );
   }
 }

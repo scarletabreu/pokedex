@@ -22,7 +22,7 @@ class PokedexScaffold extends StatelessWidget {
 
     return Scaffold(
       backgroundColor: dark ? const Color(0xFF3B0D0D) : PokedexColors.redDark,
-      appBar: PokedexAppBar(title: title, actions: actions),
+      appBar: PokedexAppBar(context, title: title, actions: actions),
       body: SafeArea(
         top: false,
         child: Padding(
@@ -32,11 +32,17 @@ class PokedexScaffold extends StatelessWidget {
               Expanded(
                 child: Container(
                   decoration: BoxDecoration(
-                    color: dark ? PokedexColors.screenDark : PokedexColors.screenLight,
+                    color: dark
+                        ? PokedexColors.screenDark
+                        : PokedexColors.screenLight,
                     borderRadius: BorderRadius.circular(18),
                     border: Border.all(color: PokedexColors.ink, width: 4),
                     boxShadow: const [
-                      BoxShadow(color: Colors.black38, blurRadius: 10, offset: Offset(0, 4)),
+                      BoxShadow(
+                        color: Colors.black38,
+                        blurRadius: 10,
+                        offset: Offset(0, 4),
+                      ),
                     ],
                   ),
                   child: ClipRRect(

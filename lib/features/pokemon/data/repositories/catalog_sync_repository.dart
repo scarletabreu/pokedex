@@ -2,15 +2,21 @@ import 'dart:async';
 
 import 'package:drift/drift.dart' as drift;
 
+import '../../../../core/errors/app_failure.dart';
+import '../../../../core/errors/exception_mapper.dart';
+import '../../../../core/sync/sync_coordinator.dart';
 import '../datasources/pokemon_local_datasource.dart';
 import '../datasources/pokemon_remote_datasource.dart';
 import '../../../../core/database/daos/sync_metadata_dao.dart';
 import '../../../../core/database/app_database.dart'; // Para SyncMetadataCompanion
+import '../datasources/pokemon_supplement_remote_datasource.dart';
 
 class CatalogSyncRepository {
   final PokemonRemoteDataSource remote;
   final PokemonLocalDataSource local;
   final SyncMetadataDao syncMetadataDao;
+  final PokemonSupplementRemoteDataSource supplementRemote;
+  final SyncCoordinator coordinator;
 
   Future<void>? _catalogSync;
   final _pages = <(int, int), Future<int>>{};
@@ -23,6 +29,8 @@ class CatalogSyncRepository {
     required this.remote,
     required this.local,
     required this.syncMetadataDao,
+    required this.supplementRemote,
+    required this.coordinator,
   });
 
   bool get _isSyncing => _catalogSync != null || _details.isNotEmpty;
@@ -48,7 +56,11 @@ class CatalogSyncRepository {
   }
 
   Future<int> _syncPage({required int limit, required int offset}) async {
-    final pokemons = await remote.fetchCatalog(limit: limit, offset: offset);
+    // Reintentos con backoff por página (RNF-RES-02).
+    final pokemons = await coordinator.run(
+      'catalog_page:$limit:$offset',
+      () => remote.fetchCatalog(limit: limit, offset: offset),
+    );
 
     await local.saveCatalogPage(
       pokemons: pokemons,
@@ -73,13 +85,39 @@ class CatalogSyncRepository {
   }
 
   Future<void> _syncDetail(int id) async {
-    final detail = await remote.fetchDetail(id: id);
+    final key = 'detail:$id';
+    try {
+      final detail = await coordinator.run(
+        'detail_fetch:$id',
+        () => remote.fetchDetail(id: id),
+      );
 
-    if (detail == null) {
-      throw StateError('No se encontró el Pokémon con ID $id.');
+      if (detail == null) {
+        throw NotFoundFailure('el Pokémon con ID $id');
+      }
+
+      final speciesId = detail.catalog?.speciesId;
+
+      if (speciesId == null || speciesId <= 0) {
+        throw DataFailure(
+          'No se pudo determinar la especie del Pokémon ${detail.name}.',
+        );
+      }
+
+      final supplement = await coordinator.run(
+        'supplement:$id',
+        () => supplementRemote.fetchSupplement(
+          pokemonId: detail.id,
+          speciesId: speciesId,
+        ),
+      );
+
+      await local.savePokemonDetail(detail.withSupplement(supplement));
+    } catch (error) {
+      final failure = ExceptionMapper.map(error);
+      await syncMetadataDao.registerFailure(key, failure.toString());
+      throw failure;
     }
-
-    await local.savePokemonDetail(detail);
   }
 
   Future<void> syncAll({int pageSize = 50, bool restart = false}) {
@@ -136,17 +174,10 @@ class CatalogSyncRepository {
         currentOffset += pageSize;
         if (restart) _verificationOffset = currentOffset;
       }
-    } catch (e) {
-      await syncMetadataDao.save(
-        SyncMetadataCompanion.insert(
-          resourceKey: 'catalog_sync',
-          status: 'failed',
-          lastError: drift.Value(e.toString()),
-          lastAttemptAt: drift.Value(DateTime.now()),
-        ),
-      );
-
-      rethrow;
+    } catch (error) {
+      final failure = ExceptionMapper.map(error);
+      await syncMetadataDao.registerFailure('catalog_sync', failure.toString());
+      throw failure;
     }
   }
 

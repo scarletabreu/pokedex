@@ -13,6 +13,12 @@ class PokemonSpecies extends Table {
 
   BoolColumn get isMythical => boolean().withDefault(const Constant(false))();
 
+  IntColumn get genderRate => integer().nullable()();
+
+  BoolColumn get hasGenderDifferences => boolean().nullable()();
+
+  TextColumn get habitatName => text().nullable()();
+
   @override
   Set<Column> get primaryKey => {id};
 }

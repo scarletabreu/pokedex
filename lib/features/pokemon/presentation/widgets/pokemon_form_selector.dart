@@ -57,7 +57,7 @@ class PokemonFormSelector extends ConsumerWidget {
               ),
               const SizedBox(height: 14),
               SizedBox(
-                height: 205,
+                height: 130 + MediaQuery.textScalerOf(context).scale(75),
                 child: ListView.separated(
                   scrollDirection: Axis.horizontal,
                   itemCount: variants.length,
@@ -69,11 +69,9 @@ class PokemonFormSelector extends ConsumerWidget {
                     return _VariantCard(
                       pokemon: variant,
                       selected: selected,
-                      onTap: () {
-                        if (!selected) {
-                          onPokemonSelected(variant.id);
-                        }
-                      },
+                      onTap: selected
+                          ? null
+                          : () => onPokemonSelected(variant.id),
                     );
                   },
                 ),
@@ -135,7 +133,7 @@ class PokemonFormSelector extends ConsumerWidget {
 class _VariantCard extends StatelessWidget {
   final Pokemon pokemon;
   final bool selected;
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
 
   const _VariantCard({
     required this.pokemon,
@@ -151,7 +149,7 @@ class _VariantCard extends StatelessWidget {
 
     return AnimatedContainer(
       duration: const Duration(milliseconds: 220),
-      width: 145,
+      width: MediaQuery.textScalerOf(context).scale(145).clamp(145.0, 220.0),
       decoration: BoxDecoration(
         color: primaryColor.withValues(alpha: selected ? 0.18 : 0.08),
         borderRadius: BorderRadius.circular(18),
@@ -188,9 +186,8 @@ class _VariantCard extends StatelessWidget {
                   ),
                 ),
                 Text(
-                  _capitalize(pokemon.name),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
+                  _capitalize(pokemon.name.replaceAll('-', ' ')),
+                  textAlign: TextAlign.center,
                   style: const TextStyle(
                     fontWeight: FontWeight.bold,
                     fontSize: 13,

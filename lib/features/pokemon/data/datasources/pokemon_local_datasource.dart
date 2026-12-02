@@ -168,8 +168,110 @@ class DriftPokemonLocalDataSource implements PokemonLocalDataSource {
               evolutionChainId: Value(species.evolutionChainId),
               isLegendary: Value(species.isLegendary),
               isMythical: Value(species.isMythical),
+              genderRate: Value(species.genderRate),
+              hasGenderDifferences: Value(species.hasGenderDifferences),
+              habitatName: Value(species.habitatName),
             ),
         ]);
+
+        // Grupos huevo de la especie actual.
+        final currentSpecies = detail.species.firstWhere(
+          (species) => species.id == pokemon.speciesId,
+        );
+
+        batch.insertAllOnConflictUpdate(db.eggGroups, [
+          for (final group in currentSpecies.eggGroups)
+            EggGroupsCompanion.insert(id: Value(group.id), name: group.name),
+        ]);
+
+        batch.deleteWhere(
+          db.speciesEggGroups,
+          (row) => row.speciesId.equals(currentSpecies.id),
+        );
+
+        batch.insertAllOnConflictUpdate(db.speciesEggGroups, [
+          for (final group in currentSpecies.eggGroups)
+            SpeciesEggGroupsCompanion.insert(
+              speciesId: currentSpecies.id,
+              eggGroupId: group.id,
+            ),
+        ]);
+
+        // Apariciones en videojuegos.
+        batch.deleteWhere(
+          db.pokemonGameAppearances,
+          (row) => row.pokemonId.equals(detail.id),
+        );
+
+        batch.insertAllOnConflictUpdate(db.pokemonGameAppearances, [
+          for (final appearance in detail.gameAppearances)
+            PokemonGameAppearancesCompanion.insert(
+              pokemonId: detail.id,
+              versionId: appearance.versionId,
+              versionName: appearance.versionName,
+              gameIndex: Value(appearance.gameIndex),
+              generationId: Value(appearance.generationId),
+              generationName: Value(appearance.generationName),
+              versionGroupId: Value(appearance.versionGroupId),
+              versionGroupName: Value(appearance.versionGroupName),
+              regionName: Value(appearance.regionName),
+              flavorTextEs: Value(appearance.flavorTextEs),
+              flavorTextEn: Value(appearance.flavorTextEn),
+            ),
+        ]);
+
+        // Sprites por generación y juego.
+        batch.deleteWhere(
+          db.pokemonGameSprites,
+          (row) => row.pokemonId.equals(detail.id),
+        );
+
+        batch.insertAllOnConflictUpdate(db.pokemonGameSprites, [
+          for (final sprite in detail.supplement.gameSprites)
+            PokemonGameSpritesCompanion.insert(
+              pokemonId: detail.id,
+              generationKey: sprite.generationKey,
+              generationName: sprite.generationName,
+              gameKey: sprite.gameKey,
+              gameName: sprite.gameName,
+              frontDefault: Value(sprite.frontDefault),
+              backDefault: Value(sprite.backDefault),
+              frontShiny: Value(sprite.frontShiny),
+              backShiny: Value(sprite.backShiny),
+              frontFemale: Value(sprite.frontFemale),
+              backFemale: Value(sprite.backFemale),
+              frontShinyFemale: Value(sprite.frontShinyFemale),
+              backShinyFemale: Value(sprite.backShinyFemale),
+            ),
+        ]);
+
+        // Gritos.
+        batch.insertAllOnConflictUpdate(
+          db.pokemonCries,
+          [
+            PokemonCriesCompanion.insert(
+              pokemonId: Value(detail.id),
+              latestUrl: Value(detail.supplement.cries.latestUrl),
+              legacyUrl: Value(detail.supplement.cries.legacyUrl),
+            ),
+          ],
+        );
+
+        // Sprites femeninos generales.
+        // Se reutiliza pokemon_images: no hace falta una tabla adicional.
+        final genderImages = detail.supplement.genderSprites.entries
+            .where((entry) => entry.value != null && entry.value!.isNotEmpty)
+            .toList(growable: false);
+
+        batch.insertAllOnConflictUpdate(db.pokemonImages, [
+          for (final entry in genderImages)
+            PokemonImagesCompanion.insert(
+              pokemonId: detail.id,
+              kind: entry.key,
+              remoteUrl: Value(entry.value),
+            ),
+        ]);
+
         batch.insertAllOnConflictUpdate(db.evolutionLinks, [
           for (final evolution in detail.evolutions)
             EvolutionLinksCompanion.insert(
@@ -291,6 +393,21 @@ class DriftPokemonLocalDataSource implements PokemonLocalDataSource {
     final species = await (db.select(
       db.pokemonSpecies,
     )..where((row) => row.id.isIn(speciesIds))).get();
+    final statsRows = await (db.select(
+      db.pokemonStats,
+    )..where((row) => row.pokemonId.isIn(ids))).get();
+
+    final speciesById = {
+      for (final row in species) row.id: row,
+    };
+
+    final statsByPokemonId = <int, Map<String, int>>{};
+
+    for (final stat in statsRows) {
+      statsByPokemonId
+          .putIfAbsent(stat.pokemonId, () => {})[stat.statName] =
+          stat.baseValue;
+    }
     final images =
         await (db.select(db.pokemonImages)..where(
               (row) => row.pokemonId.isIn(ids) & row.kind.equals('official'),
@@ -326,6 +443,15 @@ class DriftPokemonLocalDataSource implements PokemonLocalDataSource {
           imageUrls[pokemon.id] != pokemon.imageUrl ||
           localTypes == null ||
           localTypes.length != pokemon.types.length ||
+          speciesById[pokemon.speciesId]?.generationId !=
+              pokemon.generationId ||
+          (statsByPokemonId[pokemon.id]?.length ?? 0) !=
+              pokemon.stats.length ||
+          pokemon.stats.any(
+                (stat) =>
+            statsByPokemonId[pokemon.id]?[stat.name] !=
+                stat.baseValue,
+          ) ||
           pokemon.types.any(
             (type) => !localTypes.contains((type.slot, type.id, type.name)),
           );
@@ -335,22 +461,28 @@ class DriftPokemonLocalDataSource implements PokemonLocalDataSource {
     await _writeCatalogRecords(changed, now);
   }
 
+
   Future<void> _writeCatalogRecords(
-    List<PokemonDto> pokemons,
-    DateTime now,
-  ) async {
+      List<PokemonDto> pokemons,
+      DateTime now,
+      ) async {
     final speciesById = <int, String>{};
+    final generationBySpeciesId = <int, int?>{};
     final typesById = <int, String>{};
 
     for (final pokemon in pokemons) {
       speciesById[pokemon.speciesId] = pokemon.speciesName;
+      generationBySpeciesId[pokemon.speciesId] =
+          pokemon.generationId;
 
       for (final type in pokemon.types) {
         typesById[type.id] = type.name;
       }
     }
 
-    final pokemonIds = [for (final pokemon in pokemons) pokemon.id];
+    final pokemonIds = [
+      for (final pokemon in pokemons) pokemon.id,
+    ];
 
     await db.batch((batch) {
       batch.insertAllOnConflictUpdate(db.pokemonSpecies, [
@@ -358,12 +490,18 @@ class DriftPokemonLocalDataSource implements PokemonLocalDataSource {
           PokemonSpeciesCompanion.insert(
             id: Value(entry.key),
             name: entry.value,
+            generationId: Value(
+              generationBySpeciesId[entry.key],
+            ),
           ),
       ]);
 
       batch.insertAllOnConflictUpdate(db.types, [
         for (final entry in typesById.entries)
-          TypesCompanion.insert(id: Value(entry.key), name: entry.value),
+          TypesCompanion.insert(
+            id: Value(entry.key),
+            name: entry.value,
+          ),
       ]);
 
       batch.insertAllOnConflictUpdate(db.pokemons, [
@@ -373,13 +511,35 @@ class DriftPokemonLocalDataSource implements PokemonLocalDataSource {
             speciesId: Value(pokemon.speciesId),
             name: pokemon.name,
             isDefault: Value(pokemon.isDefault),
+            baseStatTotal: Value(
+              pokemon.stats.fold<int>(
+                0,
+                    (total, stat) => total + stat.baseValue,
+              ),
+            ),
             updatedAt: now,
           ),
       ]);
 
+      // Reemplazar las estadísticas de la página.
+      batch.deleteWhere(
+        db.pokemonStats,
+            (row) => row.pokemonId.isIn(pokemonIds),
+      );
+
+      batch.insertAll(db.pokemonStats, [
+        for (final pokemon in pokemons)
+          for (final stat in pokemon.stats)
+            PokemonStatsCompanion.insert(
+              pokemonId: pokemon.id,
+              statName: stat.name,
+              baseValue: stat.baseValue,
+            ),
+      ]);
+
       batch.deleteWhere(
         db.pokemonTypes,
-        (row) => row.pokemonId.isIn(pokemonIds),
+            (row) => row.pokemonId.isIn(pokemonIds),
       );
 
       batch.insertAll(db.pokemonTypes, [
@@ -392,7 +552,7 @@ class DriftPokemonLocalDataSource implements PokemonLocalDataSource {
             ),
       ]);
 
-      // El upsert solo toca remote_url: no pisa local_path ni cached_at.
+      // No sobrescribir local_path ni cached_at.
       batch.insertAllOnConflictUpdate(db.pokemonImages, [
         for (final pokemon in pokemons)
           PokemonImagesCompanion.insert(
@@ -403,4 +563,5 @@ class DriftPokemonLocalDataSource implements PokemonLocalDataSource {
       ]);
     });
   }
+
 }

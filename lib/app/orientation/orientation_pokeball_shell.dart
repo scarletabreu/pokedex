@@ -34,6 +34,7 @@ class _OrientationPokeballShellState extends State<OrientationPokeballShell>
 
   late final AnimationController _controller;
 
+  Size? _lastLandscapeSize;
   bool? _deviceLandscape; // lo que dicta el dispositivo
   bool _showLandscape = false; // lo que se está mostrando
   bool _targetLandscape = false; // hacia qué orientación va la transición
@@ -42,12 +43,13 @@ class _OrientationPokeballShellState extends State<OrientationPokeballShell>
   @override
   void initState() {
     super.initState();
-    _controller = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 2600),
-    )
-      ..addListener(_onTick)
-      ..addStatusListener(_onStatus);
+    _controller =
+        AnimationController(
+            vsync: this,
+            duration: const Duration(milliseconds: 2600),
+          )
+          ..addListener(_onTick)
+          ..addStatusListener(_onStatus);
   }
 
   @override
@@ -56,9 +58,10 @@ class _OrientationPokeballShellState extends State<OrientationPokeballShell>
 
     final size = MediaQuery.sizeOf(context);
     final landscape = size.width > size.height;
+    if (landscape) _lastLandscapeSize = size;
 
-    if (_deviceLandscape == null) {
-      // Primer build: sin animación.
+    if (_deviceLandscape == null || MediaQuery.disableAnimationsOf(context)) {
+      if (_controller.isAnimating) _controller.reset();
       _deviceLandscape = landscape;
       _showLandscape = landscape;
       return;
@@ -111,24 +114,49 @@ class _OrientationPokeballShellState extends State<OrientationPokeballShell>
   @override
   Widget build(BuildContext context) {
     final animating = _controller.isAnimating;
+    // Durante el cierre de la Pokébola, la vista horizontal saliente sigue
+    // visible un instante y conserva las dimensiones de sus dos paneles.
+    final outgoingSize = _deviceLandscape == false ? _lastLandscapeSize : null;
 
     return Stack(
       fit: StackFit.expand,
       children: [
-        AbsorbPointer(
-          absorbing: animating,
-          child: Stack(
-            fit: StackFit.expand,
-            children: [
-              Offstage(
-                offstage: _showLandscape,
-                child: TickerMode(
-                  enabled: !_showLandscape,
-                  child: widget.portrait,
+        ExcludeSemantics(
+          excluding: animating,
+          child: AbsorbPointer(
+            absorbing: animating,
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                Offstage(
+                  offstage: _showLandscape,
+                  child: TickerMode(
+                    enabled: !_showLandscape,
+                    child: ExcludeFocus(
+                      excluding: animating || _showLandscape,
+                      child: widget.portrait,
+                    ),
+                  ),
                 ),
-              ),
-              if (_showLandscape) widget.landscape,
-            ],
+                if (_showLandscape)
+                  ExcludeFocus(
+                    excluding: animating,
+                    child: ClipRect(
+                      child: OverflowBox(
+                        minWidth: outgoingSize?.width,
+                        maxWidth: outgoingSize?.width,
+                        minHeight: outgoingSize?.height,
+                        maxHeight: outgoingSize?.height,
+                        child: MediaQuery(
+                          data: MediaQuery.of(context)
+                              .copyWith(size: outgoingSize),
+                          child: widget.landscape,
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
           ),
         ),
         if (animating)
@@ -147,10 +175,7 @@ class _PokeballCover extends StatelessWidget {
   final Animation<double> animation;
   final bool toLandscape;
 
-  const _PokeballCover({
-    required this.animation,
-    required this.toLandscape,
-  });
+  const _PokeballCover({required this.animation, required this.toLandscape});
 
   static const _close = Interval(0.0, 0.30);
   static const _rotate = Interval(0.34, 0.66);
@@ -165,7 +190,9 @@ class _PokeballCover extends StatelessWidget {
 
         // Cuadrado que circunscribe la pantalla: sigue cubriéndola al rotar.
         final s = math.sqrt(w * w + h * h);
-        final buttonSize = (math.min(w, h) * 0.22).clamp(72.0, 120.0).toDouble();
+        final buttonSize = (math.min(w, h) * 0.22)
+            .clamp(72.0, 120.0)
+            .toDouble();
 
         // Empezamos rotados ±90° para alinearnos con la orientación previa
         // y terminamos en 0° (arriba/abajo en la orientación actual).
@@ -176,12 +203,15 @@ class _PokeballCover extends StatelessWidget {
           builder: (context, _) {
             final v = animation.value;
             final close = Curves.easeOutCubic.transform(_close.transform(v));
-            final rotate = Curves.easeInOutCubic.transform(_rotate.transform(v));
+            final rotate = Curves.easeInOutCubic.transform(
+              _rotate.transform(v),
+            );
             final open = Curves.easeInCubic.transform(_open.transform(v));
 
             final shift = (s / 2) * ((1 - close) + open);
             final pulse = math.sin(rotate * math.pi);
-            final buttonScale = Curves.easeOutBack.transform(close) * (1 - open);
+            final buttonScale =
+                Curves.easeOutBack.transform(close) * (1 - open);
             final currentAngle = startAngle * (1 - rotate);
 
             return OverflowBox(

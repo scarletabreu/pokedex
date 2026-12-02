@@ -1,9 +1,12 @@
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/testing.dart';
 
 import 'package:pokedex/core/database/app_database.dart';
+import 'package:pokedex/core/sync/sync_coordinator.dart';
 import 'package:pokedex/core/database/daos/sync_metadata_dao.dart';
 import 'package:pokedex/features/pokemon/data/datasources/pokemon_local_datasource.dart';
+import 'package:pokedex/features/pokemon/data/datasources/pokemon_supplement_remote_datasource.dart';
 import 'package:pokedex/features/pokemon/data/models/pokemon_detail_dto.dart';
 import 'package:pokedex/features/pokemon/data/models/pokemon_dto.dart';
 import 'package:pokedex/features/pokemon/data/repositories/pokemon_repository_impl.dart';
@@ -22,8 +25,7 @@ class FakePokemonRemoteDataSource implements PokemonRemoteDataSource {
 
   @override
   Future<PokemonDetailDto?> fetchDetail({required int id}) {
-    // TODO: implement fetchDetail
-    throw UnimplementedError();
+    throw UnsupportedError('Este escenario solo consulta el catálogo local.');
   }
 }
 
@@ -34,6 +36,12 @@ void main() {
 
   setUp(() {
     database = AppDatabase(NativeDatabase.memory());
+    final coordinator = SyncCoordinator();
+    final client = MockClient((request) {
+      throw StateError('Solicitud REST inesperada: ${request.url}');
+    });
+    addTearDown(coordinator.dispose);
+    addTearDown(client.close);
 
     local = DriftPokemonLocalDataSource(database);
 
@@ -42,7 +50,9 @@ void main() {
       catalogSync: CatalogSyncRepository(
         local: local,
         remote: FakePokemonRemoteDataSource(),
-        syncMetadataDao: SyncMetadataDao(database)
+        syncMetadataDao: SyncMetadataDao(database),
+        supplementRemote: PokeApiSupplementRemoteDataSource(client),
+        coordinator: coordinator,
       ),
     );
   });
@@ -74,7 +84,8 @@ void main() {
           speciesName: 'pikachu',
           name: 'pikachu',
           imageUrl: null,
-          types: [PokemonTypeDto(id: 13, name: 'electric', slot: 1)], isDefault: true,
+          types: [PokemonTypeDto(id: 13, name: 'electric', slot: 1)],
+          isDefault: true,
         ),
       ],
     );

@@ -4,10 +4,14 @@ import 'dart:io';
 import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/testing.dart';
 
 import 'package:pokedex/core/database/app_database.dart';
+import 'package:pokedex/core/errors/app_failure.dart';
+import 'package:pokedex/core/sync/sync_coordinator.dart';
 import 'package:pokedex/features/pokemon/data/datasources/pokemon_local_datasource.dart';
 import 'package:pokedex/features/pokemon/data/datasources/pokemon_remote_datasource.dart';
+import 'package:pokedex/features/pokemon/data/datasources/pokemon_supplement_remote_datasource.dart';
 import 'package:pokedex/features/pokemon/data/models/pokemon_detail_dto.dart';
 import 'package:pokedex/features/pokemon/data/models/pokemon_dto.dart';
 import 'package:pokedex/features/pokemon/data/repositories/catalog_sync_repository.dart';
@@ -45,8 +49,7 @@ class FakePokemonRemoteDataSource implements PokemonRemoteDataSource {
 
   @override
   Future<PokemonDetailDto?> fetchDetail({required int id}) {
-    // TODO: implement fetchDetail
-    throw UnimplementedError();
+    throw UnsupportedError('Este escenario solo consulta el catálogo local.');
   }
 }
 
@@ -58,12 +61,20 @@ void main() {
 
     setUp(() {
       database = AppDatabase(NativeDatabase.memory());
+      final coordinator = SyncCoordinator();
+      final client = MockClient((request) {
+        throw StateError('Solicitud REST inesperada: ${request.url}');
+      });
+      addTearDown(coordinator.dispose);
+      addTearDown(client.close);
 
       remote = FakePokemonRemoteDataSource();
       repository = CatalogSyncRepository(
         remote: remote,
         local: DriftPokemonLocalDataSource(database),
         syncMetadataDao: SyncMetadataDao(database),
+        supplementRemote: PokeApiSupplementRemoteDataSource(client),
+        coordinator: coordinator,
       );
     });
 
@@ -154,7 +165,16 @@ void main() {
         final second = repository.syncAll(pageSize: 1, restart: true);
         expect(identical(first, second), isTrue);
         remote.firstPage!.complete();
-        await expectLater(first, throwsStateError);
+        await expectLater(
+          first,
+          throwsA(
+            isA<UnknownFailure>().having(
+              (failure) => failure.cause,
+              'causa',
+              isA<StateError>(),
+            ),
+          ),
+        );
         expect(remote.offsets, [0, 1]);
 
         remote.failingOffset = null;

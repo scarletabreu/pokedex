@@ -26,8 +26,6 @@ class PokemonCard extends StatelessWidget {
 
     return _Pressable(
       onTap: onTap,
-      semanticsLabel:
-          '${PokemonTypeStyle.capitalize(pokemon.name)}, número ${pokemon.id}',
       child: Container(
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(20),
@@ -70,6 +68,7 @@ class PokemonCard extends StatelessWidget {
                   children: [
                     Text(
                       number,
+                      semanticsLabel: 'Número ${pokemon.id}',
                       style: TextStyle(
                         fontFamily: AppFonts.display,
                         fontSize: 9,
@@ -91,9 +90,9 @@ class PokemonCard extends StatelessWidget {
                     ),
                     const SizedBox(height: 8),
                     Text(
-                      PokemonTypeStyle.capitalize(pokemon.name),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
+                      PokemonTypeStyle.capitalize(
+                        pokemon.name.replaceAll('-', ' '),
+                      ),
                       style: const TextStyle(
                         fontFamily: AppFonts.display,
                         fontSize: 10,
@@ -136,13 +135,8 @@ class PokemonCard extends StatelessWidget {
 class _Pressable extends StatefulWidget {
   final Widget child;
   final VoidCallback? onTap;
-  final String semanticsLabel;
 
-  const _Pressable({
-    required this.child,
-    required this.onTap,
-    required this.semanticsLabel,
-  });
+  const _Pressable({required this.child, required this.onTap});
 
   @override
   State<_Pressable> createState() => _PressableState();
@@ -158,13 +152,10 @@ class _PressableState extends State<_Pressable> {
   @override
   Widget build(BuildContext context) {
     return Semantics(
-      button: true,
-      label: widget.semanticsLabel,
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTapDown: (_) => _set(true),
-        onTapUp: (_) => _set(false),
-        onTapCancel: () => _set(false),
+      button: widget.onTap != null,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(20),
+        onHighlightChanged: _set,
         onTap: widget.onTap,
         child: AnimatedScale(
           scale: _down ? 0.96 : 1,

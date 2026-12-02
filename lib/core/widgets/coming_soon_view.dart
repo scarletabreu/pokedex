@@ -27,7 +27,10 @@ class ComingSoonView extends StatelessWidget {
                 .rotate(duration: 4.seconds)
                 .animate()
                 .fadeIn(duration: 400.ms)
-                .scale(begin: const Offset(0.6, 0.6), curve: Curves.easeOutBack),
+                .scale(
+                  begin: const Offset(0.6, 0.6),
+                  curve: Curves.easeOutBack,
+                ),
             const SizedBox(height: 24),
             Text(
               title.toUpperCase(),
@@ -46,21 +49,24 @@ class ComingSoonView extends StatelessWidget {
             ).animate().fadeIn(delay: 350.ms),
             const SizedBox(height: 20),
             Container(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-              decoration: BoxDecoration(
-                color: PokedexColors.red,
-                borderRadius: BorderRadius.circular(20),
-                border: Border.all(color: PokedexColors.ink, width: 2),
-              ),
-              child: const Text(
-                'PRÓXIMAMENTE',
-                style: TextStyle(
-                  fontFamily: AppFonts.display,
-                  fontSize: 9,
-                  color: Colors.white,
-                ),
-              ),
-            )
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 8,
+                  ),
+                  decoration: BoxDecoration(
+                    color: PokedexColors.red,
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(color: PokedexColors.ink, width: 2),
+                  ),
+                  child: const Text(
+                    'PRÓXIMAMENTE',
+                    style: TextStyle(
+                      fontFamily: AppFonts.display,
+                      fontSize: 9,
+                      color: Colors.white,
+                    ),
+                  ),
+                )
                 .animate(delay: 500.ms)
                 .fadeIn()
                 .then()

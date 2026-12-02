@@ -4,6 +4,7 @@ import 'package:pokedex/features/pokemon/domain/entities/pokemon.dart';
 import 'package:pokedex/features/pokemon/domain/entities/pokemon_type.dart';
 import 'package:pokedex/features/trivia/domain/entities/trivia_result.dart';
 import 'package:pokedex/features/trivia/domain/repositories/trivia_repository.dart';
+import 'package:pokedex/features/trivia/di/trivia_dependencies.dart';
 import 'package:pokedex/features/trivia/presentation/providers/trivia_game_notifier.dart';
 
 class _LocalTrivia implements TriviaRepository {

@@ -2,21 +2,13 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../../core/di/database_providers.dart';
 import '../../../pokemon/domain/entities/pokemon.dart';
-import '../../data/datasources/trivia_local_datasource.dart';
-import '../../data/repositories/trivia_repository_impl.dart';
+import '../../di/trivia_dependencies.dart';
 import '../../domain/entities/trivia_result.dart';
-import '../../domain/repositories/trivia_repository.dart';
 import '../../domain/usecases/generate_trivia_questions.dart';
 import '../../domain/usecases/save_trivia_result.dart';
 import '../widgets/trivia_state.dart';
 
-final triviaRepositoryProvider = Provider<TriviaRepository>(
-  (ref) => TriviaRepositoryImpl(
-    TriviaLocalDataSource(ref.watch(appDatabaseProvider)),
-  ),
-);
 final triviaRankingProvider = StreamProvider.autoDispose(
   (ref) => ref.watch(triviaRepositoryProvider).watchRanking(),
 );

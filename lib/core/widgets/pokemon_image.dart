@@ -61,9 +61,9 @@ class PokemonImage extends StatelessWidget {
           final iconSize = available.isEmpty
               ? 48.0
               : (available.reduce((a, b) => a < b ? a : b) * 0.45).clamp(
-            16.0,
-            96.0,
-          );
+                  16.0,
+                  96.0,
+                );
 
           return Center(
             child: Icon(

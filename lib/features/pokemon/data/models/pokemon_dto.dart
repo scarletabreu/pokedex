@@ -35,6 +35,43 @@ class PokemonTypeDto {
   }
 }
 
+
+class PokemonStatDto {
+  final String name;
+  final int baseValue;
+
+  const PokemonStatDto({
+    required this.name,
+    required this.baseValue,
+  });
+
+  factory PokemonStatDto.fromJson(Map<String, dynamic> json) {
+    final baseValue = json['base_stat'];
+    final rawStat = json['stat'];
+
+    if (baseValue is! int || rawStat is! Map) {
+      throw const FormatException(
+        'Estadística del Pokémon inválida.',
+      );
+    }
+
+    final stat = Map<String, dynamic>.from(rawStat);
+    final name = stat['name'];
+
+    if (name is! String || name.isEmpty) {
+      throw const FormatException(
+        'Nombre de estadística inválido.',
+      );
+    }
+
+    return PokemonStatDto(
+      name: name,
+      baseValue: baseValue,
+    );
+  }
+}
+
+
 class PokemonDto {
   final int id;
   final int speciesId;
@@ -43,6 +80,8 @@ class PokemonDto {
   final bool isDefault;
   final String? imageUrl;
   final List<PokemonTypeDto> types;
+  final int? generationId;
+  final List<PokemonStatDto> stats;
 
   const PokemonDto({
     required this.id,
@@ -52,6 +91,8 @@ class PokemonDto {
     required this.isDefault,
     required this.imageUrl,
     required this.types,
+    this.generationId,
+    this.stats = const [],
   });
 
   factory PokemonDto.fromJson(Map<String, dynamic> json) {
@@ -92,6 +133,43 @@ class PokemonDto {
     }
 
     speciesName ??= name;
+
+    int? generationId;
+
+    if (rawSpecies is Map) {
+      final species = Map<String, dynamic>.from(rawSpecies);
+      final generation = species['generation_id'];
+
+      if (generation is int && generation > 0) {
+        generationId = generation;
+      }
+    }
+
+    final rawStats = json['pokemonstats'];
+
+    if (rawStats is! List || rawStats.length != 6) {
+      throw const FormatException(
+        'El Pokémon debe tener seis estadísticas base.',
+      );
+    }
+
+    final stats = rawStats.map((item) {
+      if (item is! Map) {
+        throw const FormatException(
+          'Registro de estadística inválido.',
+        );
+      }
+
+      return PokemonStatDto.fromJson(
+        Map<String, dynamic>.from(item),
+      );
+    }).toList();
+
+    if (stats.map((stat) => stat.name).toSet().length != 6) {
+      throw const FormatException(
+        'El Pokémon contiene estadísticas duplicadas.',
+      );
+    }
 
     final rawTypes = json['pokemontypes'];
 
@@ -143,6 +221,8 @@ class PokemonDto {
       isDefault: isDefault,
       imageUrl: imageUrl,
       types: types,
+      generationId: generationId,
+      stats: stats,
     );
   }
 }

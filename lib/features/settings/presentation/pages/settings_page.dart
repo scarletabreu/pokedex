@@ -3,10 +3,10 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../app/theme/app_theme.dart';
-import '../../../../core/di/core_providers.dart';
 import '../../../../core/widgets/pokedex_scaffold.dart';
+import '../../../pokemon/di/pokemon_dependencies.dart';
+import '../../di/settings_dependencies.dart';
 import '../../domain/entities/app_settings.dart';
-import '../widgets/settings_notifier.dart';
 
 class SettingsPage extends ConsumerWidget {
   const SettingsPage({super.key});
@@ -85,11 +85,22 @@ class SettingsPage extends ConsumerWidget {
                         ? DropdownButton<AppAppearance>(
                             value: appearance,
                             isExpanded: true,
+                            itemHeight: null,
+                            hint: const Text('Seleccionar apariencia'),
                             items: [
                               for (final entry in appearanceLabels.entries)
                                 DropdownMenuItem(
                                   value: entry.key,
-                                  child: Text(entry.value),
+                                  child: ConstrainedBox(
+                                    constraints: const BoxConstraints(
+                                      minHeight: 48,
+                                    ),
+                                    child: Align(
+                                      alignment:
+                                          AlignmentDirectional.centerStart,
+                                      child: Text(entry.value),
+                                    ),
+                                  ),
                                 ),
                             ],
                             onChanged: (value) async {

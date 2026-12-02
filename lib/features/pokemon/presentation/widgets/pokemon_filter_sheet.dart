@@ -14,6 +14,17 @@ class PokemonFilterSheet extends ConsumerWidget {
     PokemonSortOrder.numberDescending: 'Número: mayor a menor',
     PokemonSortOrder.nameAscending: 'Nombre: A - Z',
     PokemonSortOrder.nameDescending: 'Nombre: Z - A',
+    PokemonSortOrder.stat: 'Estadísticas',
+  };
+
+  static const Map<PokemonStatSort, String> _statLabels = {
+    PokemonStatSort.total: 'Estadísticas totales',
+    PokemonStatSort.hp: 'PS (HP)',
+    PokemonStatSort.attack: 'Ataque',
+    PokemonStatSort.defense: 'Defensa',
+    PokemonStatSort.specialAttack: 'Ataque especial',
+    PokemonStatSort.specialDefense: 'Defensa especial',
+    PokemonStatSort.speed: 'Velocidad',
   };
 
   @override
@@ -110,13 +121,74 @@ class PokemonFilterSheet extends ConsumerWidget {
                         value: order,
                         title: Text(_sortLabels[order]!),
                         contentPadding: EdgeInsets.zero,
-                        dense: true,
+                        minTileHeight: 48,
                       ),
                   ],
                 ),
               ),
+
+              const SizedBox(height: 12),
+
+              DropdownButtonFormField<int>(
+                isExpanded: true,
+                isDense: false,
+                itemHeight: null,
+                initialValue: filters.generationId ?? 0,
+                key: ValueKey(filters.generationId),
+                decoration: const InputDecoration(labelText: 'Generación'),
+                items: [
+                  const DropdownMenuItem(
+                    value: 0,
+                    child: Text('Todas las generaciones'),
+                  ),
+                  for (var generation = 1; generation <= 9; generation++)
+                    DropdownMenuItem(
+                      value: generation,
+                      child: Text('Generación ${_roman(generation)}'),
+                    ),
+                ],
+                onChanged: (value) {
+                  notifier.setGeneration(
+                    value == null || value == 0 ? null : value,
+                  );
+                },
+              ),
+
+              if (filters.sortOrder == PokemonSortOrder.stat) ...[
+                const SizedBox(height: 18),
+
+                DropdownButtonFormField<PokemonStatSort>(
+                  isExpanded: true,
+                  isDense: false,
+                  itemHeight: null,
+                  initialValue: filters.statSort,
+                  key: ValueKey(filters.statSort),
+                  decoration: const InputDecoration(labelText: 'Estadística'),
+                  items: [
+                    for (final entry in _statLabels.entries)
+                      DropdownMenuItem(
+                        value: entry.key,
+                        child: Text(entry.value),
+                      ),
+                  ],
+                  onChanged: (value) {
+                    if (value != null) notifier.setStatSort(value);
+                  },
+                ),
+
+                SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: const Text('Mayor a menor'),
+                  value: filters.statDescending,
+                  onChanged: notifier.setStatDescending,
+                ),
+              ],
+
               const SizedBox(height: 12),
               DropdownButtonFormField<PokemonFormFilter>(
+                isExpanded: true,
+                isDense: false,
+                itemHeight: null,
                 initialValue: filters.formFilter,
                 key: ValueKey(filters.formFilter),
                 decoration: const InputDecoration(labelText: 'Formas'),
@@ -165,5 +237,11 @@ class PokemonFilterSheet extends ConsumerWidget {
     if (value.isEmpty) return value;
 
     return '${value[0].toUpperCase()}${value.substring(1)}';
+  }
+
+  static String _roman(int number) {
+    const numerals = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX'];
+
+    return numerals[number - 1];
   }
 }

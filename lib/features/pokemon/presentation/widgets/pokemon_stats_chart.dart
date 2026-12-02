@@ -68,22 +68,21 @@ class PokemonStatsChart extends StatelessWidget {
           Expanded(
             child: ClipRRect(
               borderRadius: BorderRadius.circular(10),
-              child: LinearProgressIndicator(
-                value: progress,
-                minHeight: 10,
-                backgroundColor: color.withValues(alpha: 0.12),
-                valueColor: AlwaysStoppedAnimation<Color>(color),
+              child: ExcludeSemantics(
+                child: LinearProgressIndicator(
+                  value: progress,
+                  minHeight: 10,
+                  backgroundColor: color.withValues(alpha: 0.12),
+                  valueColor: AlwaysStoppedAnimation<Color>(color),
+                ),
               ),
             ),
           ),
           const SizedBox(width: 12),
-          SizedBox(
-            width: 30,
-            child: Text(
-              stat.baseValue.toString(),
-              textAlign: TextAlign.end,
-              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
-            ),
+          Text(
+            stat.baseValue.toString(),
+            textAlign: TextAlign.end,
+            style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
           ),
         ],
       ),
@@ -106,10 +105,13 @@ class PokemonStatsChart extends StatelessWidget {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            const Text(
-              'Total de estadísticas',
-              style: TextStyle(fontWeight: FontWeight.bold),
+            const Flexible(
+              child: Text(
+                'Total de estadísticas',
+                style: TextStyle(fontWeight: FontWeight.bold),
+              ),
             ),
+            const SizedBox(width: 12),
             Text(
               total.toString(),
               style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),

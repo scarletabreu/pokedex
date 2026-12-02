@@ -3,7 +3,6 @@ import 'package:material_ui/material_ui.dart';
 import '../../domain/entities/pokemon_evolution.dart';
 import '../../../../core/widgets/pokemon_image.dart';
 
-
 class PokemonEvolutionTree extends StatelessWidget {
   final List<PokemonEvolution> evolutions;
   final String currentPokemonName;
@@ -146,11 +145,7 @@ class PokemonEvolutionTree extends StatelessWidget {
   }
 
   Widget _buildPokemonImage(String? imageUrl) {
-    return PokemonImage(
-      imageUrl: imageUrl,
-      width: 76,
-      height: 76,
-    );
+    return PokemonImage(imageUrl: imageUrl, width: 76, height: 76);
   }
 
   Widget _buildEvolutionCard(BuildContext context, _EvolutionNode node) {

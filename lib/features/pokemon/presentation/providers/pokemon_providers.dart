@@ -2,7 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../domain/entities/pokemon.dart';
 import '../../domain/entities/pokemon_type.dart';
-import '../../../favorites/presentation/providers/favorites_providers.dart';
+import '../../../favorites/di/favorites_dependencies.dart';
 import 'pokemon_filters_notifier.dart';
 import '../../di/pokemon_dependencies.dart';
 
@@ -48,6 +48,10 @@ final filteredPokemonCatalogProvider = Provider<AsyncValue<List<Pokemon>>>((
           }
           if (filters.formFilter == PokemonFormFilter.variants &&
               pokemon.isDefault) {
+            return false;
+          }
+          if (filters.generationId != null &&
+              pokemon.speciesInfo?.generationId != filters.generationId) {
             return false;
           }
           final types = pokemon.types.map((type) => type.name).toSet();
@@ -97,6 +101,39 @@ String normalizePokemonSearch(String query) {
 }
 
 /// Catálogo local ordenado según los filtros activos.
+
+int? _statValue(Pokemon pokemon, PokemonStatSort sort) {
+  final stats = {for (final stat in pokemon.stats) stat.name: stat.baseValue};
+
+  if (sort == PokemonStatSort.total) {
+    const requiredStats = [
+      'hp',
+      'attack',
+      'defense',
+      'special-attack',
+      'special-defense',
+      'speed',
+    ];
+
+    if (!requiredStats.every(stats.containsKey)) return null;
+
+    return requiredStats.fold<int>(0, (total, name) => total + stats[name]!);
+  }
+
+  const statNames = {
+    PokemonStatSort.hp: 'hp',
+    PokemonStatSort.attack: 'attack',
+    PokemonStatSort.defense: 'defense',
+    PokemonStatSort.specialAttack: 'special-attack',
+    PokemonStatSort.specialDefense: 'special-defense',
+    PokemonStatSort.speed: 'speed',
+  };
+
+  final name = statNames[sort];
+
+  return name == null ? null : stats[name];
+}
+
 final sortedPokemonCatalogProvider = Provider<AsyncValue<List<Pokemon>>>((ref) {
   final filtered = ref.watch(filteredPokemonCatalogProvider);
   final filters = ref.watch(pokemonFiltersProvider);
@@ -116,6 +153,27 @@ final sortedPokemonCatalogProvider = Provider<AsyncValue<List<Pokemon>>>((ref) {
 
       case PokemonSortOrder.nameDescending:
         sorted.sort((a, b) => b.name.compareTo(a.name));
+
+      case PokemonSortOrder.stat:
+        sorted.sort((a, b) {
+          final aValue = _statValue(a, filters.statSort);
+          final bValue = _statValue(b, filters.statSort);
+
+          // Los datos desconocidos siempre quedan al final.
+          if (aValue == null && bValue == null) {
+            return a.id.compareTo(b.id);
+          }
+          if (aValue == null) return 1;
+          if (bValue == null) return -1;
+
+          final comparison = aValue.compareTo(bValue);
+
+          if (comparison == 0) {
+            return a.id.compareTo(b.id);
+          }
+
+          return filters.statDescending ? -comparison : comparison;
+        });
     }
 
     return List.unmodifiable(sorted);

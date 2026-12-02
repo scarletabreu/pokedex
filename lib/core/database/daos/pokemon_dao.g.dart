@@ -18,6 +18,14 @@ mixin _$PokemonDaoMixin on DatabaseAccessor<AppDatabase> {
   $PokemonMovesTable get pokemonMoves => attachedDatabase.pokemonMoves;
   $PokemonFormsTable get pokemonForms => attachedDatabase.pokemonForms;
   $EvolutionLinksTable get evolutionLinks => attachedDatabase.evolutionLinks;
+  $EggGroupsTable get eggGroups => attachedDatabase.eggGroups;
+  $SpeciesEggGroupsTable get speciesEggGroups =>
+      attachedDatabase.speciesEggGroups;
+  $PokemonGameAppearancesTable get pokemonGameAppearances =>
+      attachedDatabase.pokemonGameAppearances;
+  $PokemonGameSpritesTable get pokemonGameSprites =>
+      attachedDatabase.pokemonGameSprites;
+  $PokemonCriesTable get pokemonCries => attachedDatabase.pokemonCries;
   PokemonDaoManager get managers => PokemonDaoManager(this);
 }
 
@@ -59,4 +67,23 @@ class PokemonDaoManager {
         _db.attachedDatabase,
         _db.evolutionLinks,
       );
+  $$EggGroupsTableTableManager get eggGroups =>
+      $$EggGroupsTableTableManager(_db.attachedDatabase, _db.eggGroups);
+  $$SpeciesEggGroupsTableTableManager get speciesEggGroups =>
+      $$SpeciesEggGroupsTableTableManager(
+        _db.attachedDatabase,
+        _db.speciesEggGroups,
+      );
+  $$PokemonGameAppearancesTableTableManager get pokemonGameAppearances =>
+      $$PokemonGameAppearancesTableTableManager(
+        _db.attachedDatabase,
+        _db.pokemonGameAppearances,
+      );
+  $$PokemonGameSpritesTableTableManager get pokemonGameSprites =>
+      $$PokemonGameSpritesTableTableManager(
+        _db.attachedDatabase,
+        _db.pokemonGameSprites,
+      );
+  $$PokemonCriesTableTableManager get pokemonCries =>
+      $$PokemonCriesTableTableManager(_db.attachedDatabase, _db.pokemonCries);
 }

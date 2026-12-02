@@ -5,28 +5,84 @@ import '../../app/theme/app_theme.dart';
 
 /// Encabezado estilo Pokédex: lente azul que pulsa, LEDs y título pixelado.
 class PokedexAppBar extends StatelessWidget implements PreferredSizeWidget {
+  static const _titleStyle = TextStyle(
+    inherit: false,
+    fontFamily: AppFonts.display,
+    fontSize: 13,
+    color: Colors.white,
+    shadows: [Shadow(color: Colors.black87, offset: Offset(2, 2))],
+  );
+
   final String title;
   final List<Widget> actions;
+  final bool _stacked;
+  final bool _canPop;
+  final double _height;
 
-  const PokedexAppBar({
-    super.key,
-    required this.title,
-    this.actions = const [],
-  });
+  const PokedexAppBar._(
+    this.title,
+    this.actions,
+    this._stacked,
+    this._canPop,
+    this._height,
+  );
+
+  factory PokedexAppBar(
+    BuildContext context, {
+    required String title,
+    List<Widget> actions = const [],
+  }) {
+    final width = MediaQuery.sizeOf(context).width;
+    final horizontalPadding = MediaQuery.paddingOf(context).horizontal + 24;
+    final contentWidth = (width - horizontalPadding).clamp(1.0, width);
+    final canPop = Navigator.of(context).canPop();
+    final actionsWidth = actions.fold<double>(
+      0,
+      (width, action) => width + (action is SizedBox ? action.width ?? 0 : 48),
+    );
+    final decorationWidth = width >= 400 ? 115 : 60;
+    final controlsWidth = decorationWidth + actionsWidth + (canPop ? 58 : 0);
+    final painter = TextPainter(
+      text: TextSpan(text: title.toUpperCase(), style: _titleStyle),
+      textDirection: Directionality.of(context),
+      textScaler: MediaQuery.textScalerOf(context),
+    )..layout();
+    final stacked = painter.width > contentWidth - controlsWidth;
+    painter.layout(
+      maxWidth: stacked ? contentWidth : contentWidth - controlsWidth,
+    );
+    final height = stacked ? 64 + painter.height : 76.0;
+    painter.dispose();
+    return PokedexAppBar._(title, actions, stacked, canPop, height);
+  }
 
   @override
-  Size get preferredSize => const Size.fromHeight(76);
+  Size get preferredSize => Size.fromHeight(_height);
 
   @override
   Widget build(BuildContext context) {
-    final canPop = Navigator.of(context).canPop();
+    final heading = Semantics(
+      header: true,
+      child: Text(
+        title.toUpperCase(),
+        semanticsLabel: title,
+        style: _titleStyle,
+      ),
+    ).animate().fadeIn(duration: 400.ms).slideX(begin: -0.1);
+    final back = _canPop
+        ? PokedexIconButton(
+            icon: Icons.arrow_back,
+            tooltip: 'Volver',
+            onPressed: () => Navigator.of(context).maybePop(),
+          )
+        : null;
 
     return Container(
       decoration: const BoxDecoration(
         gradient: LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: [Color(0xFFEF5350), PokedexColors.red, PokedexColors.redDark],
+          colors: [PokedexColors.redHeader, PokedexColors.redDark],
         ),
         border: Border(bottom: BorderSide(color: PokedexColors.ink, width: 4)),
         boxShadow: [
@@ -37,41 +93,29 @@ class PokedexAppBar extends StatelessWidget implements PreferredSizeWidget {
         bottom: false,
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 12),
-          child: Row(
-            children: [
-              if (canPop) ...[
-                PokedexIconButton(
-                  icon: Icons.arrow_back,
-                  tooltip: 'Volver',
-                  onPressed: () => Navigator.of(context).maybePop(),
+          child: _stacked
+              ? Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    heading,
+                    Row(children: [?back, const Spacer(), ...actions]),
+                  ],
+                )
+              : Row(
+                  children: [
+                    if (back != null) ...[back, const SizedBox(width: 10)],
+                    const _Lens(),
+                    const SizedBox(width: 10),
+                    if (MediaQuery.sizeOf(context).width >= 400) ...[
+                      const _Leds(),
+                      const SizedBox(width: 14),
+                    ] else
+                      const SizedBox(width: 4),
+                    Expanded(child: heading),
+                    ...actions,
+                  ],
                 ),
-                const SizedBox(width: 10),
-              ],
-              const _Lens(),
-              const SizedBox(width: 10),
-              if (MediaQuery.sizeOf(context).width >= 400) ...[
-                const _Leds(),
-                const SizedBox(width: 14),
-              ] else
-                const SizedBox(width: 4),
-              Expanded(
-                child: Text(
-                  title.toUpperCase(),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontFamily: AppFonts.display,
-                    fontSize: 13,
-                    color: Colors.white,
-                    shadows: [
-                      Shadow(color: Colors.black87, offset: Offset(2, 2)),
-                    ],
-                  ),
-                ).animate().fadeIn(duration: 400.ms).slideX(begin: -0.1),
-              ),
-              ...actions,
-            ],
-          ),
         ),
       ),
     );
@@ -100,7 +144,7 @@ class PokedexIconButton extends StatelessWidget {
       isSelected: selected,
       icon: Icon(icon, size: 21),
       style: IconButton.styleFrom(
-        minimumSize: const Size(40, 40),
+        minimumSize: const Size(48, 48),
         padding: EdgeInsets.zero,
         foregroundColor: selected == true
             ? const Color(0xFFFFE082)

@@ -217,13 +217,17 @@ class _PokemonMovesListState extends State<PokemonMovesList> {
         DropdownButton<int>(
           value: version,
           isExpanded: true,
+          itemHeight: null,
           items: [
             for (final group in groups)
               DropdownMenuItem(
                 value: group,
-                child: Text(
-                  _versions[group] ?? 'Grupo $group',
-                  overflow: TextOverflow.ellipsis,
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(minHeight: 48),
+                  child: Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: Text(_versions[group] ?? 'Grupo $group'),
+                  ),
                 ),
               ),
           ],

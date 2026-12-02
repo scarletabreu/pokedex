@@ -2,9 +2,9 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../app/theme/app_theme.dart';
-import '../connectivity/connection_status.dart';
-import '../di/core_providers.dart';
+import '../../core/connectivity/connection_status.dart';
+import '../../features/pokemon/di/pokemon_dependencies.dart';
+import '../theme/app_theme.dart';
 
 /// Franja global de estado de conexión (siempre visible, con icono y texto).
 class ConnectivityBanner extends ConsumerWidget {
@@ -107,7 +107,7 @@ class _Strip extends StatelessWidget {
       ),
     );
 
-    if (data.blink) {
+    if (data.blink && !MediaQuery.disableAnimationsOf(context)) {
       led = led
           .animate(onPlay: (c) => c.repeat(reverse: true))
           .fade(begin: 0.3, end: 1, duration: 700.ms);
@@ -115,33 +115,28 @@ class _Strip extends StatelessWidget {
 
     return Semantics(
       liveRegion: true,
+      excludeSemantics: true,
       label: 'Estado de conexión: ${data.label}. $freshness',
-      child: SizedBox(
-        height: 26,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12),
-          child: Row(
-            children: [
-              led,
-              const SizedBox(width: 8),
-              Icon(data.icon, size: 14, color: data.color),
-              const SizedBox(width: 8),
-              Expanded(
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  alignment: Alignment.centerLeft,
-                  child: Text(
-                    data.label,
-                    style: TextStyle(
-                      fontFamily: AppFonts.display,
-                      fontSize: 8,
-                      color: data.color,
-                    ),
-                  ),
+      child: Container(
+        constraints: const BoxConstraints(minHeight: 26),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+        child: Row(
+          children: [
+            led,
+            const SizedBox(width: 8),
+            Icon(data.icon, size: 14, color: data.color),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                data.label,
+                style: TextStyle(
+                  fontFamily: AppFonts.display,
+                  fontSize: 8,
+                  color: data.color,
                 ),
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );

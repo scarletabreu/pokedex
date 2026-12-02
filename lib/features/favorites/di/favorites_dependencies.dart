@@ -1,11 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../../core/di/database_providers.dart';
-import '../../data/datasources/favorites_local_datasource.dart';
-import '../../data/repositories/favorites_repository_impl.dart';
-import '../../domain/repositories/favorites_repositories.dart';
-import '../../domain/usecases/toggle_favorites.dart';
-import '../../domain/usecases/watch_favorites.dart';
+import '../../../core/di/database_providers.dart';
+import '../data/datasources/favorites_local_datasource.dart';
+import '../data/repositories/favorites_repository_impl.dart';
+import '../domain/repositories/favorites_repositories.dart';
+import '../domain/usecases/toggle_favorites.dart';
+import '../domain/usecases/watch_favorites.dart';
 
 final favoritesRepositoryProvider = Provider<FavoritesRepository>((ref) {
   return FavoritesRepositoryImpl(
