@@ -19,6 +19,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:audioplayers/audioplayers.dart';
 
 import '../../core/connectivity/connection_status.dart';
+import '../../core/errors/exception_mapper.dart';
 import '../../core/di/core_providers.dart';
 import '../../features/pokemon/di/pokemon_dependencies.dart';
 import '../../features/pokemon/domain/entities/pokemon_game_sprite.dart';
@@ -251,7 +252,7 @@ class _AdvancedExplorerState extends ConsumerState<_AdvancedExplorer> {
       await ref.read(refreshPokemonDetailUseCaseProvider)(id);
     } catch (error) {
       _detailErrors[id] =
-      'No se pudo obtener la información de PokéAPI. '
+          '${ExceptionMapper.map(error).message} '
           'Se conservan los datos locales.';
     } finally {
       _loadingDetails.remove(id);
@@ -837,8 +838,7 @@ class _PokemonAdvancedDetail extends ConsumerWidget {
                   if (detailAsync.hasError) ...[
                     const SizedBox(height: 12),
                     Text(
-                      'No se pudo cargar toda la información: '
-                          '${detailAsync.error}',
+                      'No se pudo cargar toda la información: ${ExceptionMapper.map(detailAsync.error!).message}',
                       style: const TextStyle(
                         color: Color(0xFFFFAB91),
                         fontSize: 10,

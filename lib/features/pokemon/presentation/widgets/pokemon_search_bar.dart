@@ -191,6 +191,20 @@ class _PokemonSearchBarState extends ConsumerState<PokemonSearchBar> {
                         PokemonSortOrder.numberAscending,
                       ),
                     ),
+                  if (filters.generationId != null)
+                    InputChip(
+                      label: Text('Generación ${filters.generationId}'),
+                      onDeleted: () => notifier.setGeneration(null),
+                    ),
+                  if (filters.sortOrder == PokemonSortOrder.stat)
+                    InputChip(
+                      label: Text(
+                        _statSortLabel(filters.statSort),
+                      ),
+                      onDeleted: () => notifier.setSortOrder(
+                        PokemonSortOrder.numberAscending,
+                      ),
+                    ),
                 ],
               ),
             ),
@@ -206,5 +220,17 @@ class _PokemonSearchBarState extends ConsumerState<PokemonSearchBar> {
         ],
       ),
     );
+  }
+
+  String _statSortLabel(PokemonStatSort sort) {
+    return switch (sort) {
+      PokemonStatSort.total => 'Total',
+      PokemonStatSort.hp => 'HP',
+      PokemonStatSort.attack => 'Ataque',
+      PokemonStatSort.defense => 'Defensa',
+      PokemonStatSort.specialAttack => 'At. Esp.',
+      PokemonStatSort.specialDefense => 'Def. Esp.',
+      PokemonStatSort.speed => 'Velocidad',
+    };
   }
 }

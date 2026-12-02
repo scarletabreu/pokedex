@@ -7,6 +7,7 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../app/theme/app_theme.dart';
+import '../../../../core/errors/exception_mapper.dart';
 import '../../../../core/widgets/pokeball_mark.dart';
 import '../../../../core/widgets/pokedex_app_bar.dart';
 import '../../../../core/widgets/pokedex_panel.dart';
@@ -95,7 +96,9 @@ class _PokemonDetailPageState extends ConsumerState<PokemonDetailPage> {
             _refreshError =
                 'Se ha perdido la conexión. Se muestran los datos guardados.';
           } else {
-            _refreshError = 'No se pudo actualizar el detalle. Se muestran los datos guardados.';
+            _refreshError =
+                '${ExceptionMapper.map(error).message} '
+                'Se muestran los datos guardados.';
           }
         });
       }
@@ -130,7 +133,7 @@ class _PokemonDetailPageState extends ConsumerState<PokemonDetailPage> {
       body: pokemonAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (error, stackTrace) => _DetailErrorState(
-          message: error.toString(),
+          message: ExceptionMapper.map(error).message,
           onRetry: _refreshDetail,
         ),
         data: (pokemon) {

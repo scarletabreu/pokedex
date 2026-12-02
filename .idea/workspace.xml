@@ -4,50 +4,35 @@
     <option name="autoReloadType" value="NONE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="ddf3f43a-4d17-4767-9fdf-2b32f47e7ba8" name="Changes" comment="feat(db): extensive query optimization for quicker load times">
-      <change afterPath="$PROJECT_DIR$/lib/core/database/tables/pokemon_cries.dart" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/lib/core/database/tables/pokemon_game_sprites.dart" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/lib/features/pokemon/data/datasources/pokemon_supplement_remote_datasource.dart" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/lib/features/pokemon/data/models/pokemon_cry_dto.dart" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/lib/features/pokemon/data/models/pokemon_detail_supplement_dto.dart" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/lib/features/pokemon/data/models/pokemon_game_appearance_dto.dart" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/lib/features/pokemon/data/models/pokemon_game_sprite_dto.dart" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/lib/features/pokemon/domain/entities/pokemon_cry.dart" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/lib/features/pokemon/domain/entities/pokemon_game_appearance.dart" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/lib/features/pokemon/domain/entities/pokemon_game_sprite.dart" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/lib/features/pokemon/domain/entities/pokemon_species_info.dart" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/caches/deviceStreaming.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/caches/deviceStreaming.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/libraries/Dart_Packages.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/libraries/Dart_Packages.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/libraries/Flutter_Plugins.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/libraries/Flutter_Plugins.xml" afterDir="false" />
+    <list default="true" id="ddf3f43a-4d17-4767-9fdf-2b32f47e7ba8" name="Changes" comment="feat(ui): developed advanced mode v1">
+      <change afterPath="$PROJECT_DIR$/lib/core/di/sync_providers.dart" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/lib/core/network/api_failure_simulator.dart" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/lib/app/app.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/app/app.dart" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/lib/app/orientation/landscape_pokedex_screen.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/app/orientation/landscape_pokedex_screen.dart" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/lib/app/orientation/orientation_pokeball_shell.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/app/orientation/orientation_pokeball_shell.dart" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/lib/app/startup/initial_catalog_sync_controller.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/app/startup/initial_catalog_sync_controller.dart" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/lib/core/database/app_database.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/core/database/app_database.dart" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/lib/core/database/app_database.g.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/core/database/app_database.g.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/app/startup/startup_sync_gate.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/app/startup/startup_sync_gate.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/core/connectivity/connectivity_service.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/core/connectivity/connectivity_service.dart" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/lib/core/database/daos/pokemon_dao.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/core/database/daos/pokemon_dao.dart" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/lib/core/database/daos/pokemon_dao.g.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/core/database/daos/pokemon_dao.g.dart" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/lib/core/database/tables/pokemon_game_appearances.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/core/database/tables/pokemon_game_appearances.dart" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/lib/core/database/tables/pokemon_species.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/core/database/tables/pokemon_species.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/core/database/daos/sync_metadata_dao.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/core/database/daos/sync_metadata_dao.dart" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/lib/core/di/graphql_providers.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/core/di/graphql_providers.dart" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/lib/core/widgets/coming_soon_view.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/core/widgets/coming_soon_view.dart" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/lib/core/widgets/pokedex_scaffold.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/core/widgets/pokedex_scaffold.dart" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/lib/core/widgets/pokemon_image.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/core/widgets/pokemon_image.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/core/errors/app_failure.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/core/errors/app_failure.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/core/errors/exception_mapper.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/core/errors/exception_mapper.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/core/network/api_health_checker.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/core/network/api_health_checker.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/core/sync/retry_policy.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/core/sync/retry_policy.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/core/sync/sync_coordinator.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/core/sync/sync_coordinator.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/core/sync/sync_policy.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/core/sync/sync_policy.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/features/favorites/domain/entities/favorite.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/features/favorites/domain/entities/favorite.dart" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/lib/features/pokemon/data/datasources/pokemon_local_datasource.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/features/pokemon/data/datasources/pokemon_local_datasource.dart" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/lib/features/pokemon/data/datasources/pokemon_remote_datasource.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/features/pokemon/data/datasources/pokemon_remote_datasource.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/features/pokemon/data/datasources/pokemon_supplement_remote_datasource.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/features/pokemon/data/datasources/pokemon_supplement_remote_datasource.dart" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/lib/features/pokemon/data/mappers/pokemon_mapper.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/features/pokemon/data/mappers/pokemon_mapper.dart" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/lib/features/pokemon/data/models/pokemon_detail_dto.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/features/pokemon/data/models/pokemon_detail_dto.dart" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/lib/features/pokemon/data/models/pokemon_species_dto.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/features/pokemon/data/models/pokemon_species_dto.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/features/pokemon/data/models/pokemon_dto.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/features/pokemon/data/models/pokemon_dto.dart" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/lib/features/pokemon/data/repositories/catalog_sync_repository.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/features/pokemon/data/repositories/catalog_sync_repository.dart" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/lib/features/pokemon/domain/entities/pokemon.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/features/pokemon/domain/entities/pokemon.dart" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/lib/features/pokemon/domain/entities/pokemon_query.dart" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/lib/features/pokemon/presentation/pages/pokemon_catalog_page.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/features/pokemon/presentation/pages/pokemon_catalog_page.dart" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/lib/features/pokemon/presentation/widgets/pokemon_evolution_tree.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/features/pokemon/presentation/widgets/pokemon_evolution_tree.dart" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/pubspec.yaml" beforeDir="false" afterPath="$PROJECT_DIR$/pubspec.yaml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/test/integration/pokemon_graphql_test.dart" beforeDir="false" afterPath="$PROJECT_DIR$/test/integration/pokemon_graphql_test.dart" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/test/unit/pokemon/catalog_sync_repository_test.dart" beforeDir="false" afterPath="$PROJECT_DIR$/test/unit/pokemon/catalog_sync_repository_test.dart" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/test/unit/pokemon/pokemon_local_stream_test.dart" beforeDir="false" afterPath="$PROJECT_DIR$/test/unit/pokemon/pokemon_local_stream_test.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/features/pokemon/presentation/pages/pokemon_detail_page.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/features/pokemon/presentation/pages/pokemon_detail_page.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/features/pokemon/presentation/providers/pokemon_filters_notifier.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/features/pokemon/presentation/providers/pokemon_filters_notifier.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/features/pokemon/presentation/providers/pokemon_providers.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/features/pokemon/presentation/providers/pokemon_providers.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/features/pokemon/presentation/widgets/pokemon_filter_sheet.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/features/pokemon/presentation/widgets/pokemon_filter_sheet.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/features/pokemon/presentation/widgets/pokemon_search_bar.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/features/pokemon/presentation/widgets/pokemon_search_bar.dart" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -139,12 +124,21 @@
       <option name="project" value="LOCAL" />
       <updated>1794865294797</updated>
     </task>
-    <option name="localTasksCounter" value="3" />
+    <task id="LOCAL-00003" summary="feat(ui): developed advanced mode v1">
+      <option name="closed" value="true" />
+      <created>1796231843422</created>
+      <option name="number" value="00003" />
+      <option name="presentableId" value="LOCAL-00003" />
+      <option name="project" value="LOCAL" />
+      <updated>1796231843422</updated>
+    </task>
+    <option name="localTasksCounter" value="4" />
     <servers />
   </component>
   <component name="VcsManagerConfiguration">
     <MESSAGE value="feat(ui): extensive UI enhancements to all screens" />
     <MESSAGE value="feat(db): extensive query optimization for quicker load times" />
-    <option name="LAST_COMMIT_MESSAGE" value="feat(db): extensive query optimization for quicker load times" />
+    <MESSAGE value="feat(ui): developed advanced mode v1" />
+    <option name="LAST_COMMIT_MESSAGE" value="feat(ui): developed advanced mode v1" />
   </component>
 </project>

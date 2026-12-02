@@ -29,17 +29,23 @@ import '../tables/pokemon_game_appearances.dart';
 part 'pokemon_dao.g.dart';
 
 /// Representa un registro combinado del catálogo local.
+
 class PokemonCatalogRecord {
   final PokemonRow pokemon;
   final String? imageUrl;
   final List<String> types;
+  final List<PokemonStatRecord> stats;
+  final PokemonSpeciesInfoRecord? speciesInfo;
 
   const PokemonCatalogRecord({
     required this.pokemon,
     this.imageUrl,
     required this.types,
+    this.stats = const [],
+    this.speciesInfo,
   });
 }
+
 
 class PokemonStatRecord {
   final String name;
@@ -889,12 +895,14 @@ class PokemonDao extends DatabaseAccessor<AppDatabase> with _$PokemonDaoMixin {
       onListen: () {
         // Suscribirse antes de la primera carga para no perder cambios.
         subscription = tableUpdates(
-          TableUpdateQuery.onAllTables([
-            pokemons,
-            pokemonTypes,
-            types,
-            pokemonImages,
-          ]),
+            TableUpdateQuery.onAllTables([
+              pokemons,
+              pokemonTypes,
+              types,
+              pokemonImages,
+              pokemonStats,
+              pokemonSpecies,
+            ])
         ).listen((_) => request());
 
         request();
@@ -909,17 +917,21 @@ class PokemonDao extends DatabaseAccessor<AppDatabase> with _$PokemonDaoMixin {
     return controller.stream;
   }
 
+
   Future<List<PokemonCatalogRecord>> _loadCatalog() async {
     final query = select(pokemons).join([
       leftOuterJoin(
         pokemonTypes,
         pokemonTypes.pokemonId.equalsExp(pokemons.id),
       ),
-      leftOuterJoin(types, types.id.equalsExp(pokemonTypes.typeId)),
+      leftOuterJoin(
+        types,
+        types.id.equalsExp(pokemonTypes.typeId),
+      ),
       leftOuterJoin(
         pokemonImages,
         pokemonImages.pokemonId.equalsExp(pokemons.id) &
-            pokemonImages.kind.equals('official'),
+        pokemonImages.kind.equals('official'),
       ),
     ]);
 
@@ -930,7 +942,6 @@ class PokemonDao extends DatabaseAccessor<AppDatabase> with _$PokemonDaoMixin {
 
     final rows = await query.get();
 
-    // Las filas llegan ordenadas por id; se agrupan en una sola pasada.
     final pokemonById = <int, PokemonRow>{};
     final imageByPokemonId = <int, String?>{};
     final typesByPokemonId = <int, List<String>>{};
@@ -938,20 +949,69 @@ class PokemonDao extends DatabaseAccessor<AppDatabase> with _$PokemonDaoMixin {
     for (final row in rows) {
       final pokemon = row.readTable(pokemons);
       final type = row.readTableOrNull(types);
+      final image = row.readTableOrNull(pokemonImages);
 
       pokemonById[pokemon.id] = pokemon;
-
-      final image = row.readTableOrNull(pokemonImages);
 
       if (image != null) {
         imageByPokemonId[pokemon.id] = image.remoteUrl;
       }
 
-      final typeNames = typesByPokemonId.putIfAbsent(pokemon.id, () => []);
+      final typeNames =
+      typesByPokemonId.putIfAbsent(pokemon.id, () => []);
 
       if (type != null && !typeNames.contains(type.name)) {
         typeNames.add(type.name);
       }
+    }
+
+    if (pokemonById.isEmpty) return const [];
+
+    final pokemonIds = pokemonById.keys.toList(growable: false);
+
+    final speciesIds = pokemonById.values
+        .map((pokemon) => pokemon.speciesId)
+        .whereType<int>()
+        .toSet()
+        .toList(growable: false);
+
+    // Estadísticas de todos los Pokémon en una sola consulta.
+    final statRows = await (select(pokemonStats)
+      ..where((stat) => stat.pokemonId.isIn(pokemonIds)))
+        .get();
+
+    final statsByPokemonId = <int, List<PokemonStatRecord>>{};
+
+    for (final stat in statRows) {
+      statsByPokemonId
+          .putIfAbsent(stat.pokemonId, () => [])
+          .add(
+        PokemonStatRecord(
+          name: stat.statName,
+          baseValue: stat.baseValue,
+        ),
+      );
+    }
+
+    // Información de todas las especies en una sola consulta.
+    final speciesRows = speciesIds.isEmpty
+        ? <PokemonSpecy>[]
+        : await (select(pokemonSpecies)
+      ..where((species) => species.id.isIn(speciesIds)))
+        .get();
+
+    final speciesById = <int, PokemonSpeciesInfoRecord>{};
+
+    for (final species in speciesRows) {
+      speciesById[species.id] = PokemonSpeciesInfoRecord(
+        speciesId: species.id,
+        generationId: species.generationId,
+        isLegendary: species.isLegendary,
+        isMythical: species.isMythical,
+        genderRate: species.genderRate,
+        hasGenderDifferences: species.hasGenderDifferences,
+        habitatName: species.habitatName,
+      );
     }
 
     return [
@@ -959,10 +1019,19 @@ class PokemonDao extends DatabaseAccessor<AppDatabase> with _$PokemonDaoMixin {
         PokemonCatalogRecord(
           pokemon: pokemon,
           imageUrl: imageByPokemonId[pokemon.id],
-          types: List.unmodifiable(typesByPokemonId[pokemon.id] ?? const []),
+          types: List.unmodifiable(
+            typesByPokemonId[pokemon.id] ?? const [],
+          ),
+          stats: List.unmodifiable(
+            statsByPokemonId[pokemon.id] ?? const [],
+          ),
+          speciesInfo: pokemon.speciesId == null
+              ? null
+              : speciesById[pokemon.speciesId],
         ),
     ];
   }
+
 
   /// Inserta o actualiza un Pokémon.
   Future<void> upsertPokemon(PokemonsCompanion pokemon) async {

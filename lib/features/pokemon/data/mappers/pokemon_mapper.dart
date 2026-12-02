@@ -177,16 +177,43 @@ class PokemonMapper {
 
   /// Convierte un registro de Drift
   /// en una entidad del dominio.
+
   static Pokemon fromLocal(PokemonCatalogRecord record) {
+    final species = record.speciesInfo;
+
     return Pokemon(
       id: record.pokemon.id,
       name: record.pokemon.name,
       imageUrl: record.imageUrl,
       isDefault: record.pokemon.isDefault,
       speciesId: record.pokemon.speciesId,
+
       types: record.types
           .map((type) => PokemonType(name: type))
           .toList(growable: false),
+
+      stats: record.stats
+          .map(
+            (stat) => PokemonStat(
+          name: stat.name,
+          baseValue: stat.baseValue,
+        ),
+      )
+          .toList(growable: false),
+
+      speciesInfo: species == null
+          ? null
+          : PokemonSpeciesInfo(
+        speciesId: species.speciesId,
+        generationId: species.generationId,
+        isLegendary: species.isLegendary,
+        isMythical: species.isMythical,
+        genderRate: species.genderRate,
+        hasGenderDifferences: species.hasGenderDifferences,
+        habitatName: species.habitatName,
+        eggGroups: species.eggGroups,
+      ),
     );
   }
+
 }

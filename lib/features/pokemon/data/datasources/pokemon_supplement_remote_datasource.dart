@@ -4,6 +4,10 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 
+import '../../../../core/errors/app_failure.dart';
+import '../../../../core/errors/exception_mapper.dart';
+import '../../../../core/network/api_failure_simulator.dart';
+import '../../../../core/sync/sync_policy.dart';
 import '../models/pokemon_cry_dto.dart';
 import '../models/pokemon_detail_supplement_dto.dart';
 import '../models/pokemon_game_appearance_dto.dart';
@@ -50,11 +54,12 @@ class PokeApiSupplementRemoteDataSource
       final stopwatch = Stopwatch()..start();
 
       try {
+        ApiFailureSimulator.throwIfEnabled();
         _log('HTTP GET: $url');
 
         final response = await client
             .get(Uri.parse(url))
-            .timeout(const Duration(seconds: 20));
+            .timeout(SyncPolicy.supplementRequestTimeout);
 
         stopwatch.stop();
 
@@ -66,16 +71,23 @@ class PokeApiSupplementRemoteDataSource
 
         if (response.statusCode != 200) {
           _log('HTTP BODY ERROR: ${response.body}');
-          throw StateError(
-            'PokeAPI REST respondió ${response.statusCode} para $url.',
-          );
+          final status = response.statusCode;
+          if (status == 429) {
+            throw RateLimitFailure(
+              retryAfterHint: ExceptionMapper.parseRetryAfter(
+                response.headers['retry-after'],
+              ),
+            );
+          }
+          if (status == 404) throw NotFoundFailure(url);
+          throw ServerFailure(statusCode: status);
         }
 
         final decoded = jsonDecode(response.body);
 
         if (decoded is! Map) {
           _log('JSON ERROR: La respuesta no es un objeto JSON.');
-          throw const FormatException('Respuesta REST inválida.');
+          throw const DataFailure('Respuesta REST inválida.');
         }
 
         final result = Map<String, dynamic>.from(decoded);
@@ -89,7 +101,7 @@ class PokeApiSupplementRemoteDataSource
       } catch (error, stackTrace) {
         stopwatch.stop();
         _logError('Falló GET $url', error, stackTrace);
-        rethrow;
+        throw ExceptionMapper.map(error);
       }
     }();
 

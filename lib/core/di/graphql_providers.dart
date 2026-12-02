@@ -3,6 +3,7 @@ import 'package:graphql/client.dart';
 
 import '../network/graphql_client_factory.dart';
 import 'database_providers.dart';
+import 'sync_providers.dart';
 
 import '../../features/pokemon/data/datasources/pokemon_local_datasource.dart';
 import '../../features/pokemon/data/datasources/pokemon_remote_datasource.dart';
@@ -40,5 +41,6 @@ final catalogSyncRepositoryProvider = Provider<CatalogSyncRepository>((ref) {
     supplementRemote: ref.watch(pokemonSupplementRemoteDataSourceProvider),
     local: ref.watch(pokemonLocalDataSourceProvider),
     syncMetadataDao: ref.watch(syncMetadataDaoProvider),
+    coordinator: ref.watch(syncCoordinatorProvider),
   );
 });

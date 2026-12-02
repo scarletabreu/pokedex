@@ -1,4 +1,10 @@
+import 'package:flutter/foundation.dart';
 import 'package:graphql/client.dart';
+
+import '../../../../core/errors/app_failure.dart';
+import '../../../../core/errors/exception_mapper.dart';
+import '../../../../core/network/api_failure_simulator.dart';
+import '../../../../core/sync/sync_policy.dart';
 
 import '../models/pokemon_dto.dart';
 import '../models/pokemon_detail_dto.dart';
@@ -25,12 +31,20 @@ class GraphQLPokemonRemoteDataSource implements PokemonRemoteDataSource {
         
         pokemonspecy {
           name
+          generation_id
         }
 
         pokemontypes(order_by: { slot: asc }) {
           slot
           type {
             id
+            name
+          }
+        }
+        
+        pokemonstats {
+          base_stat
+          stat {
             name
           }
         }
@@ -218,6 +232,8 @@ class GraphQLPokemonRemoteDataSource implements PokemonRemoteDataSource {
       throw ArgumentError.value(id, 'id');
     }
 
+    ApiFailureSimulator.throwIfEnabled();
+
     final QueryResult result;
 
     try {
@@ -227,31 +243,25 @@ class GraphQLPokemonRemoteDataSource implements PokemonRemoteDataSource {
               document: gql(_detailQuery),
               variables: {'id': id},
               fetchPolicy: FetchPolicy.noCache,
-              errorPolicy: ErrorPolicy.none,
+              // `all` conserva `data` junto a `errors`, lo que permite
+              // distinguir respuestas parciales (RNF-RES-05).
+              errorPolicy: ErrorPolicy.all,
             ),
           )
-          .timeout(const Duration(seconds: 30));
-    } catch (error, stackTrace) {
-      print('========== POKEAPI DETAIL EXCEPTION ==========');
-      print(error);
-      print(stackTrace);
-      print('==============================================');
-      rethrow;
+          .timeout(SyncPolicy.detailRequestTimeout);
+    } catch (error) {
+      throw ExceptionMapper.map(error);
     }
 
     if (result.hasException) {
-      print('========== POKEAPI GRAPHQL ERROR =============');
-      print('Exception: ${result.exception}');
-      print('GraphQL errors: ${result.exception?.graphqlErrors}');
-      print('Link exception: ${result.exception?.linkException}');
-      print('==============================================');
-
-      throw StateError('GraphQL detail request failed: ${result.exception}');
+      final failure = ExceptionMapper.fromResult(result);
+      debugPrint('[POKEAPI] detalle $id falló: $failure');
+      throw failure;
     }
     final response = result.data;
 
     if (response == null || response['pokemon'] is! List) {
-      throw const FormatException('Missing Pokemon detail response.');
+      throw const DataFailure('Missing Pokemon detail response.');
     }
 
     final records = response['pokemon'] as List;
@@ -261,7 +271,7 @@ class GraphQLPokemonRemoteDataSource implements PokemonRemoteDataSource {
     }
 
     if (records.length != 1 || records.first is! Map) {
-      throw const FormatException('Unexpected Pokemon detail response.');
+      throw const DataFailure('Unexpected Pokemon detail response.');
     }
 
     final record = Map<String, dynamic>.from(records.first as Map);
@@ -271,7 +281,7 @@ class GraphQLPokemonRemoteDataSource implements PokemonRemoteDataSource {
     );
 
     if (detail.id != id) {
-      throw const FormatException(
+      throw const DataFailure(
         'The returned Pokémon ID does not match the requested ID.',
       );
     }
@@ -288,33 +298,39 @@ class GraphQLPokemonRemoteDataSource implements PokemonRemoteDataSource {
       throw ArgumentError('Parametros inválidos: limit=$limit, offset=$offset');
     }
 
-    final result = await client
-        .query(
-          QueryOptions(
-            document: gql(_catalogQuery),
-            variables: {'limit': limit, 'offset': offset},
-            fetchPolicy: FetchPolicy.noCache,
-            errorPolicy: ErrorPolicy.none,
-          ),
-        )
-        .timeout(const Duration(seconds: 15));
+    ApiFailureSimulator.throwIfEnabled();
+
+    final QueryResult result;
+
+    try {
+      result = await client
+          .query(
+            QueryOptions(
+              document: gql(_catalogQuery),
+              variables: {'limit': limit, 'offset': offset},
+              fetchPolicy: FetchPolicy.noCache,
+              errorPolicy: ErrorPolicy.all,
+            ),
+          )
+          .timeout(SyncPolicy.catalogRequestTimeout);
+    } catch (error) {
+      throw ExceptionMapper.map(error);
+    }
 
     if (result.hasException) {
-      throw StateError('GraphQL request failed: ${result.exception}');
+      throw ExceptionMapper.fromResult(result);
     }
 
     final response = result.data;
 
     if (response == null || response['pokemon'] is! List) {
-      throw const FormatException(
-        'Missing Pokemon catalog in GraphQL response',
-      );
+      throw const DataFailure('Missing Pokemon catalog in GraphQL response');
     }
 
     final records = response['pokemon'] as List;
 
     if (records.length > limit) {
-      throw const FormatException('Tamaño de página de catálogo inesperada');
+      throw const DataFailure('Tamaño de página de catálogo inesperada');
     }
 
     final pokemons = records.map((item) {
@@ -324,9 +340,7 @@ class GraphQLPokemonRemoteDataSource implements PokemonRemoteDataSource {
     final ids = pokemons.map((p) => p.id).toSet();
 
     if (ids.length != pokemons.length) {
-      throw const FormatException(
-        'IDs de pokemones duplicados en el API de respuesta',
-      );
+      throw const DataFailure('IDs de pokemones duplicados en la respuesta');
     }
 
     return pokemons;

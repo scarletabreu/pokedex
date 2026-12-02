@@ -393,6 +393,21 @@ class DriftPokemonLocalDataSource implements PokemonLocalDataSource {
     final species = await (db.select(
       db.pokemonSpecies,
     )..where((row) => row.id.isIn(speciesIds))).get();
+    final statsRows = await (db.select(
+      db.pokemonStats,
+    )..where((row) => row.pokemonId.isIn(ids))).get();
+
+    final speciesById = {
+      for (final row in species) row.id: row,
+    };
+
+    final statsByPokemonId = <int, Map<String, int>>{};
+
+    for (final stat in statsRows) {
+      statsByPokemonId
+          .putIfAbsent(stat.pokemonId, () => {})[stat.statName] =
+          stat.baseValue;
+    }
     final images =
         await (db.select(db.pokemonImages)..where(
               (row) => row.pokemonId.isIn(ids) & row.kind.equals('official'),
@@ -428,6 +443,15 @@ class DriftPokemonLocalDataSource implements PokemonLocalDataSource {
           imageUrls[pokemon.id] != pokemon.imageUrl ||
           localTypes == null ||
           localTypes.length != pokemon.types.length ||
+          speciesById[pokemon.speciesId]?.generationId !=
+              pokemon.generationId ||
+          (statsByPokemonId[pokemon.id]?.length ?? 0) !=
+              pokemon.stats.length ||
+          pokemon.stats.any(
+                (stat) =>
+            statsByPokemonId[pokemon.id]?[stat.name] !=
+                stat.baseValue,
+          ) ||
           pokemon.types.any(
             (type) => !localTypes.contains((type.slot, type.id, type.name)),
           );
@@ -437,22 +461,28 @@ class DriftPokemonLocalDataSource implements PokemonLocalDataSource {
     await _writeCatalogRecords(changed, now);
   }
 
+
   Future<void> _writeCatalogRecords(
-    List<PokemonDto> pokemons,
-    DateTime now,
-  ) async {
+      List<PokemonDto> pokemons,
+      DateTime now,
+      ) async {
     final speciesById = <int, String>{};
+    final generationBySpeciesId = <int, int?>{};
     final typesById = <int, String>{};
 
     for (final pokemon in pokemons) {
       speciesById[pokemon.speciesId] = pokemon.speciesName;
+      generationBySpeciesId[pokemon.speciesId] =
+          pokemon.generationId;
 
       for (final type in pokemon.types) {
         typesById[type.id] = type.name;
       }
     }
 
-    final pokemonIds = [for (final pokemon in pokemons) pokemon.id];
+    final pokemonIds = [
+      for (final pokemon in pokemons) pokemon.id,
+    ];
 
     await db.batch((batch) {
       batch.insertAllOnConflictUpdate(db.pokemonSpecies, [
@@ -460,12 +490,18 @@ class DriftPokemonLocalDataSource implements PokemonLocalDataSource {
           PokemonSpeciesCompanion.insert(
             id: Value(entry.key),
             name: entry.value,
+            generationId: Value(
+              generationBySpeciesId[entry.key],
+            ),
           ),
       ]);
 
       batch.insertAllOnConflictUpdate(db.types, [
         for (final entry in typesById.entries)
-          TypesCompanion.insert(id: Value(entry.key), name: entry.value),
+          TypesCompanion.insert(
+            id: Value(entry.key),
+            name: entry.value,
+          ),
       ]);
 
       batch.insertAllOnConflictUpdate(db.pokemons, [
@@ -475,13 +511,35 @@ class DriftPokemonLocalDataSource implements PokemonLocalDataSource {
             speciesId: Value(pokemon.speciesId),
             name: pokemon.name,
             isDefault: Value(pokemon.isDefault),
+            baseStatTotal: Value(
+              pokemon.stats.fold<int>(
+                0,
+                    (total, stat) => total + stat.baseValue,
+              ),
+            ),
             updatedAt: now,
           ),
       ]);
 
+      // Reemplazar las estadísticas de la página.
+      batch.deleteWhere(
+        db.pokemonStats,
+            (row) => row.pokemonId.isIn(pokemonIds),
+      );
+
+      batch.insertAll(db.pokemonStats, [
+        for (final pokemon in pokemons)
+          for (final stat in pokemon.stats)
+            PokemonStatsCompanion.insert(
+              pokemonId: pokemon.id,
+              statName: stat.name,
+              baseValue: stat.baseValue,
+            ),
+      ]);
+
       batch.deleteWhere(
         db.pokemonTypes,
-        (row) => row.pokemonId.isIn(pokemonIds),
+            (row) => row.pokemonId.isIn(pokemonIds),
       );
 
       batch.insertAll(db.pokemonTypes, [
@@ -494,7 +552,7 @@ class DriftPokemonLocalDataSource implements PokemonLocalDataSource {
             ),
       ]);
 
-      // El upsert solo toca remote_url: no pisa local_path ni cached_at.
+      // No sobrescribir local_path ni cached_at.
       batch.insertAllOnConflictUpdate(db.pokemonImages, [
         for (final pokemon in pokemons)
           PokemonImagesCompanion.insert(
@@ -505,4 +563,5 @@ class DriftPokemonLocalDataSource implements PokemonLocalDataSource {
       ]);
     });
   }
+
 }

@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/connectivity/connection_status.dart';
 import '../../core/di/core_providers.dart';
+import '../../core/sync/sync_policy.dart';
 import 'initial_catalog_sync_controller.dart';
 import 'initial_sync_status.dart';
 
@@ -40,14 +41,17 @@ class _StartupSyncGateState extends ConsumerState<StartupSyncGate> {
 
     ref.listenManual(initialCatalogSyncProvider, (_, status) {
       _retry?.cancel();
+      // El backoff exponencial por solicitud vive en SyncCoordinator; aquí solo
+      // se reintenta la recuperación completa tras una pausa fija (RNF-RES-06).
       if (status == InitialSyncStatus.failed && _online && _attempts < 3) {
-        _retry = Timer(Duration(seconds: 2 << _attempts++), _sync);
+        _attempts++;
+        _retry = Timer(SyncPolicy.recoveryDelay, _sync);
       } else if (status == InitialSyncStatus.completed) {
         _attempts = 0;
       }
     });
 
-    _verification = Timer.periodic(const Duration(minutes: 5), (_) => _sync());
+    _verification = Timer.periodic(SyncPolicy.verificationInterval, (_) => _sync());
   }
 
   void _sync() {

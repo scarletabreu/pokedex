@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../features/pokemon/di/pokemon_dependencies.dart';
+import '../../core/errors/exception_mapper.dart';
 import 'initial_sync_status.dart';
 import 'package:flutter/foundation.dart';
 
@@ -52,7 +53,7 @@ class InitialCatalogSyncController extends Notifier<InitialSyncStatus> {
       debugPrint('[CATALOG SYNC] Sincronización completada.');
       state = InitialSyncStatus.completed;
     } catch (error, stackTrace) {
-      _lastError = error.toString();
+      _lastError = ExceptionMapper.map(error).message;
 
       debugPrint('[CATALOG SYNC] ERROR: $error');
       debugPrint('[CATALOG SYNC] Tipo: ${error.runtimeType}');
